@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""boat_data_age.py: the data-age line the heartbeat carries. Stdlib unittest, no SignalK needed."""
+import importlib.util
+import json
+import os
+import threading
+import unittest
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+_spec = importlib.util.spec_from_file_location(
+    "boat_data_age", os.path.join(os.path.dirname(os.path.abspath(__file__)), "boat_data_age.py"))
+bda = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(bda)
+
+NOW = datetime(2026, 12, 1, 12, 0, 0, tzinfo=timezone.utc)
+
+
+def leaf(ts, src="n2k-can0.115"):
+    return {"value": 13.1, "$source": src, "timestamp": ts}
+
+
+class Describe(unittest.TestCase):
+    def test_fresh_value_in_seconds_with_its_source(self):
+        self.assertEqual(bda.describe("position", leaf("2026-12-01T11:59:56.000Z", "gps.GP"), NOW),
+                         "position 4s via gps.GP")
+
+    def test_minutes_hours_days(self):
+        self.assertEqual(bda.describe("x", leaf("2026-12-01T11:50:00Z"), NOW), "x 10m via n2k-can0.115")
+        self.assertEqual(bda.describe("x", leaf("2026-12-01T09:00:00Z"), NOW), "x 3h via n2k-can0.115")
+        self.assertEqual(bda.describe("x", leaf("2026-11-20T12:00:00Z"), NOW), "x 11d via n2k-can0.115")
+
+    def test_absent_path(self):
+        self.assertEqual(bda.describe("house battery", None, NOW), "house battery absent")
+
+    def test_no_timestamp_or_bad_timestamp_is_unknown(self):
+        self.assertEqual(bda.describe("x", {"value": 1}, NOW), "x unknown")
+        self.assertEqual(bda.describe("x", leaf("yesterday"), NOW), "x unknown")
+        self.assertEqual(bda.describe("x", [], NOW), "x unknown")
+
+    def test_future_timestamp_is_named_not_zeroed(self):
+        self.assertEqual(bda.describe("x", leaf("2026-12-01T12:05:00Z"), NOW), "x 5m in the future via n2k-can0.115")
+
+    def test_missing_source_is_left_off(self):
+        self.assertEqual(bda.describe("x", {"timestamp": "2026-12-01T11:59:00Z"}, NOW), "x 60s")
+
+
+class ParseTs(unittest.TestCase):
+    def test_fraction_lengths_and_offsets(self):
+        want = datetime(2026, 12, 1, 11, 59, 56, 123000, tzinfo=timezone.utc)
+        self.assertEqual(bda.parse_ts("2026-12-01T11:59:56.123Z"), want)
+        self.assertEqual(bda.parse_ts("2026-12-01T11:59:56.1230000Z"), want)
+        self.assertEqual(bda.parse_ts("2026-12-01T11:59:56.123+00:00"), want)
+        self.assertEqual(bda.parse_ts("2026-12-01T11:59:56.123"), want)
+
+
+class Report(unittest.TestCase):
+    def test_both_paths_in_order(self):
+        data = {"navigation.position": leaf("2026-12-01T11:59:58Z", "signalk-fixed-position"),
+                "electrical.batteries.house.voltage": None}
+        self.assertEqual(bda.report(NOW, data.get),
+                         "position 2s via signalk-fixed-position, house battery absent")
+
+    def test_unreachable_is_one_clause(self):
+        def down(path):
+            raise bda.Unreachable("Connection refused")
+        self.assertEqual(bda.report(NOW, down), "signalk unreachable (Connection refused)")
+
+
+class _Handler(BaseHTTPRequestHandler):
+    routes = {}
+
+    def do_GET(self):
+        body = self.routes.get(self.path)
+        if body is None:
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(body.encode())
+
+    def log_message(self, *a):
+        pass
+
+
+class Fetch(unittest.TestCase):
+    """The real HTTP path against a throwaway local server shaped like SignalK's REST API."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = HTTPServer(("127.0.0.1", 0), _Handler)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_port}/signalk/v1/api/vessels/self/"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+
+    def test_path_maps_to_url_and_404_is_absent(self):
+        _Handler.routes = {"/signalk/v1/api/vessels/self/navigation/position":
+                           json.dumps(leaf("2026-12-01T11:59:00Z", "gps.GP"))}
+        self.assertEqual(bda.fetch("navigation.position", self.base)["$source"], "gps.GP")
+        self.assertIsNone(bda.fetch("electrical.batteries.house.voltage", self.base))
+
+    def test_refused_connection_is_unreachable(self):
+        probe = HTTPServer(("127.0.0.1", 0), _Handler)
+        dead = probe.server_port
+        probe.server_close()
+        with self.assertRaises(bda.Unreachable):
+            bda.fetch("navigation.position", f"http://127.0.0.1:{dead}/", timeout=1)
+
+
+if __name__ == "__main__":
+    unittest.main()

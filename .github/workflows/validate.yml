@@ -179,6 +179,7 @@ jobs:
       - run: python3 scripts/test_boat_down_watch.py
       - run: python3 scripts/test_boat_triage.py
       - run: python3 scripts/test_discord_notify.py
+      - run: python3 ansible/roles/monitoring/files/boat_data_age.test.py
       # The battery-compartment planner's geometry; node ships on the runner, under a second.
       - run: node research/battery-compartment/fit-four.test.js
 
