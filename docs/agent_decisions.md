@@ -78,3 +78,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261122t101536z
 - Homes for the 3D maps: research/nav-desk/ and research/shower-sump/; single-file fit-four-planner.html bundle left out as a duplicate Undo: move the folders in a follow-up PR ([#184](https://github.com/mark-brannan/symphony/pull/184))
+
+### 20261201t091000z
+- heartbeat data-age line reports only and never trips /fail; the card asks to carry the age, not to alarm on it Undo: add a staleness threshold to reasons in boat-heartbeat ([#192](https://github.com/mark-brannan/symphony/pull/192))
