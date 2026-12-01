@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """boat_data_age.py: the data-age line the heartbeat carries. Stdlib unittest, no SignalK needed."""
 import importlib.util
+import io
 import json
 import os
 import threading
@@ -68,6 +69,19 @@ class Report(unittest.TestCase):
             raise bda.SignalkFailed("unreachable (Connection refused)")
         self.assertEqual(bda.report(NOW, down), "signalk unreachable (Connection refused)")
 
+    def test_body_that_is_not_json_is_unknown_and_the_rest_still_reports(self):
+        def getter(path):
+            if path == "navigation.position":
+                raise ValueError("Expecting value")
+            return None
+        self.assertEqual(bda.report(NOW, getter), "position unknown, house battery absent")
+
+    def test_main_prints_a_line_whatever_breaks(self):
+        with mock.patch.object(bda, "report", side_effect=RuntimeError("boom")), \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(bda.main(), 0)
+        self.assertEqual(out.getvalue(), "unknown (RuntimeError)\n")
+
 
 class _Handler(BaseHTTPRequestHandler):
     routes = {}
@@ -100,6 +114,11 @@ class Fetch(unittest.TestCase):
     def tearDownClass(cls):
         cls.srv.shutdown()
         cls.srv.server_close()
+
+    def test_non_json_answer_still_yields_a_line(self):
+        _Handler.routes = {"/signalk/v1/api/vessels/self/navigation/position": "not json"}
+        self.assertEqual(bda.report(NOW, lambda p: bda.fetch(p, self.base)),
+                         "position unknown, house battery absent")
 
     def test_path_maps_to_url_and_404_is_absent(self):
         _Handler.routes = {"/signalk/v1/api/vessels/self/navigation/position":
