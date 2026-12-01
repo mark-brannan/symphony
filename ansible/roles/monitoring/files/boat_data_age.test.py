@@ -5,8 +5,10 @@ import json
 import os
 import threading
 import unittest
+import urllib.error
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from unittest import mock
 
 _spec = importlib.util.spec_from_file_location(
     "boat_data_age", os.path.join(os.path.dirname(os.path.abspath(__file__)), "boat_data_age.py"))
@@ -61,19 +63,20 @@ class Report(unittest.TestCase):
         self.assertEqual(bda.report(NOW, data.get),
                          "position 2s via signalk-fixed-position, house battery absent")
 
-    def test_unreachable_is_one_clause(self):
+    def test_failure_is_one_clause(self):
         def down(path):
-            raise bda.Unreachable("Connection refused")
+            raise bda.SignalkFailed("unreachable (Connection refused)")
         self.assertEqual(bda.report(NOW, down), "signalk unreachable (Connection refused)")
 
 
 class _Handler(BaseHTTPRequestHandler):
     routes = {}
+    status = 404  # what a path missing from routes gets
 
     def do_GET(self):
         body = self.routes.get(self.path)
         if body is None:
-            self.send_response(404)
+            self.send_response(self.status)
             self.end_headers()
             return
         self.send_response(200)
@@ -104,12 +107,22 @@ class Fetch(unittest.TestCase):
         self.assertEqual(bda.fetch("navigation.position", self.base)["$source"], "gps.GP")
         self.assertIsNone(bda.fetch("electrical.batteries.house.voltage", self.base))
 
-    def test_refused_connection_is_unreachable(self):
-        probe = HTTPServer(("127.0.0.1", 0), _Handler)
-        dead = probe.server_port
-        probe.server_close()
-        with self.assertRaises(bda.Unreachable):
-            bda.fetch("navigation.position", f"http://127.0.0.1:{dead}/", timeout=1)
+    def test_refusal_by_http_says_it_answered(self):
+        _Handler.routes = {}
+        _Handler.status = 401
+        try:
+            with self.assertRaises(bda.SignalkFailed) as cm:
+                bda.fetch("navigation.position", self.base)
+        finally:
+            _Handler.status = 404
+        self.assertEqual(str(cm.exception), "answered http 401")
+
+    def test_refused_connection_is_unreachable_in_plain_words(self):
+        refused = urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+        with mock.patch.object(bda.urllib.request, "urlopen", side_effect=refused):
+            with self.assertRaises(bda.SignalkFailed) as cm:
+                bda.fetch("navigation.position")
+        self.assertEqual(str(cm.exception), "unreachable (Connection refused)")
 
 
 if __name__ == "__main__":

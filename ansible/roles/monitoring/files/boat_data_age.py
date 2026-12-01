@@ -32,8 +32,9 @@ WATCHED = (
 )
 
 
-class Unreachable(Exception):
-    """SignalK did not answer at all; no point asking for the next path."""
+class SignalkFailed(Exception):
+    """SignalK gave no data for any path; no point asking for the next one.
+    The message reads after "signalk " and says which way it failed."""
 
 
 def fetch(path, base=BASE, timeout=TIMEOUT_SEC):
@@ -46,9 +47,14 @@ def fetch(path, base=BASE, timeout=TIMEOUT_SEC):
         e.close()
         if e.code == 404:
             return None
-        raise Unreachable(f"http {e.code}") from e
+        # It answered and refused: a 401 here points at security.json, not
+        # at the network.
+        raise SignalkFailed(f"answered http {e.code}") from e
     except (urllib.error.URLError, OSError) as e:
-        raise Unreachable(str(getattr(e, "reason", e))) from e
+        reason = getattr(e, "reason", e)
+        if isinstance(reason, OSError) and reason.strerror:
+            reason = reason.strerror
+        raise SignalkFailed(f"unreachable ({reason})") from e
 
 
 def parse_ts(ts):
@@ -97,8 +103,8 @@ def report(now=None, getter=fetch):
     for label, path in WATCHED:
         try:
             leaf = getter(path)
-        except Unreachable as e:
-            return f"signalk unreachable ({e})"
+        except SignalkFailed as e:
+            return f"signalk {e}"
         except ValueError:  # a body that is not JSON
             leaf = {}
         parts.append(describe(label, leaf, now))
