@@ -25,7 +25,7 @@ Find the symptom in the index, run the section. Design and rationale:
 - [The Pi keeps hard-resetting](#the-pi-keeps-hard-resetting)
 - [Stopping and starting SignalK](#stopping-signalk)
 - [Reinstalling SignalK](#reinstalling-signalk)
-- [Which Node and npm the boat Pi runs](#the-boat-pis-node-and-npm)
+- [Which Node and npm the openplotter card runs](#the-openplotter-cards-node-and-npm)
 
 **A plugin is misbehaving**
 - [It isn't in the config UI](#a-plugin-isnt-in-the-config-ui)
@@ -255,12 +255,12 @@ The install takes 30–60 minutes and logs nothing while extracting; watch
 
 *Verify:* `systemctl is-active signalk` and `journalctl -u signalk -f` reaches plugin loading with no `Cannot find module`.
 
-## The boat Pi's Node and npm
+## The `openplotter` card's Node and npm
 
 | What | Where |
 |---|---|
-| Node runtime | `/usr/bin/node`, N\|Solid 22.23.2 from apt |
-| A standalone Node 22.17.0 | parked as `/usr/local/bin/node.disabled-20260825` |
+| Node runtime | `/usr/bin/node`, N\|Solid from apt |
+| A standalone Node | parked as `/usr/local/bin/node.disabled-20260825` |
 | npm global prefix | `/home/pi/.npm-global`; `signalk-server` installs here |
 | SignalK launcher | `~/.signalk/signalk-server`, rewritten to start the copy under `~/.npm-global` |
 
@@ -271,7 +271,7 @@ the `printf` line in [Reinstalling SignalK](#reinstalling-signalk).
 
 ```bash
 command -v node                          # want /usr/bin/node
-dpkg -S /usr/bin/node                    # want an nsolid package
+node -p process.versions.nsolid          # want a version, not undefined
 ls /usr/local/bin/ | grep '^node'        # want only node.disabled-20260825
 npm config get prefix                    # want /home/pi/.npm-global
 cat ~/.signalk/signalk-server            # want /home/pi/.npm-global/lib/node_modules/signalk-server/...
