@@ -132,9 +132,11 @@ def sheet():
     s.append(poly([(330, 375), (280, 375), (280, 470)], BLU))
     s.append(box(170, 470, 140, 54, "#e3f2fd", BLU, 2.2, 5))
     s.append(txt(240, 492, "Temp sensor", 12, anchor="middle", weight="bold", fill=BLU))
-    s.append(txt(240, 510, "ASS000001000", 11, anchor="middle", fill=MUTE))
-    s.append(txt(240, 545, "lug on a house-battery post", 11, anchor="middle", fill=MUTE))
-    s.append(txt(240, 561, "(placement: guess)", 11, anchor="middle", fill=MUTE))
+    s.append(txt(240, 510, "ASS000001000 (new)", 11, anchor="middle", fill=MUTE))
+    s.append(txt(240, 545, "Cerbo input; the BMV", 11, anchor="middle", fill=MUTE))
+    s.append(txt(240, 561, "sensor aboard won't fit", 11, anchor="middle", fill=MUTE))
+    s.append(txt(240, 577, "lug on a house-battery post", 11, anchor="middle", fill=MUTE))
+    s.append(txt(240, 593, "(placement: guess)", 11, anchor="middle", fill=MUTE))
 
     # rule box
     rx, ry = 330, 430
