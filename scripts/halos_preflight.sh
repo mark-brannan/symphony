@@ -80,26 +80,27 @@ else echo -n volatile; fi
 echo " $(systemctl show -p RuntimeWatchdogUSec --value) $([ -c /dev/watchdog ] && echo dev)"')
 [ "$out" = "persistent 30s dev" ] && say ok journal "journal persistent across boots; watchdog 30 s on /dev/watchdog" || say FAIL journal "got '$out' (want: persistent 30s dev)"
 
-# The five files the `state` line excludes are asserted here instead. Ignoring a
-# by-design difference and asserting one look identical while everything is
-# fine, and opposite the moment something eats it: the RUNBOOK's own boat rsync
-# overwrote all five on 2026-09-04 and no check failed. This check guards the
-# card's Venus MQTT host and the four plugin disables.
-OVERRIDE_CHECK='import json
+# The files the `state` line excludes (CONFIG_EXPECT) are asserted here instead.
+# Ignoring a by-design difference and asserting one look identical while
+# everything is fine, and opposite the moment something eats it: the RUNBOOK's
+# own boat rsync overwrote all of them on 2026-09-04 and no check failed. This
+# check guards the card's Venus MQTT host and the EXPECT plugin disables; the
+# plugin names arrive as arguments, so the list lives only in
+# halos_disabled_plugins.sh.
+OVERRIDE_CHECK='import json, sys
 bad = []
-for n in ("signalk-container", "signalk-to-influxdb2",
-          "signalk-to-influxdb-v2-buffer", "signalk-notification-player"):
+for n in sys.argv[1:]:
     if json.load(open(n + ".json")).get("enabled") is not False:
         bad.append(n + "=enabled")
 h = json.load(open("venus.json")).get("configuration", {}).get("MQTT", {}).get("host")
 if h != "192.168.8.107":
     bad.append("venus.MQTT.host=" + str(h))
 print(" ".join(bad) if bad else "ok")'
-out=$(r "$HOST" "cd $D/plugin-config-data 2>/dev/null && python3 - <<'PYEOF'
+out=$(r "$HOST" "cd $D/plugin-config-data 2>/dev/null && python3 - $EXPECT <<'PYEOF'
 $OVERRIDE_CHECK
 PYEOF
 ")
-[ "$out" = ok ] && say ok overrides "4 plugins disabled, venus MQTT.host 192.168.8.107" \
+[ "$out" = ok ] && say ok overrides "$(echo "$EXPECT" | wc -w) plugins disabled, venus MQTT.host 192.168.8.107" \
   || say FAIL overrides "${out:-could not read plugin-config-data} -- the boat rsync reverts these; see runbooks/halos_swap.md 'Sync the SignalK config'"
 
 # The SignalK state was copied from the boat on 2026-09-02 and the boat keeps

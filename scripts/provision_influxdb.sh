@@ -66,11 +66,14 @@ else
 fi
 
 # --- scoped tokens (create-if-missing by description; can't converge value) ---
+# An optional fourth argument is a description the token was once minted
+# under: an install that already has it matches on that, rather than minting
+# a second token and overwriting the stored value its consumers hold.
 ensure_token() {
-  local description="$1" secret_key="$2" permissions_json="$3"
+  local description="$1" secret_key="$2" permissions_json="$3" former="${4:-}"
   local existing
   existing=$(curl -s "${auth[@]}" "${INFLUX_URL}/api/v2/authorizations?orgID=${org_id}" | \
-    python3 -c "import json,sys; d=json.load(sys.stdin); print(next((a['id'] for a in d.get('authorizations',[]) if a['description']=='${description}'), ''))")
+    python3 -c "import json,sys; d=json.load(sys.stdin); names={n for n in sys.argv[1:] if n}; print(next((a['id'] for a in d.get('authorizations',[]) if a['description'] in names), ''))" "$description" "$former")
   if [ -n "$existing" ]; then
     echo "token '${description}' already exists (id ${existing}); not re-minting -- see script header re: token values."
     return
@@ -86,9 +89,10 @@ ensure_token() {
 }
 
 ensure_token \
-  "signalk-to-influxdb2 plugin (read+write, symphony bucket)" \
+  "signalk writers (read+write, symphony bucket)" \
   "influxdb_signalk_token" \
-  "[{\"action\":\"read\",\"resource\":{\"type\":\"buckets\",\"id\":\"${bucket_id}\",\"orgID\":\"${org_id}\"}},{\"action\":\"write\",\"resource\":{\"type\":\"buckets\",\"id\":\"${bucket_id}\",\"orgID\":\"${org_id}\"}}]"
+  "[{\"action\":\"read\",\"resource\":{\"type\":\"buckets\",\"id\":\"${bucket_id}\",\"orgID\":\"${org_id}\"}},{\"action\":\"write\",\"resource\":{\"type\":\"buckets\",\"id\":\"${bucket_id}\",\"orgID\":\"${org_id}\"}}]" \
+  "signalk-to-influxdb2 plugin (read+write, symphony bucket)"
 
 ensure_token \
   "grafana datasource (read-only, symphony bucket)" \
