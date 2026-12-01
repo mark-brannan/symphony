@@ -73,9 +73,10 @@ ensure_token() {
   local description="$1" secret_key="$2" permissions_json="$3" former="${4:-}"
   local existing
   existing=$(curl -s "${auth[@]}" "${INFLUX_URL}/api/v2/authorizations?orgID=${org_id}" | \
-    python3 -c "import json,sys; d=json.load(sys.stdin); names={n for n in sys.argv[1:] if n}; print(next((a['id'] for a in d.get('authorizations',[]) if a['description'] in names), ''))" "$description" "$former")
+    python3 -c "import json,sys; d=json.load(sys.stdin); names={n for n in sys.argv[1:] if n}; print(next((a['id'] + '\t' + a['description'] for a in d.get('authorizations',[]) if a['description'] in names), ''))" "$description" "$former")
   if [ -n "$existing" ]; then
-    echo "token '${description}' already exists (id ${existing}); not re-minting -- see script header re: token values."
+    # Name the description InfluxDB holds, which may be the former one.
+    echo "token '${existing#*$'\t'}' already exists (id ${existing%%$'\t'*}); not re-minting -- see script header re: token values."
     return
   fi
   echo "minting token '${description}'..."
