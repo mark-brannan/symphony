@@ -122,7 +122,7 @@ def sheet():
 
     # negative return
     yret = ys[-1] + 50
-    s.append(poly([(XNEG, ys[2]), (XNEG, yret), (180, yret)], BLK, 3))
+    s.append(poly([(XNEG, ys[2]), (XNEG + 24, ys[2]), (XNEG + 24, yret), (180, yret)], BLK, 3))
     s.append(txt(600, yret - 8, "16 AWG", 11.5, anchor="middle", fill=MUTE))
     s.append(poly([(40, yret), (180, yret)], BLK, 8))
     s.append(txt(40, yret - 14, "Negative bus", 12.5, weight="bold"))
