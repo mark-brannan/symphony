@@ -218,8 +218,8 @@ vessel produces, because `signalk-to-influxdb2` had both `filteringRules` and
 - `<empty>` -- the plugin's sentinel for a delta arriving with an empty path
 
 The NWS alert measurements were the only unbounded growth. `ignoredPaths` in
-`signalk/plugin-config-data/signalk-to-influxdb2.json` covers all of these, and is a
-larger win on SD-card write volume than the bucket split is.
+the `signalk-to-influxdb2` plugin's config covered all of these, and was a
+larger win on SD-card write volume than the bucket split.
 
 ## Two Grafanas, two InfluxDBs
 
