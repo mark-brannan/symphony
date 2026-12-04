@@ -111,10 +111,10 @@ def sheet():
         s.append(fan(XFAN + 26, y, lab, sub, fut))
     s.append(box(XPOS - 60, 160, 120, 40, "#fff3e0", ORA, 1.8, 4))
     s.append(txt(XPOS, 177, "+ lever block", 11.5, anchor="middle", weight="bold"))
-    s.append(txt(XPOS, 192, "5-way", 11, anchor="middle", fill=MUTE))
+    s.append(txt(XPOS, 192, "2 x 5-way, jumpered", 11, anchor="middle", fill=MUTE))
     s.append(box(XNEG - 60, 160, 120, 40, "#eeeeee", BLK, 1.8, 4))
     s.append(txt(XNEG, 177, "– lever block", 11.5, anchor="middle", weight="bold"))
-    s.append(txt(XNEG, 192, "5-way", 11, anchor="middle", fill=MUTE))
+    s.append(txt(XNEG, 192, "2 x 5-way, jumpered", 11, anchor="middle", fill=MUTE))
     s.append(poly([(XPOS, 200), (XPOS, 300)], ORA, 1.4, "2 3"))
     s.append(poly([(XNEG, 200), (XNEG, ys[0])], BLK, 1.4, "2 3"))
     s.append(txt(XFAN + 190, 240, "fan pigtails as supplied, each fan under 1 A", 11,
