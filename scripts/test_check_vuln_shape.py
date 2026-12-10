@@ -87,6 +87,12 @@ class HookTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.repo = self.tmp.name
         _git(self.repo, "init", "-q")
+        # An escape (an inherited GIT_* variable) would write into the real
+        # checkout; fail before anything is written.
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                             cwd=self.repo, env=_clean_env(), check=True,
+                             capture_output=True, text=True).stdout.strip()
+        self.assertEqual(os.path.realpath(top), os.path.realpath(self.repo))
         _git(self.repo, "config", "user.email", "t@example.com")
         _git(self.repo, "config", "user.name", "t")
         self.write("README.md", "hello\n")
