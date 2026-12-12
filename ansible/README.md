@@ -60,6 +60,7 @@ the role's `tasks/main.yml`, next to the task they explain.
 | `host_files` | Runs `host/install.sh`, which still writes its own `INSTALL` array |
 | `watchdog` | The systemd hardware-watchdog manager settings |
 | `clock` | chrony's drop-in |
+| `n2k_time` | N2K GPS time into chrony |
 | `claude_resident` | The resident Claude Code session's launcher and user unit |
 | `monitoring` | Telegraf wiring and the per-card `/etc/boat-heartbeat.json` |
 | `signalk_container` | The HALOS compose override and unit drop-in for SignalK |
