@@ -81,3 +81,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261201t091000z
 - heartbeat data-age line reports only and never trips /fail; the card asks to carry the age, not to alarm on it Undo: add a staleness threshold to reasons in boat-heartbeat ([#192](https://github.com/mark-brannan/symphony/pull/192))
+
+### 20261212t135411z
+- chrony N2K refclock delay 0.2 precision 1e-1 (NMEA-grade), offset left 0 until a boat run measures bias Undo: edit n2k.conf ([#199](https://github.com/mark-brannan/symphony/pull/199))
