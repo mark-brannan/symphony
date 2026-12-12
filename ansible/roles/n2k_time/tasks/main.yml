@@ -1,0 +1,59 @@
+# GPS time from the NMEA 2000 bus into chrony. The card has no RTC, so offline
+# the clock free-runs; the GNSS on the bus publishes PGN 126992 System Time,
+# Signal K decodes it, and n2k-time-chrony hands it to chronyd's SOCK refclock.
+# gpsd and anything else chrony reads stay as they are: this adds a source.
+
+- name: the bridge's websocket client
+  ansible.builtin.apt:
+    name: python3-websockets
+    state: present
+
+- name: the bridge
+  ansible.builtin.copy:
+    src: n2k_time_chrony.py
+    dest: /usr/local/sbin/n2k-time-chrony
+    owner: root
+    group: root
+    mode: "0755"
+  notify: restart n2k-time-chrony
+
+# Its own drop-in rather than a line in the clock role's symphony.conf: one
+# writer per path, and this role can be dropped without editing that one.
+- name: chrony's N2K refclock
+  ansible.builtin.copy:
+    src: n2k.conf
+    dest: /etc/chrony/conf.d/n2k.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart chrony for n2k
+
+- name: the bridge's unit
+  ansible.builtin.copy:
+    src: n2k-time-chrony.service
+    dest: /etc/systemd/system/n2k-time-chrony.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart n2k-time-chrony
+
+- name: the bridge is enabled and running
+  ansible.builtin.systemd_service:
+    name: n2k-time-chrony
+    daemon_reload: true
+    enabled: true
+    state: started
+
+- name: a sample reaches chrony
+  ansible.builtin.command: /usr/local/sbin/n2k-time-chrony --check
+  register: n2k_time_check
+  changed_when: false
+  # Read-only, so it runs under --check too; a quiet bus is reported, not fatal.
+  check_mode: false
+  failed_when: false
+  tags: [verify]
+
+- name: report the N2K time source
+  ansible.builtin.debug:
+    msg: "{{ (n2k_time_check.stdout_lines | default([])) or [n2k_time_check.msg | default('n2k-time-chrony printed nothing')] }}"
+  tags: [verify]

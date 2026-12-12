@@ -70,6 +70,8 @@
       tags: [watchdog, host_services]
     - role: clock
       tags: [clock, host_services]
+    - role: n2k_time
+      tags: [n2k_time, clock, host_services]
     - role: claude_resident
       tags: [claude_resident, host_services]
     - role: monitoring
