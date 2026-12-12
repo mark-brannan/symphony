@@ -110,6 +110,9 @@
     "sk-video": "^1.1.0",
     "vhfinfo": "^0.0.39"
   },
+  "overrides": {
+    "better-sqlite3": "^12.11.1"
+  },
   "allowScripts": {
     "@abandonware/bluetooth-hci-socket@0.5.3-12": true,
     "@abandonware/noble@1.9.2-26": true,
