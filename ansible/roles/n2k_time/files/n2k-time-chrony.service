@@ -1,0 +1,17 @@
+[Unit]
+Description=Feed NMEA 2000 GPS time (PGN 126992) from Signal K into chrony
+After=chrony.service
+Wants=chrony.service
+
+[Service]
+ExecStart=/usr/local/sbin/n2k-time-chrony
+Restart=always
+RestartSec=10
+# Root only to write to chronyd's socket; nothing else here needs it.
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
