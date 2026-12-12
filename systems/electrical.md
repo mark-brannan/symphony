@@ -91,7 +91,7 @@ Starlink, wash down, discharge pump.
 
 **Unswitched, fused:** NMEA 2000, network/wifi/4G modem, SignalK, AIS,
 Victron Cerbo and SmartShunt, bilge pumps and high water alarm, ESP32
-circuits, LPG and CO detectors.
+circuits, LPG and CO detectors, battery compartment fans (Cerbo relay).
 
 ### Momentary / toggle switches
 - AIS silent mode

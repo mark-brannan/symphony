@@ -119,6 +119,20 @@ repos:
         pass_filenames: false
         always_run: true
 
+      # Staged-content check for security-finding prose: an exposure claim
+      # (no authentication, a disabled firewall, a CVE id, ...) next to a
+      # specific host. gitleaks sees credentials, not sentences, and a public
+      # repo keeps what it is given. Copied from dotfiles; see the script
+      # header. Fails only on lines this commit adds; a placeholder host
+      # (RFC 5737, example.*) passes. The message names path and line, never
+      # the text.
+      - id: vuln-shape
+        name: vulnerability-shaped text (staged lines)
+        entry: python3 scripts/check_vuln_shape.py
+        language: system
+        pass_filenames: false
+        always_run: true
+
       # The unit tests for the two scripts that rewrite secret-bearing
       # content: the pseudonym substitution the clean filter applies, and
       # the recipient edits a key rotation makes. Both fail silently and
@@ -131,7 +145,7 @@ repos:
         entry: scripts/run_secret_tooling_tests.sh
         language: system
         pass_filenames: false
-        files: '^(scripts/(pseudonymize|sops_recipients|sops_paths|secretguard|lint_repo_hygiene|check_encoding_health|test_.*)\.py|scripts/secretguard\.sh|scripts/run_secret_tooling_tests\.sh|\.sops\.yaml|\.pseudonyms\.yaml)$'
+        files: '^(scripts/(pseudonymize|sops_recipients|sops_paths|secretguard|lint_repo_hygiene|check_encoding_health|check_vuln_shape|test_.*)\.py|scripts/secretguard\.sh|scripts/run_secret_tooling_tests\.sh|\.sops\.yaml|\.pseudonyms\.yaml)$'
 
       # Rules whose absence has already cost real downtime on this boat. Each
       # one carries its incident in its docstring. Repo-only and CI-safe;

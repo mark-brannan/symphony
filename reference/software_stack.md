@@ -266,7 +266,8 @@ upstream route stays open as a tidiness argument rather than a coverage one:
 There are two parallel data paths, and which one is live has changed over
 time. Check before assuming:
 
-- SignalK → InfluxDB (`signalk-to-influxdb2`) → compose `grafana`
+- SignalK → InfluxDB → compose `grafana` (its writer, `signalk-to-influxdb2`,
+  left the boat in #113)
 - SignalK → QuestDB (`signalk-questdb`) → `sk-signalk-grafana`
 
 Credentials for both are tracked and encrypted, so the secrets tooling

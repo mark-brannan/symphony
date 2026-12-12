@@ -13,6 +13,14 @@ services:
     mem_limit: 768m
     environment:
       - TZ=UTC
+      # Heap, sized by hand. Left alone, the JVM takes a quarter of mem_limit
+      # (171 MiB), and QuestDB 10 sits at ~150 MiB of that just after an
+      # ingest burst. Measured 2026-12-12 on the dev stack: with the default,
+      # Grafana's panel queries die with "GC overhead limit exceeded" and
+      # QuestDB pins ~280 % CPU answering nothing; with 384m, all 196 panel
+      # queries return. The rest of mem_limit stays for QuestDB's native
+      # (off-heap) memory, which is where the column data lives.
+      - JVM_PREPEND=-Xmx384m
       # QuestDB's default fsyncs nothing on the ingest path -- a power cut
       # costs recent writes. This Pi has no UPS and is powered straight off
       # the N2K bus, so sync is worth the write-latency cost here (per the

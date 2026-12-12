@@ -42,3 +42,4 @@ fi
 python3 scripts/test_pseudonymize.py -q
 python3 scripts/test_sops_recipients.py -q
 python3 scripts/test_secretguard.py -q
+python3 scripts/test_check_vuln_shape.py -q

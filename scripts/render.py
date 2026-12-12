@@ -8,7 +8,6 @@ dest, vars all coming from one decrypted fact source) so that migrating to
 a real Ansible role later is a mechanical transcription, not a rewrite.
 
 The other secret-bearing files (signalk/security.json,
-signalk/plugin-config-data/signalk-to-influxdb2.json,
 signalk/plugin-config-data/signalk-dsc.json) are NOT handled here --
 they're restored automatically by the sops git smudge filter on
 `git checkout` (see scripts/setup-git-filters.sh). Grafana users are
