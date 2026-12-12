@@ -98,7 +98,6 @@ def describe(label, leaf, now):
 
 
 def report(now=None, getter=fetch):
-    now = now or datetime.now(timezone.utc)
     parts = []
     for label, path in WATCHED:
         try:
@@ -107,7 +106,9 @@ def report(now=None, getter=fetch):
             return f"signalk {e}"
         except ValueError:  # a body that is not JSON
             leaf = {}
-        parts.append(describe(label, leaf, now))
+        # The clock is read after the answer: a value stamped while a slow
+        # request was in flight is fresh, not "in the future".
+        parts.append(describe(label, leaf, now or datetime.now(timezone.utc)))
     return ", ".join(parts)
 
 
