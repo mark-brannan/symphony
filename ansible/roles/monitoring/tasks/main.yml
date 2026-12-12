@@ -63,6 +63,16 @@
     group: root
     mode: "0755"
 
+# The heartbeat calls this for its "data age" line; without it the line reads
+# unknown and the ping is otherwise unchanged.
+- name: step 24 | the heartbeat's data-age helper
+  ansible.builtin.copy:
+    src: boat_data_age.py
+    dest: /usr/local/sbin/boat-data-age
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: step 24 | the heartbeat's oneshot unit
   ansible.builtin.copy:
     src: boat-heartbeat.service
