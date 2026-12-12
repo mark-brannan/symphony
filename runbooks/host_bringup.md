@@ -120,14 +120,13 @@ test "$(cat /proc/sys/vm/max_map_count)" -ge 1048576 && echo ok
 docker compose -f docker-compose.yml up -d questdb
 curl -fsS --max-time 5 --retry 30 --retry-delay 2 --retry-connrefused \
   -G --data-urlencode 'query=SELECT 1;' http://127.0.0.1:9000/exec      # answers = ready
-docker inspect questdb --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^(QDB_CAIRO_|JVM_PREPEND=)' | sort
+docker inspect questdb --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^QDB_CAIRO_' | sort
 ```
 
-All six must be present with these values. Without the heap line, panel
-queries starve; without the rest, the container fills the SD card:
+All five must be present with these values, or the container preallocates
+16 MB per column file and fills the SD card:
 
 ```
-JVM_PREPEND=-Xmx384m
 QDB_CAIRO_COMMIT_MODE=sync
 QDB_CAIRO_O3_COLUMN_MEMORY_SIZE=256k
 QDB_CAIRO_WAL_WRITER_DATA_APPEND_PAGE_SIZE=128k
