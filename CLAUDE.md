@@ -200,6 +200,10 @@ doesn't count: it records what a session did, not what the host now runs.
   `reference/software_stack.md` instead.
 - A procedure isn't done until it's been run verbatim once, including the
   transition path for existing checkouts — the boat is never a fresh clone.
+- **Software cards: built at CI, done on a check.** An agent builds a software
+  card (firmware, Ansible, SignalK config) to green CI and marks it built,
+  and leaves it open. A card is done only once a check on the boat or the dev
+  box is logged on it.
 - Include a *why* only where its absence causes the wrong action — e.g.
   "don't skip `verify`, here's what silently breaks without it." One or two
   sentences, next to the step. Not a background section.
@@ -376,7 +380,7 @@ cheap. Symphony-specific instances of those:
   folder nobody else touches. It still applies in full, everywhere, to
   anything that mutates a *shared* ref: `git push --force` to `main` or any
   pushed branch, `git branch -D` of one, deleting remote refs. Land on main
-  with ordinary fast-forward pushes; never force one open.
+  only by merging a PR; never force one open.
 - Keep worktrees short-lived — same session, same task. A worktree revisited
   days later has quietly reacquired the "how far behind main am I" problem
   this whole model exists to avoid.
@@ -405,11 +409,10 @@ cheap. Symphony-specific instances of those:
   verified instead of batching. Size doesn't pick the destination; the next
   bullet does.
 - **Main-vs-branch is a rule, not a judgment call — don't ask.** Default to a
-  branch and a PR. Straight to main in exactly one case: Mark asked for this
-  change to land on main and it is a single named file. Everything else
-  branches, however small the edit, and top-level `README.md`, `RUNBOOK.md`
-  and `CLAUDE.md` most of all: Mark reads those, and changing one without
-  warning is the specific thing he objects to. No line counts, no token
+  branch and a PR. Every change goes that way, however small the edit, and
+  top-level `README.md`, `RUNBOOK.md` and `CLAUDE.md` most of all: Mark reads
+  those, and changing one without warning is the specific thing he objects
+  to. Nothing is pushed to main directly, even when Mark asks for one file. No line counts, no token
   counts, no wall clock.
 - **Open the PR yourself, ready for review, and let it end in a merge.** Don't
   leave a pushed branch without a PR, don't wait to be asked, and don't fold a
