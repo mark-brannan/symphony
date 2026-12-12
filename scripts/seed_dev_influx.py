@@ -181,6 +181,7 @@ HOST_MEASUREMENTS = {
     "processes": {"blocked": (0, 3)},
     "net": {"bytes_recv": (1.0e8, 9.0e8), "bytes_sent": (1.0e8, 6.0e8)},
     "chrony": {"last_offset": (-0.004, 0.004)},
+    "kernel": {"context_switches": (5.0e8, 9.0e8)},
     "internal_write": {"metrics_dropped": (0, 0), "write_errors": (0, 0),
                        "buffer_size": (0, 400)},
     "rpi_health": {

@@ -1057,6 +1057,11 @@ SYSTEM = [
         ("Load 15 m", "system", None, _tg("load15")),
         ("Blocked", "processes", None, _tg("blocked")),
     ], U_SHORT, w=12, h=8, decimals=2, fill=0),
+    # Cumulative counter since boot, like diskio below; read the slope.
+    TS("Context switches", [
+        ("Context switches", "kernel", None,
+         _tg("context_switches", fn="max")),
+    ], U_SHORT, w=12, h=8, decimals=0, fill=0),
 
     ROW("Storage"),
     # Telegraf writes one row per mount point into `disk` and one per block
