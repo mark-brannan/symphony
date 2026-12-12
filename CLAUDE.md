@@ -115,6 +115,10 @@ doesn't count: it records what a session did, not what the host now runs.
   wrap-up — by wrap-up the detail that made it actionable is gone. Pull from
   the board to start work; it also carries the detailed state behind
   `priorities.md`'s high-level SignalK/IoT list.
+- **Software cards: built at CI, done on a check.** An agent builds a software
+  card (firmware, Ansible, SignalK config) to green CI and marks it built,
+  and leaves it open. A card is done only once a check on the boat or the dev
+  box is logged on it.
 - **A wrap-up ends with zero unmeasured decisions** (owner's rule,
   2026-08-19). Every open question is either executed in-session or put to
   Mark as an explicit decision prompt before the turn ends, and his answer
@@ -200,10 +204,6 @@ doesn't count: it records what a session did, not what the host now runs.
   `reference/software_stack.md` instead.
 - A procedure isn't done until it's been run verbatim once, including the
   transition path for existing checkouts — the boat is never a fresh clone.
-- **Software cards: built at CI, done on a check.** An agent builds a software
-  card (firmware, Ansible, SignalK config) to green CI and marks it built,
-  and leaves it open. A card is done only once a check on the boat or the dev
-  box is logged on it.
 - Include a *why* only where its absence causes the wrong action — e.g.
   "don't skip `verify`, here's what silently breaks without it." One or two
   sentences, next to the step. Not a background section.
