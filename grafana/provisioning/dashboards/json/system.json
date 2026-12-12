@@ -1658,14 +1658,104 @@
       "type": "timeseries"
     },
     {
+      "datasource": {
+        "type": "questdb-questdb-datasource",
+        "uid": "questdb-symphony"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 1,
+            "pointSize": 4,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Context switches"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
+      "id": 24,
+      "options": {
+        "legend": {
+          "calcs": [
+            "min",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "questdb-questdb-datasource",
+            "uid": "questdb-symphony"
+          },
+          "format": 0,
+          "queryType": "sql",
+          "rawSql": "SELECT timestamp AS time, max(context_switches) AS value\nFROM kernel\nWHERE $__timeFilter(timestamp)\nSAMPLE BY $__sampleByInterval",
+          "refId": "A",
+          "selectedFormat": 0
+        }
+      ],
+      "title": "Context switches",
+      "type": "timeseries"
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 38
       },
-      "id": 24,
+      "id": 25,
       "panels": [],
       "title": "Storage",
       "type": "row"
@@ -1725,9 +1815,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 31
+        "y": 39
       },
-      "id": 25,
+      "id": 26,
       "options": {
         "legend": {
           "calcs": [
@@ -1827,9 +1917,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 31
+        "y": 39
       },
-      "id": 26,
+      "id": 27,
       "options": {
         "legend": {
           "calcs": [
@@ -1879,9 +1969,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 47
       },
-      "id": 27,
+      "id": 28,
       "panels": [],
       "title": "Clock and recording",
       "type": "row"
@@ -1941,9 +2031,9 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 40
+        "y": 48
       },
-      "id": 28,
+      "id": 29,
       "options": {
         "legend": {
           "calcs": [
@@ -2055,9 +2145,9 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 40
+        "y": 48
       },
-      "id": 29,
+      "id": 30,
       "options": {
         "legend": {
           "calcs": [
@@ -2179,9 +2269,9 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 40
+        "y": 48
       },
-      "id": 30,
+      "id": 31,
       "options": {
         "legend": {
           "calcs": [
@@ -2231,9 +2321,9 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 56
       },
-      "id": 31,
+      "id": 32,
       "panels": [],
       "title": "Per-service memory",
       "type": "row"
@@ -2341,9 +2431,9 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 49
+        "y": 57
       },
-      "id": 32,
+      "id": 33,
       "options": {
         "legend": {
           "calcs": [
