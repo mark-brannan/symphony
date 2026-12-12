@@ -84,3 +84,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261212t135411z
 - chrony N2K refclock delay 0.2 precision 1e-1 (NMEA-grade), offset left 0 until a boat run measures bias Undo: edit n2k.conf ([#199](https://github.com/mark-brannan/symphony/pull/199))
+
+### 20261212t135417z
+- n2k bridge uses python3-websockets from apt rather than a hand-rolled websocket client Undo: drop the apt task and write a stdlib client ([#199](https://github.com/mark-brannan/symphony/pull/199))
