@@ -413,8 +413,8 @@ cheap. Symphony-specific instances of those:
   branch and a PR. Every change goes that way, however small the edit, and
   top-level `README.md`, `RUNBOOK.md` and `CLAUDE.md` most of all: Mark reads
   those, and changing one without warning is the specific thing he objects
-  to. Nothing in this repo is pushed to main directly, even when Mark asks for
-  one file. No line counts, no token counts, no wall clock.
+  to. Nothing in this repo is pushed to main directly; a single named file is
+  no exception. No line counts, no token counts, no wall clock.
 - **Open the PR yourself, ready for review, and let it end in a merge.** Don't
   leave a pushed branch without a PR, don't wait to be asked, and don't fold a
   branch back to main instead of merging it. A draft is not a hand-over —
