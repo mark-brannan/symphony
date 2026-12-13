@@ -115,6 +115,10 @@ doesn't count: it records what a session did, not what the host now runs.
   wrap-up — by wrap-up the detail that made it actionable is gone. Pull from
   the board to start work; it also carries the detailed state behind
   `priorities.md`'s high-level SignalK/IoT list.
+- **Software cards: built at CI, done on a check.** An agent builds a software
+  card (firmware, Ansible, SignalK config) to green CI and marks it built,
+  and leaves it open. A card is done only once a check on the boat or the dev
+  box is logged on it.
 - **A wrap-up ends with zero unmeasured decisions** (owner's rule,
   2026-08-19). Every open question is either executed in-session or put to
   Mark as an explicit decision prompt before the turn ends, and his answer
@@ -367,16 +371,17 @@ cheap. Symphony-specific instances of those:
   `git worktree add ../symphony-<slug> -b claude/<slug> origin/main`.
 - **A worktree is where you work, not where the commit lands.** Taking one
   doesn't answer main-vs-branch; the rule below does. If `origin/main` moved
-  since you branched, `git fetch && git rebase origin/main` inside the
-  worktree and push again — that rewrites only your own not-yet-shared
-  commits, never anyone else's history, so it doesn't need asking.
+  since you branched and the branch isn't pushed yet, `git fetch && git rebase
+  origin/main` inside the worktree; that rewrites only your own commits,
+  never anyone else's history, so it doesn't need asking. Once it is pushed,
+  merge `origin/main` into it instead: a rebase would need a force-push.
 - **Inside your own worktree, the destructive-command ban further down
   doesn't apply** — `git stash`, `git reset --hard`, `git checkout -- .`, all
   fine, because the only thing at risk is your own uncommitted work in a
   folder nobody else touches. It still applies in full, everywhere, to
   anything that mutates a *shared* ref: `git push --force` to `main` or any
   pushed branch, `git branch -D` of one, deleting remote refs. Land on main
-  with ordinary fast-forward pushes; never force one open.
+  only by merging a PR, never by a force-push.
 - Keep worktrees short-lived — same session, same task. A worktree revisited
   days later has quietly reacquired the "how far behind main am I" problem
   this whole model exists to avoid.
@@ -405,12 +410,11 @@ cheap. Symphony-specific instances of those:
   verified instead of batching. Size doesn't pick the destination; the next
   bullet does.
 - **Main-vs-branch is a rule, not a judgment call — don't ask.** Default to a
-  branch and a PR. Straight to main in exactly one case: Mark asked for this
-  change to land on main and it is a single named file. Everything else
-  branches, however small the edit, and top-level `README.md`, `RUNBOOK.md`
-  and `CLAUDE.md` most of all: Mark reads those, and changing one without
-  warning is the specific thing he objects to. No line counts, no token
-  counts, no wall clock.
+  branch and a PR. Every change goes that way, however small the edit, and
+  top-level `README.md`, `RUNBOOK.md` and `CLAUDE.md` most of all: Mark reads
+  those, and changing one without warning is the specific thing he objects
+  to. Nothing in this repo is pushed to main directly; a single named file is
+  no exception. No line counts, no token counts, no wall clock.
 - **Open the PR yourself, ready for review, and let it end in a merge.** Don't
   leave a pushed branch without a PR, don't wait to be asked, and don't fold a
   branch back to main instead of merging it. A draft is not a hand-over —
