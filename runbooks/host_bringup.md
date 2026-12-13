@@ -106,21 +106,6 @@ chronyc tracking && chronyc sources     # a reference named, one `^*` peer
 means keeping its guard: a reboot landing on an `npm install` in `~/.signalk`
 truncates the plugin tree beyond npm's repair.
 
-## OpenPlotter `soundignore`
-
-`~/.openplotter/openplotter.conf` is not tracked. After a reflash, set this
-line in its `[NOTIFICATIONS]` section:
-
-```
-soundignore = ['normal','nominal','alert','warn','alarm','emergency']
-```
-
-*Verify:* the grep prints exactly that line.
-
-```bash
-grep '^soundignore' ~/.openplotter/openplotter.conf
-```
-
 ## QuestDB
 
 The mmap limit is a kernel setting on the host; the container cannot raise it
