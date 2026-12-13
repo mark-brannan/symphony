@@ -17,6 +17,9 @@
 #                 runtime, systemd, sshd and tailscaled are chosen last. If
 #                 they are the only thing left to kill, they are killed.
 #
+# No inner quotes round --avoid: the unit's ExecStart splits $EARLYOOM_ARGS on
+# whitespace and removes no quotes, so they would reach earlyoom literally.
+#
 # Kills are SIGTERM, then SIGKILL. A container's process killed this way is
 # restarted by Docker's restart policy.
-EARLYOOM_ARGS="-m 10 -s 10 -p -r 3600 --avoid '(^|/)(node|signalk-server|dockerd|containerd|containerd-shim.*|systemd|sshd|tailscaled|chronyd)$'"
+EARLYOOM_ARGS="-m 10 -s 10 -p -r 3600 --avoid (^|/)(node|signalk-server|dockerd|containerd|containerd-shim.*|systemd|sshd|tailscaled|chronyd)$"

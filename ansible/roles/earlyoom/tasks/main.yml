@@ -17,13 +17,16 @@
     mode: "0644"
   notify: restart earlyoom
 
+- name: apply the thresholds before the verify step reads the service
+  ansible.builtin.meta: flush_handlers
+
 - name: earlyoom runs now and at boot
   ansible.builtin.systemd_service:
     name: earlyoom
     state: started
     enabled: true
   # Under --check on a card without the package there is no unit to start yet.
-  when: not (ansible_check_mode and earlyoom_pkg is changed)
+  when: not (ansible_check_mode and earlyoom_pkg | default({}) is changed)
 
 - name: earlyoom is active
   ansible.builtin.command: systemctl is-active earlyoom
@@ -31,7 +34,7 @@
   changed_when: false
   # Non-zero when not active; the assert below reports it.
   failed_when: false
-  when: not (ansible_check_mode and earlyoom_pkg is changed)
+  when: not (ansible_check_mode and earlyoom_pkg | default({}) is changed)
   # Read-only, so it runs under --check and --tags verify.
   check_mode: false
   tags: [verify]
@@ -41,5 +44,5 @@
     that: earlyoom_state.stdout == 'active'
     success_msg: "earlyoom {{ earlyoom_state.stdout }}"
     fail_msg: "earlyoom is {{ earlyoom_state.stdout }}"
-  when: not (ansible_check_mode and earlyoom_pkg is changed)
+  when: not (ansible_check_mode and earlyoom_pkg | default({}) is changed)
   tags: [verify]
