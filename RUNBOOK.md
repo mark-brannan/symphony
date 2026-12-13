@@ -255,6 +255,15 @@ The install takes 30–60 minutes and logs nothing while extracting; watch
 
 *Verify:* `systemctl is-active signalk` and `journalctl -u signalk -f` reaches plugin loading with no `Cannot find module`.
 
+## Restoring OpenPlotter's `soundignore`
+
+`~/.openplotter/openplotter.conf` is not tracked. After a reflash, set this
+line in its `[NOTIFICATIONS]` section:
+
+```
+soundignore = ['normal','nominal','alert','warn','alarm','emergency']
+```
+
 ## The `openplotter` card's Node and npm
 
 | What | Where |
