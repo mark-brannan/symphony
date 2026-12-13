@@ -47,7 +47,7 @@ earlyoom never kills PID 1.
 
 Risk: medium. An OOM killer can stop SignalK if nothing else is left to kill, and a card that would
 have recovered unaided loses a process. The alternative is a card nobody can reach until someone
-pulls its power. Docker's restart policy and autoheal bring a killed container back.
+pulls its power. Docker's restart policy brings a killed container back.
 
 Undo: revert the PR. Nothing is applied until the playbook is run against a card.
 

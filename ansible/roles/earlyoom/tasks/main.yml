@@ -26,6 +26,8 @@
   ansible.builtin.command: systemctl is-active earlyoom
   register: earlyoom_state
   changed_when: false
+  # Non-zero when not active; the assert below reports it.
+  failed_when: false
   # Read-only, so it runs under --check and --tags verify.
   check_mode: false
   tags: [verify]
