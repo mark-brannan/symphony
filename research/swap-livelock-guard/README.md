@@ -55,4 +55,4 @@ Undo: revert the PR. Nothing is applied until the playbook is run against a card
 
 - `ansible-playbook site.yml --check` on a dev box, `ansible-lint` on the role.
 - Not checked: that earlyoom acts on a real thrash. That needs a card and a memory hog, and no card
-  was touched. The step is in `RUNBOOK.md`.
+  was touched. A RUNBOOK step for it follows in its own PR.
