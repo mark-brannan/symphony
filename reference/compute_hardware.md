@@ -94,9 +94,9 @@ segments are never written and the refclock sat at Reach 0 having never
 received a sample. It has been removed; `ansible/roles/clock/files/symphony.conf` now carries no
 refclock and chrony tracks internet NTP alone. The GPS time it was reaching
 for is on the N2K bus in `126992` and `129029` — and now reaches SignalK as
-`navigation.datetime`, which is the likely bridge — but getting it to chrony
-needs a bridge that doesn't exist yet. Offline, the clock has nothing to
-correct it and no RTC to fall back on.
+`navigation.datetime`, which is the likely bridge. The `n2k_time` Ansible role
+carries `126992` from there to chrony; without it, offline, the clock has
+nothing to correct it and no RTC to fall back on.
 
 ### Display
 
