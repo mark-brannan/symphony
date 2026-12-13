@@ -483,6 +483,12 @@ systemctl show -p RuntimeWatchdogUSec
 cat /sys/class/watchdog/watchdog0/timeout
 ```
 
+After an `ansible/` converge, confirm earlyoom is running (expect `active`):
+
+```bash
+systemctl is-active earlyoom
+```
+
 `boat-hourly-sync.timer` fetches hourly and never merges; the heartbeat body
 carries its drift line. `behind` is normal; `ahead`, `diverged` or any
 `stashed` count needs a person before you pull.
