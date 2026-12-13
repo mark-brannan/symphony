@@ -95,7 +95,7 @@ jobs:
         run: scripts/boat_triage.sh "$HOST" "$ISSUE" "$SINCE"
       - id: agent
         if: steps.gate.outputs.run == 'true'
-        uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1.0.293
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         # git reads only the checkout's own config here: no global or system file.
         env:
           GIT_CONFIG_GLOBAL: /dev/null
