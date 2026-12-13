@@ -68,6 +68,8 @@
       tags: [host_files, host_services]
     - role: watchdog
       tags: [watchdog, host_services]
+    - role: earlyoom
+      tags: [earlyoom, host_services]
     - role: clock
       tags: [clock, host_services]
     - role: n2k_time
