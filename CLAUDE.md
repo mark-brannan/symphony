@@ -371,9 +371,10 @@ cheap. Symphony-specific instances of those:
   `git worktree add ../symphony-<slug> -b claude/<slug> origin/main`.
 - **A worktree is where you work, not where the commit lands.** Taking one
   doesn't answer main-vs-branch; the rule below does. If `origin/main` moved
-  since you branched, `git fetch && git rebase origin/main` inside the
-  worktree and push again — that rewrites only your own not-yet-shared
-  commits, never anyone else's history, so it doesn't need asking.
+  since you branched and the branch isn't pushed yet, `git fetch && git rebase
+  origin/main` inside the worktree; that rewrites only your own commits,
+  never anyone else's history, so it doesn't need asking. Once it is pushed,
+  merge `origin/main` into it instead: a rebase would need a force-push.
 - **Inside your own worktree, the destructive-command ban further down
   doesn't apply** — `git stash`, `git reset --hard`, `git checkout -- .`, all
   fine, because the only thing at risk is your own uncommitted work in a
