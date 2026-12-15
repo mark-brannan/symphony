@@ -22,6 +22,8 @@
   # set cold-starts in 3-4 min, and autoheal was restarting it every ~3 min in
   # an unbreakable loop), and host gid 988, without which the container cannot
   # open /dev/i2c-1 and the BME680 tree just stays empty.
+  # Also oom_score_adj -300, so an OOM kill (ansible/roles/earlyoom) picks
+  # SignalK last.
 
 - name: step 28 | systemd drop-in that puts the override on the compose command line
   ansible.builtin.copy:
