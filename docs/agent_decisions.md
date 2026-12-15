@@ -87,3 +87,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261212t135417z
 - n2k bridge uses python3-websockets from apt rather than a hand-rolled websocket client Undo: drop the apt task and write a stdlib client ([#199](https://github.com/mark-brannan/symphony/pull/199))
+
+### 20261215t150702z
+- SignalK container oom_score_adj -300, matching --avoid's weight Undo: set oom_score_adj in host/halos/signalk-healthcheck-override.yml ([#202](https://github.com/mark-brannan/symphony/pull/202#discussion_r4930660141)) ([#202](https://github.com/mark-brannan/symphony/pull/202))
