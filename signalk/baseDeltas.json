@@ -81,6 +81,31 @@
             }
           },
           {
+            "path": "environment.outside.pressure.threeHoursDelta",
+            "value": {
+              "nominalMethod": null,
+              "alertMethod": ["visual"],
+              "emergencyMethod": ["visual", "sound"],
+              "zones": [
+                {
+                  "lower": -360,
+                  "state": "nominal"
+                },
+                {
+                  "lower": -600,
+                  "upper": -360,
+                  "state": "alert",
+                  "message": "Barometer falling quickly (3.6 to 6.0 hPa in 3 h) - bad weather likely within hours"
+                },
+                {
+                  "upper": -600,
+                  "state": "emergency",
+                  "message": "Barometer falling very rapidly (more than 6.0 hPa in 3 h) - gale or worse likely"
+                }
+              ]
+            }
+          },
+          {
             "path": "environment.inside.airquality",
             "value": {
               "nominalMethod": null,
