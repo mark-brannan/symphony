@@ -5,5 +5,5 @@
     "publishNotifications": true,
     "notificationIntervalSeconds": 60
   },
-  "enabled": false
+  "enabled": true
 }
