@@ -36,7 +36,13 @@ path carrying `meta.zones` raises a notification when its value crosses a zone
 boundary, with no plugin involved. `@signalk/zones` ("zones-edit") is the
 editor UI for that metadata, not the mechanism.
 
-No zones are configured outside space weather. Checked live on both the boat
+One zone is configured outside space weather: a barometric-drop warning on
+`environment.outside.pressure.threeHoursDelta` in `signalk/baseDeltas.json`
+(alert below -3.6 hPa in 3 h, emergency below -6.0 hPa; the Met Office
+shipping-forecast pressure-tendency bands "falling quickly" and "falling very
+rapidly"). Dev container only; the boat is the owner's to apply.
+
+Before it, no zones were configured outside space weather. Checked live on both the boat
 and the dev container, 2026-08-15: `environment.inside.airquality` doesn't
 exist anywhere in the vessel tree, on either box, so the zone this doc
 previously described here was never actually live.
