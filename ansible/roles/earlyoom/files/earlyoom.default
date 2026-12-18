@@ -1,0 +1,32 @@
+# earlyoom's arguments, read by the Debian unit (/etc/default/earlyoom).
+#
+# The hardware watchdog (roles/watchdog) fires only when systemd stops petting
+# it. A card that has run out of memory and is thrashing in zram keeps PID 1
+# alive while everything else crawls, so the watchdog never trips and nobody
+# aboard can SSH in. earlyoom acts first: it kills one process while the card
+# can still run it.
+#
+#   -m 10 -s 10   act when available RAM is under 10% AND free swap is under
+#                 10%. On the 4 GB boat card that is ~400 MB, the line CLAUDE.md
+#                 already calls real memory pressure. Both must hold, so a card
+#                 that merely caches a lot, or swaps a little, is left alone.
+#                 -s counts all swap, zram and disk alike: a card that also
+#                 swaps to disk never reaches it. Unchecked on the cards; see
+#                 research/swap-livelock-guard/.
+#   -p            run earlyoom at nice -20 and oom_score_adj -100. A guard that
+#                 starves in the livelock it is there to break is no guard.
+#   -r 3600       one memory report an hour in the journal, not one a second.
+#   --avoid       subtracts 300 from the badness score, never exempts: the
+#                 container runtime and the docker client that holds SignalK's
+#                 unit up, systemd, sshd and its login sessions, and
+#                 tailscaled. Not `node`: npm runs as `node` too, and is the
+#                 usual cause of the pressure. SignalK itself is spared by
+#                 oom_score_adj on its container (host/halos/
+#                 signalk-healthcheck-override.yml), which earlyoom reads.
+#
+# No inner quotes round --avoid: the unit's ExecStart splits $EARLYOOM_ARGS on
+# whitespace and removes no quotes, so they would reach earlyoom literally.
+#
+# Kills are SIGTERM, then SIGKILL. What brings a killed SignalK back on HALOS
+# is unchecked (research/swap-livelock-guard/).
+EARLYOOM_ARGS="-m 10 -s 10 -p -r 3600 --avoid (^|/)(signalk-server|docker|docker-compose|dockerd|containerd|containerd-shim.*|systemd|sshd(-session|-auth)?|tailscaled|chronyd)$"
