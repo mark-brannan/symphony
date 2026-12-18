@@ -195,6 +195,19 @@ notification. `signalk-healthcheck`'s low-memory alarm then joined in, and
 playing that alarm consumed the memory it was complaining about. Disabling
 `signalk-noaa-weather` broke it.
 
+**OpenPlotter's notification sounds are switched off by hand, in a file git
+doesn't track.** `soundignore`, in the `[NOTIFICATIONS]` section of
+`~/.openplotter/openplotter.conf`, lists the notification states that play no
+sound. The box's copy as of 2026-09-26 lists all six, so no notification
+spawns a player, alarm and emergency included:
+
+```
+soundignore = ['normal','nominal','alert','warn','alarm','emergency']
+```
+
+A reflashed card comes back with the key empty. Set the line again before
+SignalK raises anything with sound.
+
 **`better-sqlite3@7.6.2` cannot build on this box, and it sinks a plain
 `npm install`.** `signalk-polar` and `signalk-postgsail` both depend on it. The
 pinned version predates Node 22 and its source still references

@@ -93,6 +93,14 @@ _sl=$(git -c safe.directory='*' --git-dir=/home/pi/.local/share/yadm/repo.git \
 case "$v_stash" in ''|*[!0-9]*) v_stash="unknown" ;; esac
 [ "$v_stash" = 0 ] || v_dotfiles="$v_dotfiles, ${v_stash} stashed"
 
+# Data age, diagnostics only like the drift above: a healthy box with a dead
+# GPS or battery monitor passes every check in this file, so the ping carries
+# how old those values are and who wrote them last. Python, unlike the rest of
+# this script, but nothing above depends on it: if it hangs or is missing the
+# line says unknown and the ping goes out as before.
+v_data=$(timeout 10 /usr/local/sbin/boat-data-age 2>/dev/null) || v_data=""
+[ -n "$v_data" ] || v_data="unknown"
+
 # Thresholds. Silence tells you the box is gone; these tell you it is in
 # trouble while still alive, which is the gap nothing else off-boat covers.
 # 400 MB matches what this project already calls real memory pressure, and is
@@ -185,9 +193,9 @@ else
     PING_URL="$URL"
 fi
 
-BODY=$(printf 'status: %s\nuptime: %s\nload: %s\nmem available: %s\ndisk: %s\ntemp: %s\nthrottled: %s\nclock: %s\nfailed units: %s\nsymphony: %s\ndotfiles: %s\n' \
+BODY=$(printf 'status: %s\nuptime: %s\nload: %s\nmem available: %s\ndisk: %s\ntemp: %s\nthrottled: %s\nclock: %s\nfailed units: %s\nsymphony: %s\ndotfiles: %s\ndata age: %s\n' \
     "$v_status" "$v_uptime" "$v_load" "$v_mem" "$v_disk" "$v_temp" "$v_throttled" "$v_clock" "$v_failed" \
-    "$v_symphony" "$v_dotfiles")
+    "$v_symphony" "$v_dotfiles" "$v_data")
 
 # A boat loses its uplink routinely. A missed ping is the expected case, not a
 # fault, so this exits 0 either way rather than leaving a failed unit behind

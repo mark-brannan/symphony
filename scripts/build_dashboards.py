@@ -111,11 +111,11 @@ TABLE_POSITION = "signalk_position"
 # expression template; `{v}` is substituted with the column or aggregate the
 # query selects, so the same constant works for a raw value and for avg(value).
 #
-# The vessel's own unit preset is nautical-imperial-us (the captain's
-# applicationData), while the server default is nautical-metric. These follow
-# the captain's preset, except barometric pressure, which stays in hPa/mbar
-# because the barometer-trend plugin's own Beaufort and front predictions are
-# computed in hPa and would be inconsistent read alongside inHg.
+# The vessel's unit preset is nautical-imperial-us, both as the server default
+# and in the captain's applicationData. These follow it, except barometric
+# pressure, which stays in hPa/mbar because the barometer-trend plugin's own
+# Beaufort and front predictions are computed in hPa and would be inconsistent
+# read alongside inHg.
 # --------------------------------------------------------------------------
 CONV_MS_TO_KN = "{v} * 1.9438444924406"
 CONV_RAD_TO_DEG = "{v} * 57.29577951308232"

@@ -112,7 +112,7 @@ for k in json.load(open(\"package.json\"))[\"dependencies\"]:
     p=f\"node_modules/{k}/package.json\"
     if os.path.exists(p): print(k, json.load(open(p))[\"version\"])
 "' > "$STAGE/installed.txt"
-python3 - "$CACHE/sk/package.json" "$STAGE/installed.txt" host/halos/signalk-plugin-pins.txt <<'PY' | ssh "pi@$H" "cat > $D/package.json"
+python3 - "$CACHE/sk/package.json" "$STAGE/installed.txt" host/halos/signalk-plugin-pins.txt signalk/package.json <<'PY' | ssh "pi@$H" "cat > $D/package.json"
 import json, sys
 pkg = json.load(open(sys.argv[1]))
 exact = dict(l.split() for l in open(sys.argv[2]) if l.strip())
@@ -127,6 +127,8 @@ for k in deps:
     if k in exact: deps[k] = exact[k]
 for fork in ("bt-sensors-plugin-sk", "signalk-plugin-watchdog", "signalk-rpi-uptime"):
     deps[fork] = f"file:local-plugins/{fork}"
+# The repo's overrides (better-sqlite3 for signalk-polar) ride onto the card; the boat's own file has none.
+pkg.setdefault("overrides", {}).update(json.load(open(sys.argv[4])).get("overrides", {}))
 json.dump(pkg, sys.stdout, indent=2)
 PY
 ssh "pi@$H" "grep -c 'file:local-plugins/' $D/package.json" | grep -qx 3 || { echo "fork pins missing in package.json" >&2; exit 1; }
