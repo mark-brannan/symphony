@@ -59,6 +59,7 @@ the role's `tasks/main.yml`, next to the task they explain.
 | `repo` | The checkout at `/home/pi/symphony` |
 | `host_files` | Runs `host/install.sh`, which still writes its own `INSTALL` array |
 | `watchdog` | The systemd hardware-watchdog manager settings |
+| `earlyoom` | The swap-livelock guard: kills one process before a card thrashes in zram |
 | `clock` | chrony's drop-in |
 | `n2k_time` | N2K GPS time into chrony |
 | `claude_resident` | The resident Claude Code session's launcher and user unit |
