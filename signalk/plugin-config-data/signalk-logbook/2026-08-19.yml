@@ -9,6 +9,7 @@
   barometer: 0
   crewNames: []
   category: navigation
+  id: bc1ce4e9-cab9-4ad8-9d5b-91774d504f68
 - datetime: 2026-08-19T04:49:39.139Z
   text: "Cleared after 4 min: dev container memory utilisation critical — peaked
     alarm, 4 transitions"
@@ -20,3 +21,4 @@
   barometer: 0
   crewNames: []
   category: navigation
+  id: 5df879af-b0ca-4f5d-b327-159b126e1815

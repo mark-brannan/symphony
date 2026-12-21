@@ -1,8 +1,8 @@
 {
   "ui": {
     "mapNorthUp": false,
-    "mapMove": true,
-    "mapConstrainZoom": false,
+    "mapMove": false,
+    "mapConstrainZoom": true,
     "toolbarButtons": true,
     "invertColor": false,
     "showCourseData": true,
@@ -19,7 +19,7 @@
       "source": 0
     },
     "nightMode": false,
-    "muteSound": true,
+    "muteSound": false,
     "depthAlarm": {
       "enabled": false,
       "smoothing": 10000
@@ -35,8 +35,10 @@
     "windIndicator": "barb",
     "statusBar": {
       "liveEta": false,
-      "referenceSpeed": 6
-    }
+      "referenceSpeed": 6,
+      "tapFadeSpeed": 1.5
+    },
+    "splitView": false
   },
   "units": {
     "distance": "kilometer",
@@ -49,24 +51,27 @@
     "preferredPaths": {
       "tws": "environment.wind.speedTrue",
       "twd": "environment.wind.directionTrue",
-      "heading": "navigation.courseOverGroundTrue",
+      "heading": "auto",
       "course": "navigation.courseGreatCircle"
     },
-    "useServerPrefs": false
+    "useServerPrefs": false,
+    "autoHeadingApplied": true
   },
   "map": {
-    "zoomLevel": 13.967754616950158,
+    "zoomLevel": 12.390580946074856,
     "center": [
       -122.34,
-      47.73949999999999
+      47.7395
     ],
     "rotation": 0,
-    "lockMoveMap": true,
     "animate": false,
     "labelsMinZoom": 8,
     "doubleClickZoom": false,
     "overZoomTiles": true,
-    "centerOffset": 0,
+    "centerOffset": {
+      "x": 8,
+      "y": -39
+    },
     "s57Options": {
       "graphicsStyle": "Paper",
       "boundaries": "Plain",
@@ -86,7 +91,10 @@
       ],
       "depthUnit": "m"
     },
-    "popoverMulti": false
+    "popoverMulti": false,
+    "panBehavior": "offset",
+    "refollowDelay": 0,
+    "animation": true
   },
   "course": {
     "autoNextPointOnArrival": false,
@@ -129,13 +137,17 @@
     "aisWindApparent": false,
     "aisWindMinZoom": 15,
     "aisShowTrack": false,
-    "trailFromServer": true,
     "trailDuration": 24,
     "trailResolution": {
       "lastHour": "5s",
-      "next23": "1m",
-      "beyond24": "5m"
-    }
+      "next23": "5s",
+      "beyond24": "10s"
+    },
+    "trailResolutionApplied": true,
+    "trailSource": "server",
+    "iconActualSize": false,
+    "iconType": "classic",
+    "aisTrackLength": 12
   },
   "resources": {
     "fetchFilter": "?position=[%map:longitude%,%map:latitude%]&distance=%fetch:radius%",
@@ -169,7 +181,9 @@
     "rodeLength": 50
   },
   "radars": {
-    "opacity": 1
+    "opacity": 1,
+    "rings": true,
+    "overlay": false
   },
   "experiments": false,
   "plotterExtensions": {
@@ -198,6 +212,11 @@
     "infolayers": null,
     "weatherWindEnabled": false,
     "oceanCurrentsEnabled": false,
-    "tidalCurrentsEnabled": false
-  }
+    "tidalCurrentsEnabled": false,
+    "chartDisplayMinZoom": {},
+    "chartTimeLoop": {},
+    "chartsInViewOnly": false
+  },
+  "timePalettePos": null,
+  "trackHistoryPalettePos": null
 }

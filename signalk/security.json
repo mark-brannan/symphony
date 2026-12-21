@@ -1,16 +1,16 @@
 {
   "allow_readonly": true,
   "expiration": "NEVER",
-  "secretKey": "ENC[AES256_GCM,data:XWQxMa+vjKrCkezaDjF68iJZlnFibrgIsCz406u320FErZR2rbtuKYsD2UXcZO+/wMeAPZcl1Y1Bn30D0/nsLr86zxXZRy7lMIk6BGLHOc/p7Anrc0VuCmaf9pGEFMnUMHBoomL2uURuJVXvKnfO2VFBO0hpw5yjr39eAhfYKy69dXHumMIJuxjvWY+isq82OzhyK44vKSxAfoP/RX2oCIkvNAKHLezMTb8D6UXCUi7CLNkw4DcYSjEFtj33ZSxOOjAiE1jvLsSOUYLoB/906xfQaxuBDoZ2nNGnfQgjdIhdOF9pK1HWD1CpUqzhIEjP+YjrmGsjmDrhhwBMZCwJaaILmKCx07V3PnN7dZq8VZYmVC/l32Wgc8eHof9AL6PjIw3xwIbeFdeFXT6Cg6WRjYxWjtok+m7vSnAt1EteIe1qBt+eMbqu7+R3VF9E3MzaIb6veks1CJoUUBn+GbAyDy5DLUfnIc9qg6ptA3kTfolSHb30pEa/VJJnkGUUsLhWVYHW4NZh3MLitumUv1SNbdCw69c8SgmXeiowWNs4Ho5PvOrpJpV2r65rtWSTPFy0Fiid1cBNADzvQDX84nFn8PGfNsFTG5C7eKKtae7yD8LLpKtsJ9zveB9FqQiILItrs/i6IxyAjJ3AFOhlHivNoEoiIx8dlm2W76mF4wAiDDw=,iv:6nzZV18vJjwr5ILjUYKeyG9MJwQW7vGXo75BGtVQakE=,tag:SpSomBlJ3cvOJLWOFT8qpA==,type:str]",
+  "secretKey": "ENC[AES256_GCM,data:6ffYMvNm0gCM+SW/6kGwIbTgiHIzOgmKAzPoCyJM1egGGJ4Ud600d/Ac3t3KN5BI/BJzVYaI8F1gBXs5Rfd6XnR2AHG1LjBUO7So3/5zIzwA4ZotbLpSx1y/qY0UMmAraNoPBfN80U13rNJq58S1Fczs4/aOH8DzRY1+pdb6VIWmmktmlpfIF94SCUtXSPpLuxD3cdErH1KlHSvu/wIzd7o5MvKpNfHHJLoQJYwBy5DWq0HsBy968OHtjXhJA24g0akHM2y1SDqz0o5i6JZRFOOklgFjv5t8ye4dlbm8av+KU4Q11nMbR9gUoeKo3JiVW6nAUcxo/EJ8a2lAlB12ncnSnqDfn++l9T6xI0VMjmUHrbkZ+RYfjJtyAoqdkLNiuBkFreCYP0N4PAiXKQut65Y8bSSKVAfxxLjBnJxxUbvmNsaCN22o1YH1Y7Xg8hKcNRnmDPd/+2ZkEUovcOVUpT6pRUU+KTHYTccPmSDmTLfulvqLMGJh9MC9QYqh3T/U5CabmcAXEc9LhzkdaSXoC49T1LvXuRH/1jWBz6X2/bA2x3dI6GJ8CvuRCyqoM3i2RI5X7t3WUl5mxa0r+TaS+UaWemEdrtW0Tp3ZTmfg7p6seurUmMnabzLte7G1rhs1ENbn6yKvtGY0I2PAy6beRXSRJ3oFwMtcZgAT+lgSzOQ=,iv:Zfib/KlolOOnXJ3/5SRkZqpiKOZISuxl1oZLPnL7u9s=,tag:CsSuKHBY3i+2hlmfxcA+WQ==,type:str]",
   "users": [
     {
       "username": "captain",
       "type": "admin",
-      "password": "ENC[AES256_GCM,data:v+jmBwRezIikSVK5V1fqDUBx7pduudDqKXoLA444ATH/eHMFO6y7PhZGUZwKVzBY0UHs3zAmOnMDFYxU,iv:W1Duofh1/+8XOqVLFs0AAygAfhJCpuk1KacfO2iIL3M=,tag:LqHHA11GFMgy0sUw9a9veA==,type:str]"
+      "password": "ENC[AES256_GCM,data:5PN/vZnNV17+P+co1W5ylrK0YEtMrF4NwKNF859LI3aN+SjeLU7PbjhdvZNTI/lA0O7caL2nuDmKvHoZ,iv:EsZyOWxkdhZvGfZvXbuxzMuLs4T3xdJ8wSy06+NGqlw=,tag:Ym801sEGcyh9C4S0USiLLw==,type:str]"
     },
     {
       "username": "screenshots",
-      "password": "ENC[AES256_GCM,data:0ru0MJag02DEW3Jk2B5ZhsUmvecNU8JAx5/ZwP4xXU/xOxdfnizfeit1Du+veU4/uqOREAgfCHRjPpH1,iv:hfUDIAT5BMtsQVX3gMAkfIdJSRQbvcxBp5dOdH+ODYM=,tag:lv6OX05mGhmLzxhTcdUu1Q==,type:str]",
+      "password": "ENC[AES256_GCM,data:e3luS2q7AVZJb/7FrWMzmSRdrSWlb/4DYgzym3Cv8yRsGTtdkBWjLzPK3NQrATgT9qGdue0l2XVmYMec,iv:qR7DHAtooUe5wTKrDR9BP2Wr23LW2DiS4FLUXLjnfIw=,tag:hKNw4x8IYZ5n9rWCPmvmjw==,type:str]",
       "type": "admin"
     },
     {
@@ -81,6 +81,12 @@
       "permissions": "readwrite",
       "description": "Signal K Grafana plugin -- datasource auth for Explore and dashboards (rotated 2026-08-20, second attempt)",
       "requestedPermissions": ""
+    },
+    {
+      "clientId": "1853ecf2-90c9-45f5-a243-7321da7420fd",
+      "permissions": "readwrite",
+      "description": "SensESP device: symphony-halmet",
+      "requestedPermissions": ""
     }
   ],
   "immutableConfig": false,
@@ -90,17 +96,17 @@
   "sops": {
     "age": [
       {
-        "enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBSQUFPK3RCcWxNY3M3L3cz\nK2pjZklxbHp0M0w0WEVyMnpSODc3SThXMmtNCkxsTTdVZlp4MUk2UWNkMGczYVAr\nUmdMa1I1ZE9Xb2F0WDFVa0dWVzFuL1EKLS0tIFJac3VqSVFkdVhtNFFUVEsxdXFW\nOTdTaUlDcnpENW5xbG9EdEJyTHgzQkUKYChGrTq5LVanhzumYDu0rnG12U5jgSUL\nvLTDJ5PwcypQWqhca4b89b9hmlAct95Y/x/spXuEtceOcrBaeh2GUw==\n-----END AGE ENCRYPTED FILE-----\n",
+        "enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBBS3M0MkxJR0lIdyszMzBu\nRUxqMm4vdzdBSXZDMDQ4aHhTNU5KNkZvMUgwClBNYWF5eVZTcG40ZVN4UlYwTGdi\nS3Mvc29yWGhXNk1XSTJINnJtdU5MeDgKLS0tIE1oY0JlUmU2eTBZUWg4NzZZNUJz\na1V0S280TzRuV3dndFg1amRMRkZJQzAKSN2UF6t5B48sxOJTqOCzNMclQRsMdzbM\nAo+af2bPmsxMJYzwdcHSU38RyaePI+tResO2MAHKv5kJWlBDoG2oHA==\n-----END AGE ENCRYPTED FILE-----\n",
         "recipient": "age16xptea77u3806d20c2yjktfcfj06p2cwqrw84zktrhzys768e9ss0027gk"
       },
       {
-        "enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAzRDZKQWhkTjJQMEo1bkcx\nMzY5dmV6MjFNK1E1K205OElreXZFV2x0bHg0CmNNbXdXVHRwMzR0UUczQysvRkV2\nRXNmRXlOb1piUnZ3SFVjSEFMRW8yNk0KLS0tIGRVa2YxeFRlTFZKbHV2NjJFcm5G\nVTFiWnJBaG1rVjJ0VFQ5a2Zwc3orbkkKUZTb7pCWahLRVEqPki3uEp3wePrkQ9L1\npY8z8aKsYxkvsn66x3lQcFmRw4hoIuuZH2W6YUMlD5SalaYVVWXNiw==\n-----END AGE ENCRYPTED FILE-----\n",
+        "enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB4TzV3V3h4aWFSMDJtMVp1\nT1NURmxFY2pyeVQzbFhTUUpsY2Q3SHM5NVVrCjdnZko3Y2N2aFdOeHlMWkY2R0FE\naUJpYjcxeFBzYmVzZGNXWG5LaDlHb3cKLS0tIGtBMmE2b254ajl3a29ER1ZPcHND\ndGhGY2FBU3N3YjRXZkt3V2tmUUpwUkEKr40WiHQE0p/HB95FKuyR2mlPkxQ/bdWP\nVuaYa+fHg1qPeLYhQkIMfKnqsxMNwaBmX+d+xZNwKijBS6P3xSTTvQ==\n-----END AGE ENCRYPTED FILE-----\n",
         "recipient": "age1a8je25wsr5x7vqznc7zfxjw9jswrwpallp5aphrtxsrcu7ws7shsvdez3q"
       }
     ],
     "encrypted_regex": "^(secretKey|password|clientSecret)$",
-    "lastmodified": "2026-08-20T09:23:11Z",
-    "mac": "ENC[AES256_GCM,data:1wMinplBs2VsDPFonF9L1q171/UkQi8+MLWLh87ScYRjlBFQOeZSbrXQdIYvpfXhF2b1yrm5biRigJpfBbXI2pjrhMRq0IMi3cK24a+4KBSAaiGPXbOngxiz+8BvlDqBV81Di3i0MlPRWUVj3hyS2AGXh4hk2gwrOErTtELrXpU=,iv:gRgu99ukpTW8VjXFiECuaQiO3JuY2jtOUd0th2NIcLM=,tag:Lkpzi/oswNH0OI+3o1vBlQ==,type:str]",
+    "lastmodified": "2026-12-21T21:29:34Z",
+    "mac": "ENC[AES256_GCM,data:UgqlTFlMf6vSWZ7y4X+9Ja9sX+ZTVPEgPfACw1Yy6vdbXID+3XshGsT1O9eoHSpO+X0CTwZ7EYA7a9BHXc+iUA5p5HNCE3KzHy5wftt1Ir31ZG/p1Ney1HYV5QJFsDGFfqTcoO+dN442Zrb2ArN3rAnnnKoCx/2SxZmzRhxAH1A=,iv:86QAQOC7ybBKvGEm16WkU0D6IHbzxp+gf7CVNLeNOX8=,tag:NlpfpnL/2HGsiiWz/ZuV5Q==,type:str]",
     "version": "3.13.3"
   }
 }

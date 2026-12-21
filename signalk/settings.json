@@ -54,7 +54,8 @@
       "dsc-call-markers": "signalk-dsc",
       "restricted-areas": "signalk-restricted-areas",
       "plotterExtensions": "signalk-basic-tide-widgets",
-      "enc-geojson": "signalk-portolan"
+      "enc-geojson": "signalk-portolan",
+      "logentries": "signalk-logbook"
     }
   },
   "courseApi": {

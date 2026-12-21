@@ -131,6 +131,38 @@
                 }
               ]
             }
+          },
+          {
+            "path": "environment.tide.heightHigh",
+            "value": {
+              "displayUnits": {
+                "category": "depth"
+              }
+            }
+          },
+          {
+            "path": "environment.tide.heightNow",
+            "value": {
+              "displayUnits": {
+                "category": "depth"
+              }
+            }
+          },
+          {
+            "path": "environment.tide.heightLow",
+            "value": {
+              "displayUnits": {
+                "category": "depth"
+              }
+            }
+          },
+          {
+            "path": "environment.depth.belowChartDatum",
+            "value": {
+              "displayUnits": {
+                "category": "depth"
+              }
+            }
           }
         ]
       }
