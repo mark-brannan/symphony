@@ -2,7 +2,6 @@
   "configuration": {
     "enabled": true,
     "watchScheme": "simple-cycle",
-    "utcOffsetEnabled": false,
     "utcOffsetMinutes": 0,
     "muteWhenAnchoredOrMoored": false,
     "quietHoursEnabled": true,
@@ -27,7 +26,8 @@
     "alertsSettings": {
       "alertsPort": 4953,
       "alertsStreamName": "Alerts"
-    }
+    },
+    "timeSource": "local"
   },
   "enabled": true
 }
