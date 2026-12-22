@@ -47,8 +47,8 @@ at the dock is fine; hauled out and at home are not. Details: [HF licences](../h
 | At the backstay | Stainless hose clamps | [IC-M802][m802] p. 63 |
 | At the tuner | Crimped ring terminal, cap, then self-fusing rubber tape | [AT-140][at140] p. 6 |
 
-Lengths that tune badly, by the formula: 18.1 m on 8 MHz, 12.2 m on 12 MHz, 9.1 and 18.3 m on 16 MHz,
-13.6 m on 22 MHz. Icom gives 15 m as trouble-free from 1.6 to 25 MHz.
+Lengths that tune badly, by the formula at 8.3, 12.3, 16.4 and 22.0 MHz: 18.1 m, 12.2 m, 9.1 and 18.3 m, and
+13.6 m. Icom gives 15 m as trouble-free from 1.6 to 25 MHz.
 
 The wire is part of the antenna and carries the same voltage: "NEVER touch the antenna element while tuning
 or transmitting". Cover or fence off anything within reach of the cockpit.
@@ -149,7 +149,7 @@ Stop at the first fail. Wait 5 minutes after connecting power for the frequency 
 | 5 | 50 Ω dummy load rated 150 W or more, on the radio's main antenna socket; low (20 W), mid (60 W), high (150 W) | At high power: 11.6 V or more at the radio, drop within 0.36 V, no "SWR" on the display | DC feed, or the radio |
 | 6 | Tuner and antenna: press TUNE on 4, 6, 8, 12, 16 MHz | "TUNE" stays lit | Bypassed after 15 s: ground, feed wire, or a half-wave length |
 | 7 | Low, then mid, then high power on each band | No "SWR", no tingle from the mic, nothing else aboard misbehaves | RF ground; see Interference |
-| 8 | On air: 4125 kHz, short test | Another station reports clear speech with nothing cut off | See Known fault |
+| 8 | On air: 4146 kHz, ship-to-ship simplex, short test | Another station reports clear speech with nothing cut off | See Known fault |
 
 Steps 5 to 8 are transmissions, dummy load included: aboard, afloat, on marine bands. Keep steps 5 to 7 off
 the distress and DSC frequencies. On air: listen first, say the call sign and "test", stay under 10 seconds,
