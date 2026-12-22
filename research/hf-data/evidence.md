@@ -17,6 +17,9 @@ frequency-and-mode entry. A station can offer several modes. "In and near North 
 15 to 72° N and 50 to 170° W. The list shows what sysops advertise, not what answers. The jump in ARDOP between the two
 dates is unexplained.
 
+Re-read the same day at 21:27 UTC: VARA HF 1,226 channels and 360 stations, ARDOP 552 and 152, Data2G 40 and 8, Mercury 9 and 5.
+The counts move by a few stations within a day.
+
 ARDOP stations by band, 2026-12-22: 80 m 107, 40 m 132, 30 m 67, 20 m 88, 17 m 21, 15 m 24, 12 m 7, 10 m 21.
 (80 m is everything listed at 3 MHz.)
 
@@ -82,14 +85,17 @@ At commit `e3acda4`, 2026-12-21. Repository created 2026-12-01; 305 commits, 272
 | PTT by Hamlib's rigctld, FLRIG, serial RTS or DTR, Icom CI-V, Kenwood, or VOX | `native/crates/ohf-rig/src/ptt.rs` |
 | Frequency set and read through rigctld | Same file |
 | RTS and DTR put low when the port opens | Same file, `open_serial_lines_low` |
+| Transmit cut off after 25 s by default (`--tx-timeout`) | [Operator setup guide](https://github.com/NT7S/open-hf-2800/blob/main/docs/08-operator-setup-guide.md) |
 | ARM tests at every change; ARM release built against glibc 2.35 | `.github/workflows/ci.yml`, `release.yml` |
 | No automated test uses the real Pat | No match for Pat in the test code or workflows |
 | On-air use with LinBPQ over the VARA port | Issues [#57](https://github.com/NT7S/open-hf-2800/issues/57), [#62](https://github.com/NT7S/open-hf-2800/issues/62) |
+| A gateway's call sign must be authorised by a Winlink administrator | [RMS Radar's gateway guide](https://rmsradar.ku0hn.radio/gateway.html) |
 | LinBPQ as a Winlink gateway, with a password and a link to Winlink's servers | [LinBPQ guide](https://www.cantab.net/users/john.wiseman/Documents/LinBPQ_RMSGateway.html) |
 | Gateway HB9AK planned it on four radios | Issue [#105](https://github.com/NT7S/open-hf-2800/issues/105) |
 | Its service cannot use desktop audio; needs a direct `hw:` device | `packaging/linux/modemd.env.example` |
 
-The published packages are Debian ones. A HaLOS card on Debian 13 is new enough for both open-hf-2800 (glibc 2.35) and Data2G (glibc 2.39).
+The published packages are Debian ones. A HaLOS card on Debian 13 is new enough for both open-hf-2800 (glibc 2.35) and Data2G
+(glibc 2.38, read from the ARM build of 1.0.0-beta4).
 
 ## VARA on a Pi
 

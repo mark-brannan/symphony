@@ -1,7 +1,8 @@
 # HF radio back to service
 
 Icom IC-M802, tuner of unknown model, backstay antenna. Disconnected as of 2026-12-21; the link to the
-backstay was removed because of damage. Nothing here has been checked aboard.
+backstay was removed because of damage. Nothing here has been checked aboard. Figures were compared with
+their sources on 2026-12-22, except where a line says otherwise.
 
 ## What stands between the boat and a working HF radio, in order
 
@@ -55,10 +56,10 @@ or transmitting". Cover or fence off anything within reach of the cockpit.
 
 | | AT-130 | AT-140 |
 |---|---|---|
-| Control cable for this radio | OPC-566 ([IC-M802][m802] p. 56) | OPC-1147/N ([AT-140][at140] p. 5) |
-| Or make one | Pinout is in its own manual | 4 × 14 AWG, shielded: black E, red 13.6 V, white START, green KEY, shield to GND |
+| Control cable for this radio | OPC-1147 ([service manual][at130sm], Specifications). The radio's manual (p. 56) says OPC-566, but that plug has 4 pins and the radio's socket has 6 | OPC-1147/N ([AT-140][at140] p. 5) |
+| Or make one | Radio pin 1 KEY, 2 START, 3 13.6 V, 4 E (service manual, "Connection") | 4 × 14 AWG, shielded: black E, red 13.6 V, white START, green KEY, shield to GND |
 | Radio setting | "AT-130/E" | "AT-140" (default) |
-| Rated power | 150 W peak, 100 W continuous ([p. 13][at130spec]) | Same (p. 10) |
+| Rated power | 150 W peak, 100 W continuous ([service manual][at130sm], Specifications) | Same (p. 10) |
 
 A tuner of another make needs its own manual; Icom says only "some" work with this radio.
 
@@ -76,7 +77,7 @@ upper bands; the strap carries 4 MHz, where a straight quarter wave does not fit
 and the boat is out of the water anyway.
 
 - Strap: copper, 50 to 75 mm (2 to 3 in) wide, as short as possible. Tuner and radio go to the **same single
-  point**, each by its own strap ([IC-M802][m802] p. 55).
+  point**, each by its own strap ([IC-M802][m802] p. 55). Avoid strap lengths near a quarter wave ([slides][slides]).
 - Fit a DC block in each strap: 0.15 µF capacitors across a gap. It passes radio energy and stops galvanic
   current ([slides][slides]).
 - Wire lengths: 12.1 m (6 MHz), 9.0 m (8), 6.1 m (12), 4.6 m (16). Straight, level, far ends insulated.
@@ -101,7 +102,7 @@ and back, along the wire.
 | 40 ft | 4 AWG | 8 AWG | 0.49 V |
 | 60 ft | 2 AWG | 6 AWG | 0.74 V |
 
-Sizes are E-11 Tables X and XI. Use the 3% column. Icom's #6 at its 6 m limit (40 ft round trip) is just over 3%.
+Sizes are E-11 Tables X and XI. Use the 3% column. Icom's #6 at its 6 m limit (40 ft round trip) drops about 4%.
 Negative wire the same size as positive. Crimped terminals.
 
 **Fuse.** A lithium battery can feed a short with thousands of amps. A fuse must be able to break that
@@ -116,6 +117,7 @@ current, or it can fail without stopping it. The rating is the *interrupt rating
 
 - One Class T fuse **at each battery**, within 7 in of the post, or up to 72 in if the wire is sheathed
   throughout (E-11). Each breaks its own battery's 14,000 A. One fuse for both would face 28,000 A, over its rating.
+  E-11 (2025) also calls for one at each battery in a bank over 500 Ah ([Panbo][panbo]); this bank is 560 Ah.
 - A fused branch for the radio where it leaves the bus: 40 A, Class T, my pick. That sits above the radio's
   own 30 A fuse and far below what 6 AWG can carry (120 A).
 - At the bus the 28,000 A question returns. The maker's figure, less cable resistance, settles it.
@@ -201,7 +203,7 @@ Needs steps 1 to 4 only. No licence.
 | Time: [WWV][wwv] | 5000, 10000, 15000, 20000, 25000 | Always |
 | [Coast Guard voice weather][uscg], Point Reyes | 4426, 8764, 13089 | 0430, 1030 |
 | Same | 8764, 13089, 17314 | 1630, 2230 |
-| [Weatherfax][rfax], Point Reyes | 4344.1, 8680.1, 12784.1, 17149.3, 22525.1 | Starts 0140, 0655, 1120, 1400, 1840, 2320 |
+| [Weatherfax][rfax], Point Reyes | 4344.1, 8680.1, 12784.1, 17149.3, 22525.1 | Starts 0140, 0655, 1120, 1400, 1820, 2320 |
 
 Weatherfax dials are the published frequencies less 1.9 kHz. 4 MHz runs 0140 to 1608 only, 22 MHz 1840 to 2356.
 
@@ -237,7 +239,7 @@ Titles are for Joplin's Symphony notebook. None has been added.
 1 to 7 can be done in any order. 15 to 18 also clear the way for the software modem.
 
 [at140]: https://www.icomfrance.com/uploads/files/produit/not-AT-140_ENG_IM_6-en.pdf
-[at130spec]: https://www.manualslib.com/manual/514351/Icom-At-130.html?page=13
+[at130sm]: https://www.hisse-et-oh.com/store/medias/sailing/5dd/1e0/fd3/original/5dd1e0fd39819f3668dd13da.pdf
 [at130gnd]: https://www.manualslib.com/manual/514351/Icom-At-130.html?page=5
 [m802]: https://psicompany.com/man-prod-info/icom/icom_ic-m802_ssb_user_manual.pdf
 [slides]: https://icomamericasupport.zendesk.com/hc/en-us/article_attachments/35050922948884

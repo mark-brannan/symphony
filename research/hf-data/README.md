@@ -1,7 +1,7 @@
 # HF email from the Pi 5 through a software modem
 
 **It can work, and one modem already reaches the internet: ARDOP.** The open version, ardopcf, is built for
-the Raspberry Pi, and 153 public Winlink gateways listed it on HF on 2026-12-22. It is slow, about
+the Raspberry Pi (latest stable release 1.0.4.1.3, 2024-11-01), and 153 public Winlink gateways listed it on HF on 2026-12-22. It is slow, about
 1,000 bit/s on a strong path. The newer fast modems, open-hf-2800 included, reach a mailbox only through a
 handful of volunteer gateways that Winlink has not approved.
 
@@ -35,7 +35,7 @@ HF gateways on Winlink's public list, 2026-12-22. "Stations" counts call signs.
 | open-hf-2800, volunteer | 0 listed; 1 reported | 0 | Yes, native; no on-air report from a Pi found |
 
 The volunteer modems are mostly listed under VARA's name, with a service code of their own. Data2G was at 16 stations on
-2026-12-06 and 10 on 2026-12-22, so this can shrink.
+2026-12-06 and 10 on 2026-12-22, so this can shrink. One sysop ended a Data2G test gateway on 2026-12-13, citing little use.
 
 **VARA on a Pi 5.** Closed source, for Windows, [$75](https://varamodem.com/) without the speed limit.
 
@@ -55,7 +55,7 @@ A fix shipped the same day; no success has been reported yet.
 
 | Route | What it takes | Size | Standing |
 |---|---|---|---|
-| **A willing gateway** | Ask a sysop already running volunteer modems to add it. The [community map](https://rmsradar.ku0hn.radio/) already has an `OPENHF` code | One message each | Best route. Winlink's team asked that experimental modems be tested P2P only, so a sysop may stop |
+| **A willing gateway** | Ask a sysop already running volunteer modems to add it. The [community map](https://rmsradar.ku0hn.radio/) already has an `OPENHF` code | One message each | Best route. The Winlink foundation (ARSFI) asked on 2026-12-07 that experimental modems be tested P2P only, so a sysop may stop |
 | **Our own gateway** | See the next table | 4 to 8 sessions, then upkeep | Possible; one shore station covers little of an ocean |
 | **Winlink's approval** | Pass the acceptance standard, then "a Winlink Development Team decision" | Months, my guess; the author's job, not ours | We can supply bench results |
 
@@ -143,7 +143,7 @@ No licence is needed for any of this.
 | Pactor modems | Descoped. HF email will be done another way |
 | SailMail, the marine-band email service | Descoped, unless SailMail itself shows signs of supporting other modems |
 
-The route is Winlink through a software modem. Neither option is a fallback, a comparison or an open question in this plan.
+The route is Winlink through a software modem. Neither option is a fallback or a comparison in this plan. Whose call, and when: [decisions](decisions.md).
 
 ## The plan
 
