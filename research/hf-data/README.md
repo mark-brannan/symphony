@@ -30,7 +30,6 @@ HF gateways on Winlink's public list, 2026-12-22. "Stations" counts call signs.
 |---|---|---|---|
 | VARA HF | 364 | 259 | Only under Wine, with a different kernel. See below |
 | **ARDOP** | 153 | 96 | **Yes, native**: ardopcf |
-| Pactor | 139 | 84 | Out, on cost |
 | Data2G, volunteer | 10 | 6 | Yes, native; its author says "with room to spare" |
 | Mercury, volunteer | 6 | 3 | Yes, native |
 | open-hf-2800, volunteer | 0 listed; 1 reported | 0 | Yes, native; no on-air report from a Pi found |
@@ -74,7 +73,7 @@ A fix shipped the same day; no success has been reported yet.
 
 | Requirement | open-hf-2800 today | Fix | Size |
 |---|---|---|---|
-| Speed: 110% of Pactor-4 at 20, 25 and 30 dB, in noise and in fading; **or** weak signal: 200 bit/s at 0 dB in fading | Best simulated rate 6,048 bit/s, just over 110% of Pactor-4's 5,378. At 0 dB, 292 bit/s without fading; no figure with it | Tune the slow gears | Large, upstream |
+| Speed: 110% of a benchmark measured in November 2020, at 20, 25 and 30 dB, in noise and in fading; **or** weak signal: 200 bit/s at 0 dB in fading | Best simulated rate 6,048 bit/s, just over the 5,916 that 110% works out to. At 0 dB, 292 bit/s without fading; no figure with it | Tune the slow gears | Large, upstream |
 | Proposed limit: 99% of the power within 2.4 kHz | About 2.51 kHz, my calculation | Lower the symbol rate to 2,182 per second: 2.28 kHz, 91% of the speed by the project's own table | Large: breaks compatibility on the air |
 | Independent test by the Winlink foundation (ARSFI) | None found | Submit it | The author's |
 | Documented protocol and mail-program port | Both published | None | Done |
@@ -137,16 +136,14 @@ No licence is needed for any of this.
 | PTT line behaviour when a program, cable or the Pi dies | Interference from our transmitter into the Pi |
 | **Receiving real gateways**, once the radio hears | Switching time under transmit power |
 
-## 5. Is there a marine-band route
+## 5. Descoped: do not investigate further
 
-**Not today, and the barrier is the operator.** SailMail says using its radio stations "requires the member to
-have a SSB and Pactor modem" ([page archived 2026-10-22](https://web.archive.org/web/20261022030833/https://sailmail.com/)).
-No SailMail page found names a software modem.
+| Option | Status, 2026-12-22 |
+|---|---|
+| Pactor modems | Descoped. HF email will be done another way |
+| SailMail, the marine-band email service | Descoped, unless SailMail itself shows signs of supporting other modems |
 
-- The marine rules do not name Pactor, but SailMail's US stations are licensed as *private* coast stations. The data rule quoted in
-  HF licences covers *public* ones. Whether SailMail's licences would allow another modem was not checked.
-- Fix: ask SailMail. One email. If yes, the ship licence already held would do and the amateur gates fall away.
-- Our own marine shore station is not a hobby-sized project, and is not sized here.
+The route is Winlink through a software modem. Neither option is a fallback, a comparison or an open question in this plan.
 
 ## The plan
 

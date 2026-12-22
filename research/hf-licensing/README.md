@@ -52,10 +52,10 @@ on 10 m (§97.301(e), §97.307(f)(9)). General has data on every HF band.
 | Route | Licence | Holds today |
 |---|---|---|
 | Winlink on amateur bands, open-hf-2800 or any other modem | General | No |
-| Marine email through a coast station, such as SailMail | Ship station plus operator permit, and the coast station's consent | Licences yes |
+| Marine email through a coast station. **Descoped, not to be investigated further**: see [HF data](../hf-data/README.md) | Ship station plus operator permit, and the coast station's consent | Licences yes |
 | Receiving anything: weatherfax, time signals | None | Yes |
 
-The marine rules do not name Pactor. Ship stations may send data to public coast stations as F1B, J2B or J2D
+For the record on marine data: ship stations may send data to public coast stations as F1B, J2B or J2D
 (§80.361(b)), and data outside the two old teleprinter standards may "utilize any modulation" within the
 emission limits (§80.207(d), note 14). Whether the unticked teleprinting box matters for J2D data is not
 settled by the text.

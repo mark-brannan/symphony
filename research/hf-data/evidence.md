@@ -6,11 +6,11 @@ Supports [README.md](README.md). Read 2026-12-21 and 2026-12-22. Code was read, 
 
 Three sources agree in size.
 
-| Source | Date | VARA HF | ARDOP | Pactor |
-|---|---|---|---|---|
-| Winlink's list as served by [RMS Radar](https://rmsradar.ku0hn.radio/), an unofficial map that reads Winlink's public API | 2026-12-22, about 05:50 UTC | 1,242 channels, 364 stations | 565, 153 | 575, 139 |
-| Copy built into [Pat](https://github.com/la5nta/pat), `internal/cmsapi/gateway_status.json.gz` | 2026-12-06 | 1,262, 364 | 446, 122 | 573, 141 |
-| A developer's rows in Pat, [OpenX6X00 #418](https://github.com/Guru-RF/OpenX6X00/pull/418) | early December 2026 | 1,243 | 445 | not given |
+| Source | Date | VARA HF | ARDOP |
+|---|---|---|---|
+| Winlink's list as served by [RMS Radar](https://rmsradar.ku0hn.radio/), an unofficial map that reads Winlink's public API | 2026-12-22, about 05:50 UTC | 1,242 channels, 364 stations | 565, 153 |
+| Copy built into [Pat](https://github.com/la5nta/pat), `internal/cmsapi/gateway_status.json.gz` | 2026-12-06 | 1,262, 364 | 446, 122 |
+| A developer's rows in Pat, [OpenX6X00 #418](https://github.com/Guru-RF/OpenX6X00/pull/418) | early December 2026 | 1,243 | 445 |
 
 Counted: service code `PUBLIC`, frequency under 30 MHz, one station per base call sign, one channel per
 frequency-and-mode entry. A station can offer several modes. "In and near North America" is a box from
@@ -38,12 +38,12 @@ agree: no new modem had official support by 2026-12-07.
 From [hf-modem-bench](https://github.com/jjones9527/hf-modem-bench), November and December 2026: two Winlink Express
 stations through a hardware channel simulator. Bits per second of message delivered, whole session included.
 
-| S/N, no fading | ARDOP 1.0.2.9 | VARA HF 4.9.1 | Data2G 0.5.1 | Pactor-4, another bench, 2020 |
-|---|---|---|---|---|
-| 20 dB | 1,175 | 2,938 | 4,574 | 5,367 |
-| 10 dB | 417 | 1,019 | 1,657 | 2,116 |
-| 5 dB | 173 | 534 | 956 | 533 |
-| 0 dB | 89 | 161 | 529 | 218 |
+| S/N, no fading | ARDOP 1.0.2.9 | VARA HF 4.9.1 | Data2G 0.5.1 |
+|---|---|---|---|
+| 20 dB | 1,175 | 2,938 | 4,574 |
+| 10 dB | 417 | 1,019 | 1,657 |
+| 5 dB | 173 | 534 | 956 |
+| 0 dB | 89 | 161 | 529 |
 
 | Fading, simulator setting | VARA HF | Data2G |
 |---|---|---|
