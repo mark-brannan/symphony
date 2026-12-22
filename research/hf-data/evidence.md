@@ -52,6 +52,7 @@ stations through a hardware channel simulator. Bits per second of message delive
 |---|---|---|
 | Poor path, 20 dB | 1,221 and 1,298 | 3,216 and 3,225 |
 | Poor path, 0 dB | 136 and 136 | 360 and 347 |
+| Good path, 0 dB | 115 and 111 | 274 and 297 |
 | Delivered intact, all fading runs | 420 of 420 | 420 of 420 |
 
 - ARDOP 1.0.2.9 corrupted 6 of 328 messages, all caught by Winlink. It delivered nothing at -6 dB.
@@ -60,6 +61,7 @@ stations through a hardware channel simulator. Bits per second of message delive
 - An unreleased ARDOP with a new "Burst" mode ran 4 to 5 times faster on the same bench. ardopcf does not have it. If gateways move
   to it and drop the old mode, the ARDOP route closes until ardopcf follows. Nothing found says they will drop it.
 - open-hf-2800 is not in the bench.
+- Data2G's 2.4 kHz channel, and its protocol settling with 1.0 on 2026-12-27, are from its [README](https://github.com/arodland/Data2G).
 
 open-hf-2800's own figures come from its [simulator](https://github.com/NT7S/open-hf-2800/blob/main/docs/19-gap-to-capacity-white-paper.md)
 with incompressible data: 6,048 bit/s at 26.7 dB and 292 at 0 dB without fading; 2,159 at 13.2 dB moderate fading; 164 in

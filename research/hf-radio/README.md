@@ -15,8 +15,8 @@ their sources on 2026-12-22, except where a line says otherwise.
    ([AT-140 manual][at140], p. 4).
 6. **Transmit tests in steps**: dummy load, then tuner and antenna at low power, then a short on-air test.
 
-Transmit on 4 MHz and up only. The ship licence lacks the 2 MHz band, so never 2182 or 2187.5 kHz. Afloat
-at the dock is fine; hauled out and at home are not. Details: [HF licences](../hf-licensing/README.md).
+Transmit on 4 MHz and up only. The ship licence lacks the 2 MHz band, so not 2182 or 2187.5 kHz except in
+distress. Afloat at the dock is fine; hauled out and at home are not. Details: [HF licences](../hf-licensing/README.md).
 
 ## Inventory, to fill in aboard
 

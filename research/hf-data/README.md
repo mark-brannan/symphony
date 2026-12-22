@@ -99,7 +99,7 @@ into Winlink's own programs as a beta around 2018; it now has more gateways than
 |---|---|---|
 | Independent bench results | None | 420 of 420 messages delivered intact in fading; 1.6 to 3 times VARA's speed |
 | At 0 dB in fading | Not measured | 274 to 360 bit/s |
-| Signal width | 2.6 kHz | 2.4 kHz |
+| Signal width, not the same measure | 2.6 kHz, 26 dB down | Needs a 2.4 kHz channel, by its author |
 | Gateways listed | 0 | 10 |
 | Protocol | "Frozen", three weeks old | Settles with 1.0, due 2026-12-27 |
 
@@ -169,4 +169,5 @@ modem (0, 1), another radio (2, 3), another gateway (4).
 The fast modem's own trial runs beside Stage 4: the same exchange through a gateway that lists it. If none answers, it
 stays for P2P only.
 
-Stages 0 to 2 need no licence and can start now. They cost about 5 sessions plus two sound interfaces.
+Stages 0 and 1 need no licence and can start now; stage 2 also needs no licence but waits for the radio to receive.
+The three cost about 5 sessions plus two sound interfaces.
