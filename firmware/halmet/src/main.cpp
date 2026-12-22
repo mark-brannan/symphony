@@ -439,7 +439,7 @@ void setup() {
       segmented_led_display::createTm1637Facade<segmented_led_display::NUM_DIGITS_4>(
           kHoursDioPin, kSegmentClkPin);
   hours_display.writePatterns(kBlank, 4);
-  // IR flame module on GPIO 34 (header). Active-low: the LM393 pulls DO low on
+  // IR flame module on GPIO 35 (header). Active-low: the LM393 pulls DO low on
   // a flame. The setting stays for other modules.
   auto* flame_active_low = new CheckboxConfig(
       true, "Flame input active-low", "/Alarm flame/Active Low");
