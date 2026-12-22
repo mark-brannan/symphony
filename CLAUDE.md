@@ -367,9 +367,10 @@ doesn't count: it records what a session did, not what the host now runs.
 - If `origin/main` moves, rebase onto it while the branch is unpushed; once
   it is pushed, merge `origin/main` in, since a rebase would need a
   force-push.
-- **Inside your own worktree** `git reset --hard`, `git checkout -- .` and the
-  like are fine: only your own uncommitted work is at risk. The stash is
-  shared by every worktree, so never a bare `git stash` or `git stash pop`.
+- **Inside your own worktree, the destructive-command ban further down
+  doesn't apply** — `git stash`, `git reset --hard`, `git checkout -- .`, all
+  fine, because the only thing at risk is your own uncommitted work in a
+  folder nobody else touches.
 - **Everywhere,** nothing that mutates a shared ref: no `git push --force` to
   `main` or any pushed branch, no `git branch -D` of one, no deleting remote
   refs.
@@ -388,8 +389,7 @@ doesn't count: it records what a session did, not what the host now runs.
   as `grafana/Dockerfile` does.
 
 ### Recovery: when git itself suggests one of the banned commands
-In your own worktree, follow git's advice, except a bare stash. In the shared
-checkout:
+In your own worktree, just follow git's suggestion. In the shared checkout:
 - *"Your local changes... would be overwritten"* — commit the named files with
   a pathspec, or `git stash push -- <the exact paths git listed>`, proceed,
   then pop that entry.
