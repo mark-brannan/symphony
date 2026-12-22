@@ -28,6 +28,8 @@ const gpio_num_t kOneWirePin = GPIO_NUM_4;
 
 // TM1637 segmented display, on J201 header pins (raw 3.3 V ESP32 IO, free on
 // the schematic): DIO on pin 5, CLK on pin 7, per the enclosure wiring table.
+// J201 pin-to-GPIO numbers here and below are the J201 pad nets in
+// HALMET.kicad_pcb rev 1.0.1 (hatlabs/HALMET-hardware); not bench-checked.
 const int kSegmentDioPin = GPIO_NUM_17;
 const int kSegmentClkPin = GPIO_NUM_16;
 // The second TM1637 shares CLK, 3V3 and GND with the first and has its own DIO,
