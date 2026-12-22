@@ -151,7 +151,7 @@ Stop at the first fail. Wait 5 minutes after connecting power for the frequency 
 | 7 | Low, then mid, then high power on each band | No "SWR", no tingle from the mic, nothing else aboard misbehaves | RF ground; see Interference |
 | 8 | On air: 4146 kHz, ship-to-ship simplex, short test | Another station reports clear speech with nothing cut off | See Known fault |
 
-Steps 5 to 8 are transmissions, dummy load included: aboard, afloat, on marine bands. Keep steps 5 to 7 off
+Steps 5 to 8 are transmissions, dummy load included: aboard, afloat, on marine bands. Keep steps 5 to 8 off
 the distress and DSC frequencies. On air: listen first, say the call sign and "test", stay under 10 seconds,
 wait a minute before repeating, end with the call sign
 ([47 CFR 80.101](https://www.ecfr.gov/current/title-47/section-80.101)).

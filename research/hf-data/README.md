@@ -11,7 +11,7 @@ Data2G rather than open-hf-2800. Both plug into the same port of the mail progra
 **Two gates come before any on-air test,** and neither is software. No amateur licence is on file, and whether
 one IC-M802 may serve both marine and amateur use is open: see [HF licences](../hf-licensing/README.md).
 
-Checked 2026-12-21 and 22. Sources, counts and method: [evidence.md](evidence.md). Nothing was run on a Pi or a radio.
+Read 2026-12-21 and 22. Sources, counts and method: [evidence.md](evidence.md). Nothing was run on a Pi or a radio.
 
 | Term | Meaning |
 |---|---|
@@ -73,7 +73,7 @@ A fix shipped the same day; no success has been reported yet.
 
 | Requirement | open-hf-2800 today | Fix | Size |
 |---|---|---|---|
-| Speed: 110% of a benchmark measured in November 2020, at 20, 25 and 30 dB, in noise and in fading; **or** weak signal: 200 bit/s at 0 dB in fading | Best simulated rate 6,048 bit/s, just over the 5,916 that 110% works out to. At 0 dB, 292 bit/s without fading; no figure with it | Tune the slow gears | Large, upstream |
+| Speed: 110% of a benchmark measured in November 2020, at 20, 25 and 30 dB, in noise and in fading; **or** weak signal: 200 bit/s at 0 dB in fading | Best simulated rate 6,048 bit/s, just over 110% of the benchmark. At 0 dB, 292 bit/s without fading; no figure with it | Tune the slow gears | Large, upstream |
 | Proposed limit: 99% of the power within 2.4 kHz | About 2.51 kHz, my calculation | Lower the symbol rate to 2,182 per second: 2.28 kHz, 91% of the speed by the project's own table | Large: breaks compatibility on the air |
 | Independent test by the Winlink foundation (ARSFI) | None found | Submit it | The author's |
 | Documented protocol and mail-program port | Both published | None | Done |

@@ -51,7 +51,7 @@ on 10 m (§97.301(e), §97.307(f)(9)). General has data on every HF band.
 
 | Route | Licence | Holds today |
 |---|---|---|
-| Winlink on amateur bands, open-hf-2800 or any other modem | General | No |
+| Winlink on amateur bands, open-hf-2800 or any other modem | General; Technician reaches the 10 m gateways only | No |
 | Marine email through a coast station. **Descoped, not to be investigated further**: see [HF data](../hf-data/README.md) | Ship station plus operator permit, and the coast station's consent | Licences yes |
 | Receiving anything: weatherfax, time signals | None | Yes |
 
