@@ -341,8 +341,9 @@ doesn't count: it records what a session did, not what the host now runs.
   `CLAUDE.md` most of all: Mark reads those, and changing one without warning
   is the specific thing he objects to.
 - **Open the PR yourself, ready for review, and let it end in a merge.** Mark
-  doesn't read drafts. A session whose task instructions name one branch and
-  say to stay on it stays there, and still finishes with a PR.
+  doesn't read drafts. A pre-assigned `claude/*` name changes nothing here. A
+  session whose task instructions name one branch and say to stay on it stays
+  there, and still finishes with a PR.
 - Small commits, each verified before the next and pushed as it lands.
 - **Never `git add -A` or `git add .`:** this repo holds infra config and
   secrets (`.env`, `signalk/security.json`). Stage files by name.
@@ -387,7 +388,8 @@ doesn't count: it records what a session did, not what the host now runs.
 - **`docker compose up` must never depend on a host bind mount whose source
   can be absent:** dockerd creates it as root, and that stub once broke every
   later Claude session on the machine. Bake git-tracked files into the image,
-  as `grafana/Dockerfile` does.
+  as `grafana/Dockerfile` does; for anything else, check the path exists before
+  `up`.
 
 ### Recovery: when git itself suggests one of the banned commands
 In your own worktree, follow git's suggestion, except a bare stash. In the
@@ -399,9 +401,9 @@ shared checkout:
   origin/main` if the commits are your own and unpushed. Resolve conflicts
   file by file, never `git checkout --ours/--theirs .`, and never force-push
   past it.
-- Files vanish after a failed pre-commit — it stashed the unstaged ones and
-  rolled back. Don't run `git checkout -- .`. Look for its autostash in `git
-  stash list` and pop that entry, or apply the patch in `~/.cache/pre-commit/`.
+- Files vanish after a failed pre-commit — it saved the unstaged ones to a
+  patch and rolled back. Don't run `git checkout -- .`. `git apply` the patch
+  it names in `~/.cache/pre-commit/`.
 - `git worktree remove` refuses with "contains modified or untracked files" —
   confirm you don't need them, then `ExitWorktree` with
   `discard_changes: true`, or `git worktree remove --force`.
@@ -409,7 +411,8 @@ shared checkout:
   main`.
 - The gitleaks hook reports "no docker on PATH" or "docker daemon not
   reachable" — commit with `SKIP=gitleaks`. The local staged-secrets guard
-  still covers the commit. This sanctions that one hook for that one failure.
+  still covers the commit. This sanctions skipping that one hook
+  for that one failure, nothing else.
 
 ### Files that need care
 - sops-encrypted files must round-trip through the `sops` filter, never
