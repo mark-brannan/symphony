@@ -43,6 +43,9 @@ jobs:
       AGENT_BOT_APP_ID: ${{ secrets.AGENT_BOT_APP_ID }}
       AGENT_BOT_PRIVATE_KEY: ${{ secrets.AGENT_BOT_PRIVATE_KEY }}
     with:
+      # Review every push, docs and research included; the shared default skips
+      # a later push that touches no risky path. max-reviews still caps it.
+      followup-risky-only: false
       prompt: |
         You are the independent reviewer for this repository, which is
         the maintenance record and infrastructure config for a real
