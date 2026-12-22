@@ -130,9 +130,6 @@ doesn't count: it records what a session did, not what the host now runs.
   rule's "write state before ending" output goes.
 - Other files under `intermediate_files/` are per-task scratch. Nothing in
   the directory is authoritative over `reference/` or the running system.
-- **Do not** put symphony session state in the dotfiles repo's `boards/`
-  files — that experiment was rolled back 2026-08-19; those boards are for
-  dotfiles work only.
 
 ## Physical tasks: Joplin, with Evernote being retired
 - The task lists are moving from Evernote to Joplin, gradually. **New tasks
@@ -328,197 +325,100 @@ doesn't count: it records what a session did, not what the host now runs.
   gets flagged to the owner rather than silently resolved by guessing.
 
 ## PR automation and session cost
-The general conventions — wake on events not timers, never bind a scheduled
-wakeup to a live session, one watcher per PR, batch review responses, long
-agentic loops (not long conversations) are the real expense, park open
-questions durably rather than in scrollback, and draft PRs are mine to get
-ready-and-green without being asked — live in
-`dotfiles/.claude/rules/code.md` § PR ownership / § Babysitting a PR is
-cheap. Symphony-specific instances of those:
-- The no-scheduled-wakeup rule is enforced by a PreToolUse hook — if it
-  denies a call, take the redirect rather than looking for another way to
-  schedule. On a machine with `dotfiles` installed this comes from its
-  user-level `~/.claude/hooks/no-persistent-polling.sh`, wired in every
-  session; without it, nothing in this repo enforces the rule mechanically.
-- One-watcher-per-PR has bitten this repo concretely: two sessions babysat
-  PR #8 while four triggers queued against it.
-- Open questions park on the global work-item board (state repo;
-  `worklist`) — that's this repo's "durable" per the dotfiles rule.
+- The general rules live in `~/.claude/rules/code.md`, § PR ownership and
+  § Watching a PR.
+- `no-persistent-polling.py`, a user-level hook, denies a scheduled wakeup.
+  Take its redirect rather than looking for another way to schedule. On a
+  machine without `~/.claude` hooks, nothing in this repo enforces the rule.
+- Open questions park on the global work-item board (state repo; `worklist`).
 
 ## Git hygiene
-- At the start of every session, before doing any work: `git fetch` and check
-  whether the local branch is behind `origin/main`. Multiple sessions push to
-  this repo, so a checkout that looked current yesterday usually isn't. Get
-  onto the tip of main first — landing work on a stale base means a rebase and
-  hand-resolved conflicts later, in files another session has since rewritten.
+- Before any work, `git fetch` and get onto the tip of `origin/main`. Several
+  sessions push to this repo, so a checkout that looked current yesterday
+  usually isn't.
+- **Every change goes through a branch and a PR, however small; don't ask.**
+  Nothing is pushed to main directly. Top-level `README.md`, `RUNBOOK.md` and
+  `CLAUDE.md` most of all: Mark reads those, and changing one without warning
+  is the specific thing he objects to.
+- **Open the PR yourself, ready for review, and let it end in a merge.** Mark
+  doesn't read drafts. A session whose task instructions name one branch and
+  say to stay on it stays there, and still finishes with a PR.
+- Small commits, each verified before the next and pushed as it lands.
+- **Never `git add -A` or `git add .`:** this repo holds infra config and
+  secrets (`.env`, `signalk/security.json`). Stage files by name.
+- **Always commit with an explicit pathspec: `git commit -m "..." -- path1 path2`.**
+  Plain `git commit` takes the whole index, including what another session
+  staged in a shared checkout; checking `git status` first doesn't close that
+  race.
+- If a change is potentially destructive, or could affect adjacent
+  environments for plugin testing, ask for explicit permission before
+  changing, committing, or pushing.
+- To tell whether a PR merged, read `merged_at`. GitHub's list endpoint
+  omits `merged`, so it looks false on every row.
 
 ### Work in an isolated worktree, not the shared checkout
 - **Default to an isolated git worktree for any editing session, unless Mark
   is actively driving the session with you right now and asks for edits
-  directly in the existing checkout — then just do that, no ceremony.** A
-  worktree is a second, disposable folder checked out from this same repo on
-  its own throwaway branch: edits there can't collide with whatever another
-  session (or Mark, hand-editing) has staged or left uncommitted in the main
-  checkout, and the whole folder can be thrown away without touching anyone
-  else's work. This is the fix for the root cause behind most of the
-  destructive-command incidents below — those all trace back to several
-  sessions sharing one working directory and one index.
-- In this harness, use the `EnterWorktree` tool at the start of the session
-  (default `fresh` mode branches it from `origin/main`, so the fetch-and-check
-  above is answered by construction) and `ExitWorktree` when the task is done
-  — `action: "remove"` for a clean exit, `discard_changes: true` if you're
-  sure nothing in it is worth keeping. Outside this harness, the equivalent is
-  `git worktree add ../symphony-<slug> -b claude/<slug> origin/main`.
-- **A worktree is where you work, not where the commit lands.** Taking one
-  doesn't answer main-vs-branch; the rule below does. If `origin/main` moved
-  since you branched and the branch isn't pushed yet, `git fetch && git rebase
-  origin/main` inside the worktree; that rewrites only your own commits,
-  never anyone else's history, so it doesn't need asking. Once it is pushed,
-  merge `origin/main` into it instead: a rebase would need a force-push.
-- **Inside your own worktree, the destructive-command ban further down
-  doesn't apply** — `git stash`, `git reset --hard`, `git checkout -- .`, all
-  fine, because the only thing at risk is your own uncommitted work in a
-  folder nobody else touches. It still applies in full, everywhere, to
-  anything that mutates a *shared* ref: `git push --force` to `main` or any
-  pushed branch, `git branch -D` of one, deleting remote refs. Land on main
-  only by merging a PR, never by a force-push.
-- Keep worktrees short-lived — same session, same task. A worktree revisited
-  days later has quietly reacquired the "how far behind main am I" problem
-  this whole model exists to avoid.
+  directly in the existing checkout — then just do that, no ceremony.**
+- Use `EnterWorktree` at the start (its default `fresh` mode branches from
+  `origin/main`) and `ExitWorktree` with `action: "remove"` when done.
+  Outside this harness: `git worktree add ../symphony-<slug> -b claude/<slug>
+  origin/main`. Keep it short-lived: same session, same task.
+- If `origin/main` moves, rebase onto it while the branch is unpushed; once
+  it is pushed, merge `origin/main` in, since a rebase would need a
+  force-push.
+- **Inside your own worktree** `git reset --hard`, `git checkout -- .` and the
+  like are fine: only your own uncommitted work is at risk. The stash is
+  shared by every worktree, so never a bare `git stash` or `git stash pop`.
+- **Everywhere,** nothing that mutates a shared ref: no `git push --force` to
+  `main` or any pushed branch, no `git branch -D` of one, no deleting remote
+  refs.
+- **In the shared checkout,** never run, without the owner's explicit go-ahead
+  in that moment: `git reset --hard`, `git clean`, `git checkout` or `git
+  restore` with no pathspec or a directory pathspec, a repo-wide `git stash`,
+  `git branch -D`, or `git push --force*`. Each can discard another session's
+  uncommitted work. `git checkout HEAD -- path` is fine for one file whose
+  diff you have read.
+- Before any git command there whose effect isn't limited to files you name,
+  read the full `git status`. Changes you didn't make: stop and tell the
+  owner before reverting or discarding anything.
 - **`docker compose up` must never depend on a host bind mount whose source
-  can be absent** — a directory that doesn't exist yet when Docker starts a
-  container gets silently created by dockerd (root, even under WSL) as
-  `root:root` before the container runs. `compose-grafana.yml` used to
-  bind-mount `./grafana/provisioning`; a session running it from an
-  incompletely-populated worktree left a root-owned stub behind that, because
-  Claude Code's local tmpdir is shared per-uid across all projects, broke
-  every later Claude Code session on the machine with an unrelated-looking
-  `/tmp/claude-<uid>` ownership error (2026-08-19). The fix was structural,
-  not a guard: `grafana/Dockerfile` now `COPY`s `grafana/provisioning` into
-  the image at build time and `compose-grafana.yml` uses `build: ./grafana`
-  instead of `image:` — there is no host bind mount left to auto-vivify, so
-  `docker compose up` is safe to run directly, from anywhere, without a
-  wrapper script or special knowledge. If a future service needs a host
-  bind mount for something git-tracked, prefer this bake-into-image pattern
-  over a raw bind mount, or a launcher-side existence check as a fallback —
-  never a bare bind mount to a path that might not exist yet.
-- Never `git add -A` / `git add .` in this repo — it holds infra config and
-  secrets (`.env`, `signalk/security.json`) alongside the maintenance docs.
-  Stage files explicitly by name.
-- **Small, verified commits, pushed as they land.** Commit in small
-  increments, each verified before the next, and push as soon as one is
-  verified instead of batching. Size doesn't pick the destination; the next
-  bullet does.
-- **Main-vs-branch is a rule, not a judgment call — don't ask.** Default to a
-  branch and a PR. Every change goes that way, however small the edit, and
-  top-level `README.md`, `RUNBOOK.md` and `CLAUDE.md` most of all: Mark reads
-  those, and changing one without warning is the specific thing he objects
-  to. Nothing in this repo is pushed to main directly; a single named file is
-  no exception. No line counts, no token counts, no wall clock.
-- **Open the PR yourself, ready for review, and let it end in a merge.** Don't
-  leave a pushed branch without a PR, don't wait to be asked, and don't fold a
-  branch back to main instead of merging it. A draft is not a hand-over —
-  Mark doesn't read drafts.
-- **A pre-assigned `claude/*` branch name is not a decision to branch.** Some
-  cloud task setups hand a session a branch name before any content decision
-  exists; apply the rule above as normal. The exception is a session whose own
-  task instructions name one branch and say to stay on it — that takes
-  precedence, and it finishes with a PR as usual.
-- **Automatically delete head branches: keep it on.** It fires on an actual
-  merge only, so a branch whose PR was closed unmerged, or that never had one,
-  stays behind — that is the whole leftover-branch population, not a failure
-  of the setting.
-- **Reading merge state from the API: use `merged_at`, never `merged`.**
-  GitHub's *list* pull-requests endpoint does not return the `merged`
-  boolean at all — only the single-PR GET does — so every row in a list
-  response reads `merged: false` regardless of the truth. A session on
-  2026-08-20 took that default for data, concluded no PR in this repo had
-  ever been merged, and rewrote the bullet above to say delete-on-merge had
-  never fired. Both claims were false: `merged_at` is populated on 22 of
-  the 26 closed PRs. If you are about to assert something about merges from
-  a list call, check `merged_at`, or fetch the PR individually.
-- If a change is potentially destructive, or could affect adjacent
-  environments for plugin testing, ask for explicit permission before
-  changing, committing, or pushing.
-- **Always commit with an explicit pathspec: `git commit -m "..." -- path1 path2`.**
-  `git commit` otherwise commits the whole index, not the files you staged.
-  With several sessions sharing this checkout the index is shared mutable
-  state, so `git add <file> && git commit` is a race — anything another
-  session staged in between rides along in your commit, under your message.
-  Checking `git status` first does not close this; it's an observation, not a
-  constraint, and the other session can stage between your check and your
-  commit. The pathspec form commits only the named paths and leaves the rest
-  of the index untouched, which removes the race instead of watching for it.
-  This happened: b11b40d silently carried unrelated SSO-SETUP.md edits.
-- Multiple Claude sessions may be working the shared checkout at once (this is
-  the scenario the worktree default above exists to avoid — prefer that over
-  ever needing this bullet). Before running any git command in the shared
-  checkout whose effect isn't scoped to files you explicitly name, run
-  `git status` and read the full output — don't assume the working tree only
-  holds what you touched. If it shows changes you didn't make, stop and tell
-  the owner before running anything that would revert or discard them; don't
-  guess whether they're safe to lose.
-- **In the shared checkout** (i.e. you're not in your own worktree — see
-  above), never run, without the owner's explicit go-ahead in that moment:
-  `git reset --hard`, `git clean` (any flags), `git checkout` or `git restore`
-  with no pathspec or a directory pathspec, `git stash` (repo-wide, not a
-  named/scoped stash), `git branch -D`, or `git push --force*`. Each of these
-  can discard or overwrite work outside whatever you meant to target,
-  including another session's uncommitted changes. `git checkout HEAD -- path`
-  is fine for a single file you've confirmed the diff of; it stops being fine
-  the moment `path` is a directory you haven't fully read the diff of first.
+  can be absent:** dockerd creates it as root, and that stub once broke every
+  later Claude session on the machine. Bake git-tracked files into the image,
+  as `grafana/Dockerfile` does.
 
 ### Recovery: when git itself suggests one of the banned commands
-Git's own error messages routinely tell you to run exactly the commands above
-— that advice is correct for a private worktree and wrong for the shared
-checkout. If you're in your own worktree, just follow git's suggestion; the
-entries below are for when you're not.
-- *"Your local changes... would be overwritten by merge/checkout. Please
-  commit your changes or stash them"* — don't run a bare `git stash`. Either
-  commit the named files with an explicit pathspec, or `git stash push --
-  <the exact paths git listed>` (a scoped stash is already permitted above),
-  then proceed, then `git stash pop`.
-- *"Not possible to fast-forward, aborting"* on `git pull` — someone else
-  pushed to main first. Never force-push past this. `git fetch && git rebase
-  origin/main` if these are your own not-yet-pushed commits (safe — it's your
-  own private history); if there's a real conflict, resolve it file by file,
-  never with `git checkout --ours/--theirs .` across the whole tree.
-- Pre-commit's autofix stashes unstaged files, then rolls back on conflict —
-  this is what silently reverted work before (see below). Don't
-  self-remediate with `git checkout -- .`. Run `git stash list` first: a
-  "pre-commit autostash" entry means your files are sitting there intact;
-  `git stash pop` (that one named ref, not a clear/drop-all) gets them back.
+In your own worktree, follow git's advice, except a bare stash. In the shared
+checkout:
+- *"Your local changes... would be overwritten"* — commit the named files with
+  a pathspec, or `git stash push -- <the exact paths git listed>`, proceed,
+  then pop that entry.
+- *"Not possible to fast-forward, aborting"* — `git fetch && git rebase
+  origin/main` if the commits are your own and unpushed. Resolve conflicts
+  file by file, never `git checkout --ours/--theirs .`, and never force-push
+  past it.
+- Files vanish after a failed pre-commit — it stashed the unstaged ones and
+  rolled back. Don't run `git checkout -- .`. Look for its autostash in `git
+  stash list` and pop that entry, or apply the patch in `~/.cache/pre-commit/`.
 - `git worktree remove` refuses with "contains modified or untracked files" —
-  confirm you don't need what's there, then `ExitWorktree` with
-  `discard_changes: true` (or `git worktree remove --force` outside the
-  harness). Safe by construction: a worktree only ever holds your own
-  throwaway work.
-- Detached HEAD after a bad checkout in the shared checkout — note the commit
-  you were on (`git log --oneline -1`), then `git switch main` (name only, not
-  a reset) to get back onto the branch.
-- If the gitleaks pre-commit hook errors with "gitleaks did not run: no
-  docker on PATH" (docker isn't installed in this distro, or Docker
-  Desktop's WSL integration is off) or "docker daemon not reachable"
-  (Docker Desktop isn't running), commit with
-  `SKIP=gitleaks` and move on — decided 2026-08-19; the local
-  staged-secrets guard still runs and covers the commit. This sanctions
-  skipping that one hook for that one failure, nothing else.
+  confirm you don't need them, then `ExitWorktree` with
+  `discard_changes: true`, or `git worktree remove --force`.
+- Detached HEAD — note the commit (`git log --oneline -1`), then `git switch
+  main`.
+- The gitleaks hook reports "no docker on PATH" or "docker daemon not
+  reachable" — commit with `SKIP=gitleaks`. The local staged-secrets guard
+  still covers the commit. This sanctions that one hook for that one failure.
+
+### Files that need care
 - sops-encrypted files must round-trip through the `sops` filter, never
-  hand-edited in cleartext and committed directly.
-- `secrets/pseudonyms.sops.yaml` is generated — the clean filter rewrites it
-  whenever a new email address appears in a covered file. Don't hand-edit it,
-  and don't reformat a sops-filtered JSON file by hand: sops re-serializes on
-  every encrypt and decrypt, so the indentation comes from `--indent` in
-  `scripts/sops_filter.py` and nothing you do in an editor survives.
-- Stage *all* files you've touched before committing, even ones you mean to
-  commit later. pre-commit stashes unstaged changes, and if a hook auto-fix
-  conflicts it rolls back with `git checkout -- .`, which reverts them and
-  can leave a filtered file deleted mid-smudge. This happened; the recovery
-  patch is in `~/.cache/pre-commit/`.
-- When two copies of a SignalK peripheral/device config disagree (a backup vs.
-  the committed file, two repos, etc.), union them rather than picking one and
-  discarding the other's fields — merge to the superset. A stale or invalid
-  peripheral entry costs SignalK a harmless connection-retry log line; a
-  silently dropped working one costs real functionality. Keep everything, flag
-  anything that's a genuine conflict (not just a gap) rather than guessing, and
-  let the owner prune deliberately later.
+  hand-edited in cleartext and committed directly, and never reformatted by
+  hand: `scripts/sops_filter.py` sets the indentation.
+- `secrets/pseudonyms.sops.yaml` is generated by the clean filter. Don't
+  hand-edit it.
+- Stage every file you've touched before committing, even ones meant for a
+  later commit: pre-commit's rollback can revert unstaged edits and leave a
+  filtered file deleted mid-smudge.
+- When two copies of a SignalK peripheral or device config disagree, union
+  them; never pick one and drop the other's fields. A stale entry costs a
+  log line, a dropped one costs real functionality. Flag a genuine conflict
+  rather than guessing, and let the owner prune.
