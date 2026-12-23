@@ -379,6 +379,7 @@ doesn't count: it records what a session did, not what the host now runs.
 - **In the shared checkout,** never run, without the owner's explicit go-ahead
   in that moment: `git reset --hard`, `git clean`, `git checkout` or `git
   restore` with no pathspec or a directory pathspec, a repo-wide `git stash`,
+  any `git stash pop`,
   `git branch -D`, or `git push --force*`. Each can discard another session's
   uncommitted work. `git checkout HEAD -- path` is fine for one file whose
   diff you have read.
@@ -395,8 +396,9 @@ doesn't count: it records what a session did, not what the host now runs.
 In your own worktree, follow git's suggestion, except a bare stash. In the
 shared checkout:
 - *"Your local changes... would be overwritten"* — commit the named files with
-  a pathspec, or `git stash push -- <the exact paths git listed>`, proceed,
-  then pop that entry.
+  a pathspec, or `git stash push -m <label> -- <the exact paths git listed>`,
+  proceed, then find your label in `git stash list --format="%H %gd %s"`,
+  `git stash apply <sha>`, and `git stash drop` that entry by its `stash@{n}`.
 - *"Not possible to fast-forward, aborting"* — `git fetch && git rebase
   origin/main` if the commits are your own and unpushed. Resolve conflicts
   file by file, never `git checkout --ours/--theirs .`, and never force-push
