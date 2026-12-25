@@ -62,6 +62,8 @@
       tags: [identity, network]
     - role: base
       tags: [base, host_services]
+    - role: fail2ban
+      tags: [fail2ban]
     - role: repo
       tags: [repo, host_services]
     - role: host_files
