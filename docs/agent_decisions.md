@@ -93,3 +93,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t013203z
 - The Bluetooth check's Ansible role is named ble_check and runs right after host_files Undo: revert the PR ([#214](https://github.com/mark-brannan/symphony/pull/214))
+
+### 20261225t015552z
+- fail2ban never bans the hotspot 10.42.0.0/24, fe80::/10 and Tailscale IPv6 too fail2ban role tagged fail2ban only, no 'never' tag, no verify tasks ([#215](https://github.com/mark-brannan/symphony/pull/215))
