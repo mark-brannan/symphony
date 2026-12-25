@@ -96,3 +96,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t015552z
 - fail2ban never bans the hotspot 10.42.0.0/24, fe80::/10 and Tailscale IPv6 too fail2ban role tagged fail2ban only, no 'never' tag, no verify tasks ([#215](https://github.com/mark-brannan/symphony/pull/215))
+
+### 20261225t020505z
+- symphony#215: declare the duplicated LAN ranges in the PR body instead of sharing them between sshd.local and clock/symphony.conf Undo: template both files from one group_vars list ([#215](https://github.com/mark-brannan/symphony/pull/215))
