@@ -54,7 +54,7 @@ findings, with sources, are in monitoring_decisions.md Role 4.
 
 ## Our stopgap, and why it isn't the answer
 
-`host/signalk-ble-check` plus its systemd timer does this for one plugin on one
+`ansible/roles/ble_check/files/signalk-ble-check` plus its systemd timer does this for one plugin on one
 boat: every 15 minutes it asks SignalK what it is serving, and if bt-sensors is
 enabled with peripherals configured to publish and none appear as a source, it
 restarts SignalK.
