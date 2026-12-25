@@ -90,3 +90,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261215t150702z
 - SignalK container oom_score_adj -300, matching --avoid's weight Undo: set oom_score_adj in host/halos/signalk-healthcheck-override.yml ([#202](https://github.com/mark-brannan/symphony/pull/202#discussion_r4930660141)) ([#202](https://github.com/mark-brannan/symphony/pull/202))
+
+### 20261225t013203z
+- The Bluetooth check's Ansible role is named ble_check and runs right after host_files Undo: revert the PR ([#214](https://github.com/mark-brannan/symphony/pull/214))
