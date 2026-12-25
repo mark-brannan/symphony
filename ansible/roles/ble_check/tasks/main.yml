@@ -47,6 +47,7 @@
     owner: root
     group: root
     mode: "0644"
+  register: ble_check_timer_unit
 
 - name: BLE check | the timer is enabled and running
   ansible.builtin.systemd_service:
@@ -54,6 +55,8 @@
     daemon_reload: true
     enabled: true
     state: started
+  # Under --check on a card without the unit file there is no timer to start yet.
+  when: not (ansible_check_mode and ble_check_timer_unit | default({}) is changed)
 
 - name: BLE check | read the timer's state
   ansible.builtin.command: systemctl is-active signalk-ble-check.timer
