@@ -4,7 +4,7 @@
 # Ansible does NOT reimplement install.sh. host_provisioning.md's migration
 # path is explicit that the two must not both own a file, and install.sh is
 # still the authoritative writer for everything in its INSTALL array -- the
-# heartbeat and BLE-check units and timers, the apt unattended-upgrade confs.
+# hourly-sync unit and timer, the apt unattended-upgrade confs.
 # Porting those into roles is the next slice, tracked on the board; today
 # this role's job is to invoke it and to fail honestly when it does not
 # finish.
@@ -26,7 +26,7 @@
   tags: [verify]
 
 - name: step 26 | the installer's timers are enabled and running
-  ansible.builtin.command: systemctl is-active boat-heartbeat.timer signalk-ble-check.timer
+  ansible.builtin.command: systemctl is-active boat-heartbeat.timer
   register: installer_timers
   changed_when: false
   # Read-only, so it must still run under --check; otherwise the assertions
@@ -37,5 +37,5 @@
 
 - name: step 26 | report the timers
   ansible.builtin.debug:
-    msg: "boat-heartbeat.timer / signalk-ble-check.timer: {{ installer_timers.stdout_lines | join(' ') }}"
+    msg: "boat-heartbeat.timer: {{ installer_timers.stdout_lines | join(' ') }}"
   tags: [verify]

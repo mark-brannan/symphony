@@ -36,12 +36,12 @@ log() { logger -t "$TAG" -p user.notice "$1"; }
 
 # Which SignalK this host runs -- native or the HALOS container -- decides the
 # config path and the restart path below. host/install.sh sources the same
-# file, so the two never disagree. Installed copy first; the sibling in the
-# repo is for running this straight out of a checkout.
+# file, so the two never disagree. Installed copy first; the one in
+# host/ is for running this straight out of a checkout.
 UNIT_HELPER=/usr/local/lib/symphony/signalk-unit.sh
-[ -r "$UNIT_HELPER" ] || UNIT_HELPER="$(dirname "$0")/signalk-unit.sh"
+[ -r "$UNIT_HELPER" ] || UNIT_HELPER="$(dirname "$0")/../../../../host/signalk-unit.sh"
 if [ ! -r "$UNIT_HELPER" ]; then
-	log "signalk-unit.sh not found; re-run host/install.sh"
+	log "signalk-unit.sh not found; re-run the ble_check Ansible role"
 	exit 0
 fi
 # shellcheck source=host/signalk-unit.sh

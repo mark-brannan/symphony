@@ -1,0 +1,70 @@
+# The check that restarts SignalK when its Bluetooth sensor plugin is loaded
+# but publishing nothing; files/signalk-ble-check says why it exists.
+#
+# Ported from host/install.sh's INSTALL/ENABLE arrays -- see
+# reference/host_provisioning.md's migration path. install.sh no longer owns
+# these paths. Runs after host_files, so a card whose checkout still has the
+# older installer ends on this role's copies.
+
+- name: BLE check | the directory for the shared unit helper
+  ansible.builtin.file:
+    path: /usr/local/lib/symphony
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: BLE check | the helper that says which SignalK this card runs
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../host/signalk-unit.sh"
+    dest: /usr/local/lib/symphony/signalk-unit.sh
+    owner: root
+    group: root
+    mode: "0644"
+  # The source stays in host/ because install.sh sources it there; a second
+  # copy in this role could drift from it.
+
+- name: BLE check | the script
+  ansible.builtin.copy:
+    src: signalk-ble-check
+    dest: /usr/local/sbin/signalk-ble-check
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: BLE check | the oneshot unit
+  ansible.builtin.copy:
+    src: signalk-ble-check.service
+    dest: /etc/systemd/system/signalk-ble-check.service
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: BLE check | the timer
+  ansible.builtin.copy:
+    src: signalk-ble-check.timer
+    dest: /etc/systemd/system/signalk-ble-check.timer
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: BLE check | the timer is enabled and running
+  ansible.builtin.systemd_service:
+    name: signalk-ble-check.timer
+    daemon_reload: true
+    enabled: true
+    state: started
+
+- name: BLE check | read the timer's state
+  ansible.builtin.command: systemctl is-active signalk-ble-check.timer
+  register: ble_check_timer
+  changed_when: false
+  # Read-only, so it runs under --check and --tags verify.
+  check_mode: false
+  failed_when: false
+  tags: [verify]
+
+- name: BLE check | report the timer
+  ansible.builtin.debug:
+    msg: "signalk-ble-check.timer: {{ ble_check_timer.stdout }}"
+  tags: [verify]
