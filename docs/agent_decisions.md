@@ -99,3 +99,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t020505z
 - symphony#215: declare the duplicated LAN ranges in the PR body instead of sharing them between sshd.local and clock/symphony.conf Undo: template both files from one group_vars list ([#215](https://github.com/mark-brannan/symphony/pull/215))
+
+### 20261225t023956z
+- Added github.event.issue.draft beside the draft test so a comment on a draft stops in the caller ([#217](https://github.com/mark-brannan/symphony/pull/217))
