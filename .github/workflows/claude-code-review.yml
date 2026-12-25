@@ -54,8 +54,9 @@ jobs:
         github.event.comment.user.type == 'User' && !contains(github.event.comment.body, '🤖') &&
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) ||
       (github.event.pull_request.head.repo.full_name == github.repository && (
-        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
-          github.event.comment.author_association || github.event.review.author_association) ||
+        (contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+          github.event.comment.author_association || github.event.review.author_association) &&
+          !contains(github.event.comment.body || github.event.review.body, '🤖')) ||
         contains(fromJSON('["claude[bot]", "mark-brannan-agent[bot]", "github-advanced-security[bot]"]'),
           github.event.comment.user.login || github.event.review.user.login))))
     uses: mark-brannan/.github/.github/workflows/claude-review.yml@main
