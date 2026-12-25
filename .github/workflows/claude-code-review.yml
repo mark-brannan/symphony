@@ -19,7 +19,16 @@ name: Claude PR Review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review]
+  # A new review thread, review or top-level comment starts only the shared
+  # workflow's fixer, which works the finding in minutes; the shared workflow
+  # says whose it takes.
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issue_comment: # zizmor: ignore[dangerous-triggers] the job's if passes only a person the repository names; the shared workflow checks write access and refuses a fork's pull request before it acts
+    types: [created]
 
 # The called workflow asks for exactly these; a caller may grant no less.
 permissions:
@@ -32,9 +41,23 @@ jobs:
   review:
     # Skip drafts, and skip fork PRs -- forks can't read the secret, so a
     # run there only produces a red X that means nothing.
+    # Comment and review events reach the shared workflow, and its secrets,
+    # only from a person the repository names or a review bot it uses, and a
+    # review's events only on this repository's own pull requests (a fork's
+    # gets nothing). A top-level comment carries no pull request to test: it
+    # passes only a person's, and the shared workflow reads the pull request
+    # and the person's write access before it acts.
     if: >-
-      !github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      !github.event.pull_request.draft && !github.event.issue.draft && (
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+        github.event.comment.user.type == 'User' && !contains(github.event.comment.body, '🤖') &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event.pull_request.head.repo.full_name == github.repository && (
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+          github.event.comment.author_association || github.event.review.author_association) ||
+        contains(fromJSON('["claude[bot]", "mark-brannan-agent[bot]", "github-advanced-security[bot]"]'),
+          github.event.comment.user.login || github.event.review.user.login))))
     uses: mark-brannan/.github/.github/workflows/claude-review.yml@main
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
