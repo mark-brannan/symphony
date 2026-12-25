@@ -36,13 +36,13 @@ log() { logger -t "$TAG" -p user.notice "$1"; }
 
 # Which SignalK this host runs -- native or the HALOS container -- decides the
 # config path and the restart path below. host/install.sh sources the same
-# file, so the two never disagree. Installed copy first; the sibling in the
-# repo is for running this straight out of a checkout.
+# file, so the two never disagree. Installed copy first; the one in
+# host/ is for running this straight out of a checkout.
 UNIT_HELPER=/usr/local/lib/symphony/signalk-unit.sh
-[ -r "$UNIT_HELPER" ] || UNIT_HELPER="$(dirname "$0")/signalk-unit.sh"
+[ -r "$UNIT_HELPER" ] || UNIT_HELPER="$(dirname "$0")/../../../../host/signalk-unit.sh"
 if [ ! -r "$UNIT_HELPER" ]; then
-	log "signalk-unit.sh not found; re-run host/install.sh"
-	exit 0
+    log "signalk-unit.sh not found; re-run the ble_check Ansible role"
+    exit 0
 fi
 # shellcheck source=host/signalk-unit.sh
 . "$UNIT_HELPER"
@@ -71,14 +71,14 @@ systemctl is-active --quiet "$UNIT" || exit 0
 mine=$(mktemp) || exit 0
 pid=$$
 while [ "${pid:-0}" -gt 1 ]; do
-	echo "$pid" >>"$mine"
-	pid=$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null) || break
+    echo "$pid" >>"$mine"
+    pid=$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null) || break
 done
 busy=$(pgrep -f 'npm |node-gyp|apt-get|dpkg' 2>/dev/null | grep -vxF -f "$mine" || true)
 rm -f "$mine"
 if [ -n "$busy" ]; then
-	log "install in flight, skipping"
-	exit 0
+    log "install in flight, skipping"
+    exit 0
 fi
 
 started=$(systemctl show "$UNIT" -p ActiveEnterTimestamp --value)
@@ -102,31 +102,31 @@ import json, sys, urllib.request
 cfg_path, api = sys.argv[1], sys.argv[2]
 
 with open(cfg_path) as fh:
-	cfg = json.load(fh)
+    cfg = json.load(fh)
 if not cfg.get("enabled"):
-	sys.exit(0)
+    sys.exit(0)
 
 expected = {
-	str(p["params"]["name"])
-	for p in cfg.get("configuration", {}).get("peripherals", [])
-	if p.get("active") and p.get("params", {}).get("name") and p.get("paths")
+    str(p["params"]["name"])
+    for p in cfg.get("configuration", {}).get("peripherals", [])
+    if p.get("active") and p.get("params", {}).get("name") and p.get("paths")
 }
 # Only peripherals with a paths block can publish at all; if none are
 # configured to, silence is correct and there is nothing to heal.
 if not expected:
-	sys.exit(0)
+    sys.exit(0)
 
 with urllib.request.urlopen(api, timeout=25) as fh:
-	tree = json.load(fh)
+    tree = json.load(fh)
 
 seen = set()
 def walk(node):
-	if isinstance(node, dict):
-		if "$source" in node and "value" in node:
-			seen.add(str(node["$source"]))
-		for key, val in node.items():
-			if key != "meta":
-				walk(val)
+    if isinstance(node, dict):
+        if "$source" in node and "value" in node:
+            seen.add(str(node["$source"]))
+        for key, val in node.items():
+            if key != "meta":
+                walk(val)
 walk(tree)
 
 sys.exit(0 if expected & seen else 10)
@@ -140,7 +140,7 @@ esac
 count=0
 last=0
 if [ -r "$STATE" ]; then
-	read -r last count <"$STATE" 2>/dev/null || { last=0; count=0; }
+    read -r last count <"$STATE" 2>/dev/null || { last=0; count=0; }
 fi
 : "${last:=0}"
 : "${count:=0}"
@@ -148,25 +148,25 @@ fi
 # /run is cleared on boot, so the budget is per boot. If three restarts have
 # not fixed it, a fourth will not either, and something wants a human.
 if [ "$count" -ge "$MAX_RESTARTS" ]; then
-	log "still publishing nothing after $count restarts this boot; leaving it alone"
-	exit 0
+    log "still publishing nothing after $count restarts this boot; leaving it alone"
+    exit 0
 fi
 if [ $((now_epoch - last)) -lt "$COOLDOWN" ]; then
-	exit 0
+    exit 0
 fi
 
 log "bt-sensors is loaded but publishing nothing; restarting SignalK (attempt $((count + 1)))"
 
 if [ "$HAS_SOCKET" -eq 1 ]; then
-	# Socket first, or the socket unit reactivates the service mid-stop.
-	systemctl stop "$SIGNALK_SOCKET_UNIT" || true
-	systemctl stop "$UNIT" || true
-	systemctl reset-failed "$UNIT" 2>/dev/null || true
-	systemctl start "$SIGNALK_SOCKET_UNIT" || true
-	# Socket activation needs a connection to actually launch the server.
-	curl -s -o /dev/null --max-time 60 http://localhost:3000/signalk/ 2>/dev/null || true
+    # Socket first, or the socket unit reactivates the service mid-stop.
+    systemctl stop "$SIGNALK_SOCKET_UNIT" || true
+    systemctl stop "$UNIT" || true
+    systemctl reset-failed "$UNIT" 2>/dev/null || true
+    systemctl start "$SIGNALK_SOCKET_UNIT" || true
+    # Socket activation needs a connection to actually launch the server.
+    curl -s -o /dev/null --max-time 60 http://localhost:3000/signalk/ 2>/dev/null || true
 else
-	systemctl restart "$UNIT" || true
+    systemctl restart "$UNIT" || true
 fi
 
 printf '%s %s\n' "$now_epoch" "$((count + 1))" >"$STATE"

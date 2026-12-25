@@ -49,7 +49,7 @@ fi
 
 # Native SignalK on the boat card, containerised SignalK on a HALOS card; the
 # drop-in goes in whichever unit's .d directory, and on a card with neither
-# yet, the native one. Shared with host/signalk-ble-check so the two agree.
+# yet, the native one. Shared with ansible/roles/ble_check so the two agree.
 # shellcheck source=host/signalk-unit.sh
 . "$HERE/signalk-unit.sh"
 signalk_unit_detect
@@ -70,10 +70,6 @@ INSTALL=(
 	# host from sops; here it is a fallback for a card Ansible has not
 	# reached yet.
 	"boat-heartbeat.json:/etc/boat-heartbeat.json:0600:root:root:keep"
-	"signalk-unit.sh:/usr/local/lib/symphony/signalk-unit.sh:0644:root:root"
-	"signalk-ble-check:/usr/local/sbin/signalk-ble-check:0755:root:root"
-	"signalk-ble-check.service:/etc/systemd/system/signalk-ble-check.service:0644:root:root"
-	"signalk-ble-check.timer:/etc/systemd/system/signalk-ble-check.timer:0644:root:root"
 	"journald-symphony.conf:/etc/systemd/journald.conf.d/symphony.conf:0644:root:root"
 	"pypilot-web:/usr/local/bin/pypilot-web:0755:root:root"
 	"pypilot-web-launcher.conf:/etc/systemd/system/pypilot_web.service.d/symphony.conf:0644:root:root"
@@ -106,7 +102,6 @@ RELOAD=(
 # file that lands in /etc/systemd/system does nothing until something enables
 # it, and forgetting that is how a change looks installed but never runs.
 ENABLE=(
-	"signalk-ble-check.timer"
 	"boat-hourly-sync.timer"
 	# Skipped with a warning on a card where pypilot isn't installed; the
 	# unit file is pypilot's own, not one this installer places.

@@ -59,6 +59,7 @@ the role's `tasks/main.yml`, next to the task they explain.
 | `fail2ban` | The sshd rate limit; `--tags fail2ban`. Unban: `sudo fail2ban-client unban --all` |
 | `repo` | The checkout at `/home/pi/symphony` |
 | `host_files` | Runs `host/install.sh`, which still writes its own `INSTALL` array |
+| `ble_check` | The timer that restarts SignalK when its Bluetooth sensors go silent |
 | `watchdog` | The systemd hardware-watchdog manager settings |
 | `earlyoom` | The swap-livelock guard: kills one process before a card thrashes in zram |
 | `clock` | chrony's drop-in |

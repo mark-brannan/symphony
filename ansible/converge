@@ -71,7 +71,7 @@ commit=$(git -C "$repo" rev-parse --verify "origin/main^{commit}") \
 run="${XDG_STATE_HOME:-$HOME/.local/state}/symphony/converge/$(date +%Y%m%dT%H%M%S)-$host"
 mkdir -p "$run/tree"
 trap 'rm -rf "$run/tree"' EXIT
-git -C "$repo" archive "$commit" ansible secrets | tar -x -C "$run/tree"
+git -C "$repo" archive "$commit" ansible host secrets | tar -x -C "$run/tree"
 echo "$commit" >"$run/commit"
 cd "$run/tree/ansible"
 export ANSIBLE_CONFIG="$PWD/ansible.cfg" ANSIBLE_FORCE_COLOR=0

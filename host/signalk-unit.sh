@@ -2,8 +2,9 @@
 # SC2034: every SIGNALK_* here is read by whoever sources this file.
 # shellcheck disable=SC2034
 # Which shape of SignalK this host runs. Sourced by host/install.sh and
-# host/signalk-ble-check so the two can never drift apart; not executable on
-# its own. POSIX sh, because signalk-ble-check is.
+# by signalk-ble-check, whose role (ansible/roles/ble_check) installs this
+# file, so the two can never drift apart; not executable on its own. POSIX
+# sh, because signalk-ble-check is.
 #
 # Call signalk_unit_detect, then read:
 #
