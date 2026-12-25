@@ -56,7 +56,7 @@
     enabled: true
     state: started
   # Under --check on a card without the unit file there is no timer to start yet.
-  when: not (ansible_check_mode and ble_check_timer_unit is changed)
+  when: not (ansible_check_mode and ble_check_timer_unit | default({}) is changed)
 
 - name: BLE check | read the timer's state
   ansible.builtin.command: systemctl is-active signalk-ble-check.timer
