@@ -60,6 +60,7 @@ the role's `tasks/main.yml`, next to the task they explain.
 | `repo` | The checkout at `/home/pi/symphony` |
 | `host_files` | Runs `host/install.sh`, which still writes its own `INSTALL` array |
 | `ble_check` | The timer that restarts SignalK when its Bluetooth sensors go silent |
+| `hourly_sync` | The timer that fetches the checkout each hour, so drift is reported; never merges |
 | `watchdog` | The systemd hardware-watchdog manager settings |
 | `earlyoom` | The swap-livelock guard: kills one process before a card thrashes in zram |
 | `clock` | chrony's drop-in |

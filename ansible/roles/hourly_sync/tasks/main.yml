@@ -1,0 +1,56 @@
+# The timer that fetches the card's symphony checkout each hour, so the
+# heartbeat can report how far behind main it is. It never merges;
+# files/boat-hourly-sync says why.
+#
+# Ported from host/install.sh's INSTALL/ENABLE arrays -- see
+# reference/host_provisioning.md's migration path. install.sh no longer owns
+# these paths. Runs after host_files, so a card whose checkout still has the
+# older installer ends on this role's copies.
+
+- name: hourly sync | the script
+  ansible.builtin.copy:
+    src: boat-hourly-sync
+    dest: /usr/local/bin/boat-hourly-sync
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: hourly sync | the oneshot unit
+  ansible.builtin.copy:
+    src: boat-hourly-sync.service
+    dest: /etc/systemd/system/boat-hourly-sync.service
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: hourly sync | the timer
+  ansible.builtin.copy:
+    src: boat-hourly-sync.timer
+    dest: /etc/systemd/system/boat-hourly-sync.timer
+    owner: root
+    group: root
+    mode: "0644"
+  register: hourly_sync_timer_unit
+
+- name: hourly sync | the timer is enabled and running
+  ansible.builtin.systemd_service:
+    name: boat-hourly-sync.timer
+    daemon_reload: true
+    enabled: true
+    state: started
+  # Under --check on a card without the unit file there is no timer to start yet.
+  when: not (ansible_check_mode and hourly_sync_timer_unit | default({}) is changed)
+
+- name: hourly sync | read the timer's state
+  ansible.builtin.command: systemctl is-active boat-hourly-sync.timer
+  register: hourly_sync_timer
+  changed_when: false
+  # Read-only, so it runs under --check and --tags verify.
+  check_mode: false
+  failed_when: false
+  tags: [verify]
+
+- name: hourly sync | report the timer
+  ansible.builtin.debug:
+    msg: "boat-hourly-sync.timer: {{ hourly_sync_timer.stdout }}"
+  tags: [verify]
