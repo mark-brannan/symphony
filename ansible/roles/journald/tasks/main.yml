@@ -1,0 +1,32 @@
+# The journal survives a reboot and is capped at 1 GB; files/symphony.conf
+# says why for each.
+#
+# Ported from host/install.sh's INSTALL/RESTART arrays -- see
+# reference/host_provisioning.md's migration path. install.sh no longer owns
+# this path. Runs after host_files, so a card whose checkout still has the
+# older installer ends on this role's copy.
+
+# Debian ships no such directory, and copy does not create one.
+- name: journald | the drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: journald | persistent and size-capped
+  ansible.builtin.copy:
+    src: symphony.conf
+    dest: /etc/systemd/journald.conf.d/symphony.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - restart journald
+    - flush the journal to disk
+
+# Now, not at the end of the play: a later role failing would drop the pending
+# restart, and the next run would find the file unchanged and never ask for it.
+- name: journald | apply the settings
+  ansible.builtin.meta: flush_handlers

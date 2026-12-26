@@ -70,7 +70,6 @@ INSTALL=(
 	# host from sops; here it is a fallback for a card Ansible has not
 	# reached yet.
 	"boat-heartbeat.json:/etc/boat-heartbeat.json:0600:root:root:keep"
-	"journald-symphony.conf:/etc/systemd/journald.conf.d/symphony.conf:0644:root:root"
 	"pypilot-web:/usr/local/bin/pypilot-web:0755:root:root"
 	"pypilot-web-launcher.conf:/etc/systemd/system/pypilot_web.service.d/symphony.conf:0644:root:root"
 	"apt-auto-upgrades.conf:/etc/apt/apt.conf.d/20auto-upgrades:0644:root:root"
@@ -82,10 +81,6 @@ INSTALL=(
 # installed yet.
 RESTART=(
 	"telegraf"
-	# journald rereads journald.conf only on restart, and vacuums to the new
-	# SystemMaxUse as it starts. Safe on systemd 252: services keep their
-	# stdout/stderr across the bounce.
-	"systemd-journald"
 )
 
 # System services that reread their config on reload. Same purpose as RESTART,
@@ -203,9 +198,6 @@ for unit in "${RESTART[@]:-}"; do
 		# this (2026-09-03: install.sh died here and nothing after it ran).
 		systemctl restart "$unit" || failed_restarts="${failed_restarts:-} $unit"
 		echo "  $unit  ($(systemctl is-active "$unit" || true))"
-		# Storage=persistent takes effect only when the runtime journal is
-		# flushed to /var/log/journal, which otherwise waits for the next boot.
-		[ "$unit" = systemd-journald ] && journalctl --flush 2>/dev/null || true
 	else
 		echo "  $unit  not installed, skipped"
 	fi
