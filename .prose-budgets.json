@@ -11,16 +11,16 @@
   },
   "land_alone": {
     "targets": ["RUNBOOK.md", "runbooks/*.md"],
-    "with": ["README.md", "CLAUDE.md", "reference/**", "runbooks/**"]
+    "with": ["README.md", "AGENTS.md", "reference/**", "runbooks/**"]
   },
   "narration": {
-    "targets": ["README.md", "RUNBOOK.md", "CLAUDE.md", "runbooks/*.md"],
+    "targets": ["README.md", "RUNBOOK.md", "AGENTS.md", "runbooks/*.md"],
     "grandfathered": [
-      {"file": "CLAUDE.md", "hash": "01adae3a4a4f", "match": "the session"}
+      {"file": "AGENTS.md", "hash": "01adae3a4a4f", "match": "the session"}
     ]
   },
   "voice": {
     "scope": "diff",
-    "targets": ["README.md", "RUNBOOK.md", "CLAUDE.md", "runbooks/*.md", "reference/**/*.md"]
+    "targets": ["README.md", "RUNBOOK.md", "AGENTS.md", "runbooks/*.md", "reference/**/*.md"]
   }
 }
