@@ -197,8 +197,8 @@ for unit in "${RESTART[@]:-}"; do
 		restart_header=done
 	fi
 	if systemctl cat "$unit" >/dev/null 2>&1; then
-		# A restart that fails must not abort the installer: the timers below
-		# are what keep the boat observable, and on a fresh HALOS card telegraf
+        # A restart that fails must not abort the installer: the units below
+        # still need enabling, and on a fresh HALOS card telegraf
 		# has no usable config until the Ansible monitoring role runs after
 		# this (2026-09-03: install.sh died here and nothing after it ran).
 		systemctl restart "$unit" || failed_restarts="${failed_restarts:-} $unit"
