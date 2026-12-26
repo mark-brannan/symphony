@@ -72,6 +72,8 @@
       tags: [ble_check, host_services]
     - role: hourly_sync
       tags: [hourly_sync, host_services]
+    - role: journald
+      tags: [journald, host_services]
     - role: watchdog
       tags: [watchdog, host_services]
     - role: earlyoom
