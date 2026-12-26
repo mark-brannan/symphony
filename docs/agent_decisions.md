@@ -108,3 +108,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261226t181316z
 - Named the new Ansible role hourly_sync, run right after ble_check Undo: rename the role ([#221](https://github.com/mark-brannan/symphony/pull/221))
+
+### 20261226t182446z
+- Guarded the restart handlers under --check too, not only the enable tasks, since a first-time check run still failed in them ([#222](https://github.com/mark-brannan/symphony/pull/222))
