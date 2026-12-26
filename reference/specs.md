@@ -5,7 +5,7 @@
 - HIN: XSA38104K585
 - MMSI: 368391180
 - Call sign: WDP8516
-- FCC Restricted Radiotelephone Operator Permit: RR00232889
+- FCC RR serial number: RR00232889
 - Port of call: Seattle, WA
 - LOA: 37' 11"
 - LWL: 33.00 ft
