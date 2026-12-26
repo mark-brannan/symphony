@@ -22,7 +22,7 @@ classify() {
   elif grep -qE '^timer: (inactive|failed|unknown)|^service: failed' "$out"; then
     echo "Host is up but the heartbeat timer/service is not running. Restart it: systemctl restart boat-heartbeat.timer."
   elif awk '/^Mem:/{f=1;low=$7<400} END{exit !(f&&low)}' "$out"; then
-    echo "Host is up but available memory is under 400 MB: pressure may be starving the heartbeat. Stop InfluxDB/Grafana per CLAUDE.md."
+    echo "Host is up but available memory is under 400 MB: pressure may be starving the heartbeat. Stop InfluxDB/Grafana per AGENTS.md."
   elif grep -qE '[1-9][0-9]* loaded units listed' "$out"; then
     echo "Host is up and heartbeat looks fine, but other units have failed. Run systemctl --failed on the host."
   else

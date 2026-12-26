@@ -82,7 +82,7 @@ jobs:
         ran yourself. Flag what's actually wrong; don't invent caution
         to sound thorough.
 
-        Read CLAUDE.md in full first. It is the gate list for the docs
+        Read AGENTS.md in full first. It is the gate list for the docs
         side: RUNBOOK.md is actions-only with no point-in-time status,
         log.md is append-only and chronological, priorities.md holds
         only open work, reference/ carries no speculation, and
