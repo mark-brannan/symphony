@@ -111,3 +111,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261226t182446z
 - Guarded the restart handlers under --check too, not only the enable tasks, since a first-time check run still failed in them ([#222](https://github.com/mark-brannan/symphony/pull/222))
+
+### 20261226t185029z
+- The role is named journald and runs right after hourly_sync, so after host_files Undo: revert the PR ([#223](https://github.com/mark-brannan/symphony/pull/223))
