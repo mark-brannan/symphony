@@ -9,16 +9,16 @@ log() { logger -t boat-hourly-sync "$*"; }
 # services to recreate; an unattended pull would move config out from under
 # running containers.
 sync_symphony() {
-	repo=/home/pi/symphony
-	[ -d "$repo/.git" ] || { log "symphony: no checkout at $repo, skipped"; return 0; }
-	if git -C "$repo" fetch --quiet --prune origin 2>/dev/null; then
-		n=$(git -C "$repo" rev-list --count HEAD..origin/main 2>/dev/null || echo '?')
-		log "symphony: fetched, ${n} behind origin/main"
-	else
-		# Never fails the unit: an offline boat is the expected case, and a
-		# failed unit would ping the heartbeat's /fail path.
-		log "symphony: fetch failed (offline, or check the deploy key)"
-	fi
+    repo=/home/pi/symphony
+    [ -d "$repo/.git" ] || { log "symphony: no checkout at $repo, skipped"; return 0; }
+    if git -C "$repo" fetch --quiet --prune origin 2>/dev/null; then
+        n=$(git -C "$repo" rev-list --count HEAD..origin/main 2>/dev/null || echo '?')
+        log "symphony: fetched, ${n} behind origin/main"
+    else
+        # Never fails the unit: an offline boat is the expected case, and a
+        # failed unit would ping the heartbeat's /fail path.
+        log "symphony: fetch failed (offline, or check the deploy key)"
+    fi
 }
 
 # dotfiles is not synced here. The dotfiles repo ships its own cron line
