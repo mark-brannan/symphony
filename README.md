@@ -52,7 +52,7 @@ then RUNBOOK.md § *A hook blocks your commit*.
 - `ansible/`, `host/` — how a host gets provisioned, and which files land on it.
 - `docker-compose.yml` and the `compose-*.yml` files it includes — the compose services, mapped in `reference/software_stack.md`.
 - `scripts/` — clone setup, the local dev stack, secret handling, repo guards.
-- [CLAUDE.md](CLAUDE.md) — the conventions this repo is maintained under.
+- [AGENTS.md](AGENTS.md) — the conventions this repo is maintained under.
 
 **The boat herself**
 - [maintenance/log.md](maintenance/log.md) — ship's log of work done, oldest entry first.
