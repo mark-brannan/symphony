@@ -102,3 +102,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t023956z
 - Added github.event.issue.draft beside the draft test so a comment on a draft stops in the caller ([#217](https://github.com/mark-brannan/symphony/pull/217))
+
+### 20261226t063513z
+- Secret key named boater_education_card_number, stored as a string Undo: rename the key with sops ([#219](https://github.com/mark-brannan/symphony/pull/219))
