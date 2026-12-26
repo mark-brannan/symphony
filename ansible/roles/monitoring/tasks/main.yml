@@ -51,6 +51,7 @@
     group: root
     mode: "0644"
   notify: restart telegraf
+  register: telegraf_override
   # As root, telegraf's exec inputs run as root; as `pi` they run as the user
   # that owns the repo and the SignalK data, which is what the rpi-health
   # script and the QuestDB writer both assume.
@@ -88,6 +89,7 @@
     owner: root
     group: root
     mode: "0644"
+  register: heartbeat_timer_unit
 
 - name: step 24 | heartbeat configuration for THIS card
   ansible.builtin.template:
@@ -112,6 +114,8 @@
     daemon_reload: true
     enabled: true
     state: started
+  # Under --check on a card without the unit file there is no timer to start yet.
+  when: not (ansible_check_mode and heartbeat_timer_unit | default({}) is changed)
 
 - name: step 26 | the heartbeat has run
   ansible.builtin.command: journalctl -t boat-heartbeat -n 1 --no-pager

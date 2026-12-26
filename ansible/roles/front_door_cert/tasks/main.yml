@@ -71,3 +71,5 @@
     name: symphony-cert-renew.timer
     enabled: true
     state: started
+  # Under --check on a card without the unit files there is no timer to start yet.
+  when: not (ansible_check_mode and cert_units | default({}) is changed)

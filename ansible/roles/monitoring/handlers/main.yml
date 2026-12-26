@@ -3,3 +3,5 @@
     name: telegraf
     state: restarted
     daemon_reload: true
+  # Under --check on a card without the drop-in, the telegraf package may not be installed yet.
+  when: not (ansible_check_mode and telegraf_override | default({}) is changed)

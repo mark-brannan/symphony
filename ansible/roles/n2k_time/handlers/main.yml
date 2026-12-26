@@ -2,9 +2,13 @@
   ansible.builtin.systemd_service:
     name: chrony
     state: restarted
+  # Under --check on a card without the drop-in, chrony may not be installed yet.
+  when: not (ansible_check_mode and n2k_refclock | default({}) is changed)
 
 - name: restart n2k-time-chrony
   ansible.builtin.systemd_service:
     name: n2k-time-chrony
     state: restarted
     daemon_reload: true
+  # Under --check on a card without the unit file there is no service to restart yet.
+  when: not (ansible_check_mode and n2k_time_unit | default({}) is changed)
