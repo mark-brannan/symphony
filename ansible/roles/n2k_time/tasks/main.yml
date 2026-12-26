@@ -27,6 +27,7 @@
     group: root
     mode: "0644"
   notify: restart chrony for n2k
+  register: n2k_refclock
 
 - name: the bridge's unit
   ansible.builtin.copy:
@@ -36,6 +37,7 @@
     group: root
     mode: "0644"
   notify: restart n2k-time-chrony
+  register: n2k_time_unit
 
 - name: the bridge is enabled and running
   ansible.builtin.systemd_service:
@@ -43,6 +45,8 @@
     daemon_reload: true
     enabled: true
     state: started
+  # Under --check on a card without the unit file there is no service to start yet.
+  when: not (ansible_check_mode and n2k_time_unit | default({}) is changed)
 
 - name: a sample reaches chrony
   ansible.builtin.command: /usr/local/sbin/n2k-time-chrony --check
