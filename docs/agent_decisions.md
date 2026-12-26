@@ -105,3 +105,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261226t063513z
 - Secret key named boater_education_card_number, stored as a string Undo: rename the key with sops ([#219](https://github.com/mark-brannan/symphony/pull/219))
+
+### 20261226t181316z
+- Named the new Ansible role hourly_sync, run right after ble_check Undo: rename the role ([#221](https://github.com/mark-brannan/symphony/pull/221))
