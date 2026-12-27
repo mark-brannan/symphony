@@ -34,9 +34,9 @@ scripts/halos_config_sync.sh
 ```
 
 If `state` names a plugin version or `package.json`, the boat installed a
-plugin since the copy: copy the boat's `package.json` across, re-pin the two
-`file:local-plugins/` entries, and rebuild (about 19 minutes; restarts
-SignalK itself):
+plugin since the copy: copy the boat's `package.json` across, delete its
+`signalk-to-noforeignland` line, re-pin the three `file:local-plugins/`
+entries, and rebuild (about 19 minutes; restarts SignalK itself):
 
 ```bash
 ssh pi@symphony-halos 'cd /home/pi/symphony && sudo scripts/halos_signalk_npm.sh'
