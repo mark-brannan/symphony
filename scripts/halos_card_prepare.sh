@@ -112,7 +112,7 @@ for k in json.load(open(\"package.json\"))[\"dependencies\"]:
     p=f\"node_modules/{k}/package.json\"
     if os.path.exists(p): print(k, json.load(open(p))[\"version\"])
 "' > "$STAGE/installed.txt"
-python3 - "$CACHE/sk/package.json" "$STAGE/installed.txt" host/halos/signalk-plugin-pins.txt signalk/package.json <<'PY' | ssh "pi@$H" "cat > $D/package.json"
+python3 - "$CACHE/sk/package.json" "$STAGE/installed.txt" host/halos/signalk-plugin-pins.txt signalk/package.json "$SUPERSEDED" "$SUPERSEDED_BY" <<'PY' | ssh "pi@$H" "cat > $D/package.json"
 import json, sys
 pkg = json.load(open(sys.argv[1]))
 exact = dict(l.split() for l in open(sys.argv[2]) if l.strip())
@@ -123,6 +123,7 @@ for l in open(sys.argv[3]):
         k, v = l.split()
         if k not in exact or ver(v) > ver(exact[k]): exact[k] = v
 deps = pkg["dependencies"]
+if sys.argv[6] in deps: deps.pop(sys.argv[5], None)
 for k in deps:
     if k in exact: deps[k] = exact[k]
 for fork in ("bt-sensors-plugin-sk", "signalk-plugin-watchdog", "signalk-rpi-uptime"):
