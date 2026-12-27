@@ -39,7 +39,7 @@ Verified against Hat Labs' documentation and the HALMET-hardware schematic
 | I2C | 4-pin 2.54 mm socket (J702), shared with the onboard ADS1115 at 0x4b | 1 bus | SSD1306 display (0x3c), thermocouple amplifier, second ADS1115, current monitor |
 | GPIO header (J201) | 2×10, raw 3.3 V ESP32 pins, no protection; GPIO0, 4, 18 and 19 are taken (boot, 1-Wire, CAN); the ESP32 sheet labels IO5, IO16, IO17, IO32–IO35, SENSOR_VP/VN and JTAG (IO13 = TCK, IO14 = TMS usable as outputs; IO12, IO15 and IO5 are strapping pins) | — | SPI thermocouple boards if used; IO16/17 TM1637 (RPM), IO14 + IO16 TM1637 (hours, pin 19, shares CLK) · IO32 piezo FET · IO33 380 Hz test output · IO35 flame |
 | NMEA 2000 | 4-pin screw terminal, CAN on GPIO18/19 | 1 | PGN 127488, 127489, 130316 |
-| Enclosure | IP65, PG7 glands, SP circular connectors | 2-pin, 3-pin, 5-pin | 12 V in · DS18B20 chain · I2C tether or thermocouple |
+| Enclosure | IP65, PG7 glands, SP circular connectors; the box, its mounting plate, and the wires and glands are in workshop's [`halmet-enclosure-mount`](https://github.com/mark-brannan/workshop/tree/main/projects/halmet-enclosure-mount) | 2-pin, 3-pin, 5-pin | 12 V in · DS18B20 chain · I2C tether or thermocouple |
 
 The digital and analog inputs are both oversubscribed once everything below
 is fitted. A4 goes to the fuel vacuum transducer or the oil-pressure
