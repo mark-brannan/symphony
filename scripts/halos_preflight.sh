@@ -142,6 +142,11 @@ else
   fi
 fi
 
+# Both npm names register the one plugin id, so neither `state` nor `plugins`
+# sees the duplicate; read the card's own package.json.
+dup=$(r "$HOST" "python3 -c 'import json; d=json.load(open(\"$D/package.json\"))[\"dependencies\"]; print(\"both\" if \"$SUPERSEDED\" in d and \"$SUPERSEDED_BY\" in d else \"ok\")'")
+[ "$dup" = ok ] && say ok superseded "$SUPERSEDED absent beside $SUPERSEDED_BY" || say FAIL superseded "card package.json lists $SUPERSEDED beside $SUPERSEDED_BY; rebuild package.json as halos_card_prepare.sh step 3 does"
+
 # The override's two effects fail silently (host/halos/README.md); the gid is read
 # from the container's node process because `pi` cannot run docker on HALOS.
 out=$(r "$HOST" 'echo $(systemctl is-active marine-signalk-server-container) $(curl -s -m 10 127.0.0.1:3000/signalk | python3 -c "import json,sys; print(json.load(sys.stdin)[\"server\"][\"version\"])" 2>/dev/null) $([ -f /etc/container-apps/marine-signalk-server-container/symphony.override.yml ] && [ -f /etc/systemd/system/marine-signalk-server-container.service.d/symphony.conf ] && echo override) $(grep -q "^Groups:.* 988 " /proc/$(pgrep -f "^node /home/node/signalk" | head -1)/status 2>/dev/null && echo gid988)')
