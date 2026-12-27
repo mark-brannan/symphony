@@ -1,6 +1,6 @@
-# The two expressions the tailnet-provisioning block in tasks/main.yml turns on,
-# kept here rather than inline because both are guards on a destructive call and
-# both are unit-tested: `ansible-playbook tests/test_tailnet_guard.yml` feeds
+# The expressions the tailnet-provisioning block in tasks/main.yml turns on,
+# kept here rather than inline because they guard calls that change the tailnet
+# and are unit-tested: `ansible-playbook tests/test_tailnet_guard.yml` feeds
 # fixture device lists through these exact strings. An expression duplicated in
 # a test is not the expression that runs on the card.
 #
@@ -27,6 +27,14 @@ tailnet_identity_ok: >-
   {{ (tailnet_status.BackendState | default('')) == 'Running'
      and ((tailnet_status.Self.DNSName | default('')).split('.') | first) == tailscale_hostname
      and 'tag:symphony-devices' in (tailnet_status.Self.Tags | default([])) }}
+
+# True for a card that asked for the right name and was given another, such as
+# `<name>-1`. The client sends its hostname only when it changes, so `tailscale
+# set --hostname` cannot repair this one; the API call in tasks/main.yml does.
+tailnet_rename_by_api: >-
+  {{ (tailnet_status.BackendState | default('')) == 'Running'
+     and (tailnet_status.Self.HostName | default('')) == tailscale_hostname
+     and ((tailnet_status.Self.DNSName | default('')).split('.') | first) not in ['', tailscale_hostname] }}
 
 # The nodes this play may delete: an EXACT match on the tailnet name label and
 # currently offline. Both conditions, never one; never a prefix, a regex or a
