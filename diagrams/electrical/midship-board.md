@@ -28,6 +28,30 @@ python3 diagrams/electrical/midship-board-diagrams.py
 
 ![System block](midship-board-block.svg)
 
+## Pin map
+
+ESP32-WROOM-32 (`esp32dev`), from the firmware's
+`src/devices/midship/pins.h` (symphony-sensesp, branch
+`claude/midship-firmware` at `345d87a`; not yet merged). That file owns the
+numbers.
+
+| GPIO | Constant | Connects to |
+|---|---|---|
+| 32 | `kCh1MastheadLeg1` | CH1, masthead leg 1 |
+| 33 | `kCh2MastheadLeg2` | CH2, masthead leg 2 |
+| 25 | `kCh3MastheadLeg3` | CH3, masthead leg 3 |
+| 26 | `kCh4Sidelights` | CH4, sidelights |
+| 27 | `kCh6SteamingLight` | CH6, steaming light |
+| 18 | `kCh7SpreaderLights` | CH7, spreader lights |
+| 19 | `kCh8DryBilgePump` | CH8, dry-bilge pump (P3) |
+| 21 | `kI2cSda` | I²C data, four INA226 |
+| 22 | `kI2cScl` | I²C clock, four INA226 |
+| 32, 33, 25, 26, 27, 18, 19 | `kAllOutputs` | the seven switched outputs above, for driving all low first |
+
+The outputs avoid the strapping pins, as
+[nav-light-controller.md](nav-light-controller.md) requires. CH5 has no pin
+assigned.
+
 ## Light channels
 
 Identical to [nav-light-controller.md](nav-light-controller.md): an
