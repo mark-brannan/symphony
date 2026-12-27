@@ -124,12 +124,6 @@ else
   out=$(echo "$raw" | grep -vE "^[<>] ($(echo "$drift" | paste -sd'|' | sed 's/^$/^$/'))@" | tr '\n' ' ')
   note=""; [ -n "$drift" ] && note="; plugin version drift only (not a gate): ${drift//$'\n'/ }"
   [ -z "$out" ] && say ok state "config files match the boat, every boat plugin installed (forks, expected-off and venus skipped)$note" || say FAIL state "differs from the boat (< boat, > halos): $out-- see runbooks/halos_swap.md 'Sync the SignalK config'"
-  # Neither line around this one sees it: the boat has the duplicate too, and both names load as one id.
-  if echo "$mine" | grep -q "^$SUPERSEDED@" && echo "$mine" | grep -q "^$SUPERSEDED_BY@"; then
-    say FAIL superseded "card package.json lists $SUPERSEDED beside $SUPERSEDED_BY: delete the first and rebuild with halos_signalk_npm.sh"
-  else
-    say ok superseded "$SUPERSEDED not beside $SUPERSEDED_BY"
-  fi
 fi
 
 boatp=$(plugins "$BOAT"); hostp=$(plugins "$HOST")
@@ -147,6 +141,11 @@ else
     say FAIL plugins "unexpected diffs (< boat, > $HOST): ${unexpected:-none}; expected-but-not-off:${absent:- none}; pins: $pins; fix grep: ${fix:-0}"
   fi
 fi
+
+# Both npm names register the one plugin id, so neither `state` nor `plugins`
+# sees the duplicate; read the card's own package.json.
+dup=$(r "$HOST" "python3 -c 'import json; d=json.load(open(\"$D/package.json\"))[\"dependencies\"]; print(\"both\" if \"$SUPERSEDED\" in d and \"$SUPERSEDED_BY\" in d else \"ok\")'")
+[ "$dup" = ok ] && say ok superseded "$SUPERSEDED absent beside $SUPERSEDED_BY" || say FAIL superseded "card package.json lists $SUPERSEDED beside $SUPERSEDED_BY; rebuild package.json as halos_card_prepare.sh step 3 does"
 
 # The override's two effects fail silently (host/halos/README.md); the gid is read
 # from the container's node process because `pi` cannot run docker on HALOS.
