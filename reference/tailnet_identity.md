@@ -76,10 +76,11 @@ against a working card inert.
 ### Where it lives
 
 Steps 1 to 5 are the `step 16 | tailnet identity` block in
-`ansible/roles/network/tasks/main.yml`. The two conditions the block turns on —
-whether the card is already itself, and which node may be deleted — are single
-expressions in `ansible/roles/network/vars/main.yml`, because both are guards on
-a destructive call and both are unit-tested against fixture device lists by
+`ansible/roles/network/tasks/main.yml`. The three conditions the block turns on —
+whether the card is already itself, which node may be deleted, and whether a
+suffixed card is renamed through the API — are single expressions in
+`ansible/roles/network/vars/main.yml`, because each guards a call that changes
+the tailnet and each is unit-tested against fixture device lists by
 `ansible/tests/test_tailnet_guard.yml`, which needs no host and no network.
 
 Two details the API forced, both measured 2026-09-04. The name to match is the

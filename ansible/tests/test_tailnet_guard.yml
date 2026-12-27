@@ -1,7 +1,7 @@
-# Unit tests for the two guards in roles/network/vars/main.yml -- the exact
+# Unit tests for the three guards in roles/network/vars/main.yml -- the exact
 # hostname + offline match that picks which tailnet node the network role is
-# allowed to DELETE, and the check that decides whether the role touches the
-# tailnet at all.
+# allowed to DELETE, the check that decides whether the role touches the
+# tailnet at all, and the check that sends a suffixed card to the rename API.
 #
 #   cd ansible && ansible-playbook tests/test_tailnet_guard.yml
 #
