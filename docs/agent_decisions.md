@@ -114,3 +114,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261226t185029z
 - The role is named journald and runs right after hourly_sync, so after host_files Undo: revert the PR ([#223](https://github.com/mark-brannan/symphony/pull/223))
+
+### 20261227t212615z
+- a failed tailnet rename stops the play, as the failed delete beside it does Undo: drop the assert ([#229](https://github.com/mark-brannan/symphony/pull/229))
