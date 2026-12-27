@@ -124,6 +124,12 @@ else
   out=$(echo "$raw" | grep -vE "^[<>] ($(echo "$drift" | paste -sd'|' | sed 's/^$/^$/'))@" | tr '\n' ' ')
   note=""; [ -n "$drift" ] && note="; plugin version drift only (not a gate): ${drift//$'\n'/ }"
   [ -z "$out" ] && say ok state "config files match the boat, every boat plugin installed (forks, expected-off and venus skipped)$note" || say FAIL state "differs from the boat (< boat, > halos): $out-- see runbooks/halos_swap.md 'Sync the SignalK config'"
+  # Neither line around this one sees it: the boat has the duplicate too, and both names load as one id.
+  if echo "$mine" | grep -q "^$SUPERSEDED@" && echo "$mine" | grep -q "^$SUPERSEDED_BY@"; then
+    say FAIL superseded "card package.json lists $SUPERSEDED beside $SUPERSEDED_BY: delete the first and rebuild with halos_signalk_npm.sh"
+  else
+    say ok superseded "$SUPERSEDED not beside $SUPERSEDED_BY"
+  fi
 fi
 
 boatp=$(plugins "$BOAT"); hostp=$(plugins "$HOST")
