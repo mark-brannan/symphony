@@ -13,3 +13,6 @@
 - name: flush the journal to disk
   ansible.builtin.command: journalctl --flush
   changed_when: true
+  # The next boot flushes it anyway, so a failure shows here but does not stop
+  # the roles after this one.
+  ignore_errors: true
