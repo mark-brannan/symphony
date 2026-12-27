@@ -93,8 +93,9 @@ under the right name, but with no `tag:symphony-devices` — an interactive
 `tailscale up` produces exactly that. Re-tagging needs `--force-reauth`, which
 drops the ssh session Ansible may be running over, so the play prints the
 command instead of running it. A card logged in under a *suffixed* name needs no
-key: the delete frees the name and the existing `tailscale set --hostname` task
-renames it in place, keeping the node key.
+key: the delete frees the name and an API call renames the node in place,
+keeping the node key. `tailscale set --hostname` cannot do it: the card already
+asks for the right name, and the client sends its hostname only when it changes.
 
 ### Why the guard is in the playbook, not in the scope
 
