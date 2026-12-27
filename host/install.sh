@@ -246,7 +246,8 @@ filtered="$(printf '%s\n' "$filtered" | grep -vE '^[^#]*/sbin/shutdown -r' || tr
 
 crontab -l | sed 's/^/  /'
 echo "== done =="
+# Reported, not fatal: exiting non-zero here ends the Ansible play before the
+# role that gives telegraf its config. On stdout, which the play prints.
 if [ -n "${failed_restarts:-}" ]; then
-	echo "install.sh: these units failed to restart:${failed_restarts}" >&2
-	exit 1
+	echo "WARNING: these units failed to restart:${failed_restarts}"
 fi
