@@ -1,7 +1,7 @@
-# Unit tests for the two guards in roles/network/vars/main.yml -- the exact
+# Unit tests for the three guards in roles/network/vars/main.yml -- the exact
 # hostname + offline match that picks which tailnet node the network role is
-# allowed to DELETE, and the check that decides whether the role touches the
-# tailnet at all.
+# allowed to DELETE, the check that decides whether the role touches the
+# tailnet at all, and the check that sends a suffixed card to the rename API.
 #
 #   cd ansible && ansible-playbook tests/test_tailnet_guard.yml
 #
@@ -161,3 +161,34 @@
         success_msg: the empty from_json fallback does not read as provisioned
       vars:
         tailnet_status: {}
+
+    # The rename: `tailscale status --json` shapes, as in 8 to 10 above.
+    - name: a suffixed card is renamed through the API
+      ansible.builtin.assert:
+        that: tailnet_rename_by_api | bool
+      vars:
+        tailnet_status:
+          BackendState: Running
+          Self:
+            HostName: symphony-halos
+            DNSName: symphony-halos-1.tailnet.ts.net.
+            Tags: ["tag:symphony-devices"]
+
+    - name: no other card is renamed through the API
+      ansible.builtin.assert:
+        that: not (tailnet_rename_by_api | bool)
+      loop:
+        - why: already has its name
+          status: {BackendState: Running, Self: {HostName: symphony-halos, DNSName: "symphony-halos.tailnet.ts.net."}}
+        - why: asks for another name, which `tailscale set` repairs
+          status: {BackendState: Running, Self: {HostName: halos, DNSName: "halos.tailnet.ts.net."}}
+        - why: running but given no name yet
+          status: {BackendState: Running, Self: {HostName: symphony-halos, DNSName: ""}}
+        - why: logged out
+          status: {BackendState: NeedsLogin, Self: {HostName: symphony-halos, DNSName: "symphony-halos-1.tailnet.ts.net."}}
+        - why: daemon did not answer
+          status: {}
+      loop_control:
+        label: "{{ item.why }}"
+      vars:
+        tailnet_status: "{{ item.status }}"

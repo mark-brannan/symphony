@@ -218,12 +218,42 @@
       # "the output has been hidden". This puts the status codes back without
       # putting the bearer token back.
 
+    # A `<name>-1` card already reports the right HostName, so `tailscale set
+    # --hostname` further down sends the server nothing. Only the API renames it.
+    - name: step 16 | tailnet identity | take the released name back
+      ansible.builtin.uri:
+        url: "https://api.tailscale.com/api/v2/device/{{ tailnet_status.Self.ID }}/name"
+        method: POST
+        body_format: json
+        body:
+          name: "{{ tailscale_hostname }}"
+        headers:
+          Authorization: "Bearer {{ ts_oauth.json.access_token }}"
+      when: tailnet_rename_by_api
+      register: ts_rename
+      changed_when: ts_rename.status == 200
+      delegate_to: localhost
+      become: false
+      no_log: true
+      failed_when: false
+
+    - name: step 16 | tailnet identity | the name is this card's again
+      ansible.builtin.assert:
+        that: ts_rename.status == 200
+        fail_msg: >-
+          Tailscale API returned {{ ts_rename.status }} renaming
+          {{ tailnet_status.Self.DNSName }} to {{ tailscale_hostname }} (want
+          200). An online node that still holds the name is never deleted here:
+          look for one in the admin console. Otherwise check the provisioning
+          client still has the devices:core scope.
+      when: tailnet_rename_by_api
+
     # Registering is only for a card with no identity at all -- the reflash
     # case. A card that is already logged in under the wrong name needs no key:
-    # the delete above freed the name, and `tailscale set --hostname` further
-    # down renames it in place, which keeps the node key and does not drop the
-    # ssh session this play may be running over. A wrong TAG on a logged-in
-    # card is the one case left for a human; the debug below says so.
+    # it is renamed in place, by the call above or by `tailscale set --hostname`
+    # further down, which keeps the node key and does not drop the ssh session
+    # this play may be running over. A wrong TAG on a logged-in card is the one
+    # case left for a human; the debug below says so.
     - name: step 16 | tailnet identity | register this card
       when: (tailnet_status.BackendState | default('')) != 'Running'
       block:
@@ -299,6 +329,9 @@
 # from "installed but never logged in" (found running this against a freshly
 # reinstalled card, 2026-09-04: the rename below silently no-oped against a
 # logged-out daemon instead of being skipped).
+#
+# Compares HostName, the name the card asks for: with that already right this
+# command is a no-op, and a `<name>-1` card is renamed by the API call above.
 - name: step 16 | rename the tailnet node
   ansible.builtin.command: "tailscale set --hostname={{ tailscale_hostname }}"
   when: >-
