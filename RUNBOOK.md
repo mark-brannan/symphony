@@ -537,7 +537,7 @@ ssh pi@symphony-pi 'journalctl -t boat-heartbeat -n 5; systemctl list-timers boa
 | `/fail -- … disk …` | `df -h /`, then `sudo du -xh -d1 /var /home` |
 | `/fail -- … failed units: X` | `journalctl -u X -n 50`, fix, `sudo systemctl restart X` |
 | `/fail -- … apt hung: … pid N` | `sudo kill N`, then `sudo dpkg --configure -a` |
-| `ping failed` | `curl -fsS -o /dev/null https://1.1.1.1`: an error means the uplink; success means check healthchecks.io and the URL |
+| `ping failed` | Aboard: `curl -fsS -o /dev/null https://1.1.1.1`. Fails: the uplink. Works: healthchecks.io or the URL |
 | `url is still sops ciphertext` | Aboard, in `~/symphony`: `bash scripts/setup-git-filters.sh`, `sudo rm /etc/boat-heartbeat.json`, `sudo host/install.sh` |
 | no timer listed | `sudo systemctl enable --now boat-heartbeat.timer` |
 | `ping ok` | Recovered |
