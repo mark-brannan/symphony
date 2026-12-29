@@ -126,3 +126,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261229t020423z
 - the Navigation map uses OpenStreetMap tiles, since Grafana's default map now needs an API key Undo: revert the basemap line in scripts/build_dashboards.py ([#235](https://github.com/mark-brannan/symphony/pull/235))
+
+### 20261229t020436z
+- Heel on the Navigation dashboard is a coloured number instead of a dial Undo: revert the Heel entry in scripts/build_dashboards.py ([#235](https://github.com/mark-brannan/symphony/pull/235))
