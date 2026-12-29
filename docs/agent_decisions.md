@@ -123,3 +123,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261229t015300z
 - Switch off signalk-doctor and signalk-container in the committed Signal K config, per the 12-15 parked-plugin report Undo: set both enabled flags back to true (no PR, branch main)
+
+### 20261229t020423z
+- the Navigation map uses OpenStreetMap tiles, since Grafana's default map now needs an API key Undo: revert the basemap line in scripts/build_dashboards.py ([#235](https://github.com/mark-brannan/symphony/pull/235))
