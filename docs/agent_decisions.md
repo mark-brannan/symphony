@@ -120,3 +120,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t232125z
 - install.sh prints a warning and exits 0 when any RESTART unit fails to restart; telegraf is the only one journald role: a failed journalctl --flush is shown and ignored, not fatal Undo: revert the PR ([#232](https://github.com/mark-brannan/symphony/pull/232))
+
+### 20261229t015300z
+- Switch off signalk-doctor and signalk-container in the committed Signal K config, per the 12-15 parked-plugin report Undo: set both enabled flags back to true (no PR, branch main)
