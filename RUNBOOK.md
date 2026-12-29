@@ -557,11 +557,15 @@ scripts/monitoring_snooze.sh status pi      # up
 Boat's Pushover fallback, aboard:
 
 ```bash
-sudo cp -p /etc/boat-heartbeat.json /root/boat-heartbeat.json.bak &&
-sudo sed -i 's|"url": *"[^"]*"|"url": "http://127.0.0.1:9"|' /etc/boat-heartbeat.json
-for i in 1 2 3; do sudo systemctl start boat-heartbeat.service; done
-sudo mv /root/boat-heartbeat.json.bak /etc/boat-heartbeat.json
-sudo systemctl start boat-heartbeat.service
+sudo sh <<'EOF'
+set -e
+f=/etc/boat-heartbeat.json b=/root/boat-heartbeat.json.bak
+cp -p $f $b
+trap 'mv $b $f; systemctl start boat-heartbeat.service' EXIT   # restores on failure or hangup too
+trap 'exit 1' HUP INT TERM
+sed -i 's|"url": *"[^"]*"|"url": "http://127.0.0.1:9"|' $f
+for i in 1 2 3; do systemctl start boat-heartbeat.service; done
+EOF
 journalctl -t boat-heartbeat -n 4
 ```
 
