@@ -605,7 +605,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -727,7 +727,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -788,7 +788,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -849,7 +849,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -878,7 +878,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -891,6 +891,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -958,7 +961,7 @@
         ]
       },
       "gridPos": {
-        "h": 9,
+        "h": 11,
         "w": 24,
         "x": 0,
         "y": 13
@@ -1035,7 +1038,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 24
       },
       "id": 18,
       "panels": [],
@@ -1050,7 +1053,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1063,6 +1066,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -1118,10 +1124,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 0,
-        "y": 23
+        "y": 25
       },
       "id": 19,
       "options": {
@@ -1186,7 +1192,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1199,6 +1205,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 0,
@@ -1242,10 +1251,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 12,
-        "y": 23
+        "y": 25
       },
       "id": 20,
       "options": {
@@ -1272,7 +1281,7 @@
           },
           "format": 0,
           "queryType": "sql",
-          "rawSql": "SELECT ts AS time, avg(value) * 57.29577951308232 AS value\nFROM signalk\nWHERE path = 'environment.wind.directionTrue' AND context = 'self' AND $__timeFilter(ts)\nSAMPLE BY $__sampleByInterval",
+          "rawSql": "SELECT ts AS time, last(value) * 57.29577951308232 AS value\nFROM signalk\nWHERE path = 'environment.wind.directionTrue' AND context = 'self' AND $__timeFilter(ts)\nSAMPLE BY $__sampleByInterval",
           "refId": "A",
           "selectedFormat": 0
         },
@@ -1283,7 +1292,7 @@
           },
           "format": 0,
           "queryType": "sql",
-          "rawSql": "SELECT ts AS time, avg(value) * 57.29577951308232 AS value\nFROM signalk\nWHERE path = 'environment.outside.wind.direction' AND context = 'self' AND $__timeFilter(ts)\nSAMPLE BY $__sampleByInterval",
+          "rawSql": "SELECT ts AS time, last(value) * 57.29577951308232 AS value\nFROM signalk\nWHERE path = 'environment.outside.wind.direction' AND context = 'self' AND $__timeFilter(ts)\nSAMPLE BY $__sampleByInterval",
           "refId": "B",
           "selectedFormat": 0
         }
@@ -1297,7 +1306,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 35
       },
       "id": 21,
       "panels": [],
@@ -1312,7 +1321,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1325,6 +1334,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -1380,10 +1392,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 0,
-        "y": 32
+        "y": 36
       },
       "id": 22,
       "options": {
@@ -1448,7 +1460,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1461,6 +1473,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 0,
@@ -1504,10 +1519,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 12,
-        "y": 32
+        "y": 36
       },
       "id": 23,
       "options": {
@@ -1559,7 +1574,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 46
       },
       "id": 24,
       "panels": [],
@@ -1595,7 +1610,7 @@
         "h": 5,
         "w": 3,
         "x": 0,
-        "y": 41
+        "y": 47
       },
       "id": 25,
       "options": {
@@ -1657,7 +1672,7 @@
         "h": 5,
         "w": 3,
         "x": 3,
-        "y": 41
+        "y": 47
       },
       "id": 26,
       "options": {
@@ -1719,7 +1734,7 @@
         "h": 5,
         "w": 3,
         "x": 6,
-        "y": 41
+        "y": 47
       },
       "id": 27,
       "options": {
@@ -1780,7 +1795,7 @@
         "h": 5,
         "w": 3,
         "x": 9,
-        "y": 41
+        "y": 47
       },
       "id": 28,
       "options": {
@@ -1792,7 +1807,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -1841,7 +1856,7 @@
         "h": 5,
         "w": 3,
         "x": 12,
-        "y": 41
+        "y": 47
       },
       "id": 29,
       "options": {
@@ -1853,7 +1868,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -1902,7 +1917,7 @@
         "h": 5,
         "w": 3,
         "x": 15,
-        "y": 41
+        "y": 47
       },
       "id": 30,
       "options": {
@@ -1914,7 +1929,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -1963,7 +1978,7 @@
         "h": 5,
         "w": 3,
         "x": 18,
-        "y": 41
+        "y": 47
       },
       "id": 31,
       "options": {
@@ -1975,7 +1990,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -2025,7 +2040,7 @@
         "h": 5,
         "w": 3,
         "x": 21,
-        "y": 41
+        "y": 47
       },
       "id": 32,
       "options": {
@@ -2064,7 +2079,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 52
       },
       "id": 33,
       "panels": [],
@@ -2112,7 +2127,7 @@
         "h": 5,
         "w": 4,
         "x": 0,
-        "y": 47
+        "y": 53
       },
       "id": 34,
       "options": {
@@ -2186,7 +2201,7 @@
         "h": 5,
         "w": 4,
         "x": 4,
-        "y": 47
+        "y": 53
       },
       "id": 35,
       "options": {
@@ -2248,7 +2263,7 @@
         "h": 5,
         "w": 4,
         "x": 8,
-        "y": 47
+        "y": 53
       },
       "id": 36,
       "options": {
@@ -2310,7 +2325,7 @@
         "h": 5,
         "w": 4,
         "x": 12,
-        "y": 47
+        "y": 53
       },
       "id": 37,
       "options": {
@@ -2371,7 +2386,7 @@
         "h": 5,
         "w": 4,
         "x": 16,
-        "y": 47
+        "y": 53
       },
       "id": 38,
       "options": {
@@ -2383,7 +2398,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^value$/",
           "values": false
         },
         "textMode": "value"
@@ -2433,7 +2448,7 @@
         "h": 5,
         "w": 4,
         "x": 20,
-        "y": 47
+        "y": 53
       },
       "id": 39,
       "options": {

@@ -229,6 +229,35 @@ def check_layout():
                     occupied.add((row, col))
 
 
+def check_string_stats():
+    """A stat panel reading strings must name the field, or it says No data."""
+    for _t, _u, filename, *_ in bd.DASHBOARDS:
+        for panel in load(filename)["panels"]:
+            if panel["type"] != "stat":
+                continue
+            fields = panel["options"]["reduceOptions"]["fields"]
+            reads_strings = any("FROM signalk_str" in t["rawSql"]
+                                for t in panel["targets"])
+            if reads_strings and not fields:
+                fail(f"{filename}: panel {panel.get('title')!r} reads strings "
+                     "but reduces numeric fields only")
+
+
+def check_directions_not_averaged():
+    """avg() of a compass direction is wrong either side of north."""
+    for _t, _u, filename, *_ in bd.DASHBOARDS:
+        for panel in load(filename)["panels"]:
+            for target in panel.get("targets", []):
+                query = target["rawSql"]
+                for path in signalk_paths(query):
+                    leaf = path.rsplit(".", 1)[-1].lower()
+                    if "avg(" in query and any(
+                            word in leaf for word in
+                            ("heading", "direction", "courseoverground")):
+                        fail(f"{filename}: panel {panel.get('title')!r} "
+                             f"averages the direction {path}")
+
+
 def check_table_routing():
     """
     A query either reads a SignalK path out of the signalk tables, filtered
@@ -308,6 +337,8 @@ def main():
     check_unit_conversions()
     check_layout()
     check_table_routing()
+    check_string_stats()
+    check_directions_not_averaged()
     check_seed_coverage()
 
     if failures:

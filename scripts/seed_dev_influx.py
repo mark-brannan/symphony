@@ -78,6 +78,7 @@ RANGES = {
     "environment.outside.pressure.twelveHoursAgo": (100200.0, 102400.0),
     "environment.outside.pressure.oneHourDelta": (-120.0, 120.0),
     "environment.outside.pressure.threeHoursDelta": (-320.0, 320.0),
+    "environment.outside.pressure.trend.severity": (0, 3),
     "environment.outside.wind.speed": (0.0, 12.0),
     "environment.outside.wind.gust": (0.0, 18.0),
     "environment.outside.wind.direction": (0.0, 6.28),
@@ -145,7 +146,6 @@ STRINGS = {
     "navigation.gnss.methodQuality": ["GNSS Fix", "DGNSS fix"],
     "navigation.gnss.type": ["GPS+GLONASS"],
     "environment.outside.pressure.trend.tendency": ["RISING", "FALLING", "STEADY"],
-    "environment.outside.pressure.trend.severity": ["0", "1", "2"],
     "environment.outside.pressure.system": ["High", "Low", "Normal"],
     "environment.outside.pressure.prediction.front.prognose": [
         "No change", "Worsening", "Improving"],
@@ -208,9 +208,13 @@ def escape_str(text):
 
 
 def wave(low, high, phase, jitter=0.04):
+    """A slow sinusoid; integer bounds mean a count or a flag, so whole numbers."""
     mid, half = (low + high) / 2.0, (high - low) / 2.0
     value = mid + half * math.sin(phase)
-    return value + random.uniform(-half * jitter, half * jitter)
+    value += random.uniform(-half * jitter, half * jitter)
+    if isinstance(low, int) and isinstance(high, int):
+        return float(round(value))
+    return value
 
 
 def build_lines(measurements, points, step_s, unranged=None):
