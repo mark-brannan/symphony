@@ -18,6 +18,8 @@ Find the symptom in the index, run the section. Design and rationale:
 - [Batteries and tanks silent](#ble-sensors-silent-after-a-reboot)
 - [One sensor connects and delivers nothing](#a-ble-sensor-connects-but-delivers-nothing)
 - [SignalK errors about missing packages](#signalk-errors-about-missing-packages)
+- [The heartbeat alarm fired](#the-heartbeat-alarm-fired)
+- [Testing the alarms: ping failure](#simulating-a-ping-failure), [ntfy](#testing-ntfy), [Pushover](#testing-pushover)
 
 **The box is sick**
 - [What is running, what is unhealthy](#container-health)
@@ -520,6 +522,75 @@ journalctl -t boat-heartbeat -n 5            # expect: ping ok
 
 `ping failed` is a dead endpoint or no uplink; check the uplink first. No
 `/etc/boat-heartbeat.json`, no pings at all.
+
+## The heartbeat alarm fired
+
+```bash
+scripts/monitoring_snooze.sh status all
+ssh pi@symphony-pi 'journalctl -t boat-heartbeat -n 5; systemctl list-timers boat-heartbeat.timer'
+```
+
+| You see | Do |
+|---|---|
+| ssh hangs | Check boat power, router, uplink. The last ping's body on healthchecks.io shows the state before silence |
+| `/fail -- memory …` | [Out of memory](#the-pi-is-out-of-memory) |
+| `/fail -- … disk …` | `df -h /`, then `sudo du -xh -d1 /var /home` |
+| `/fail -- … failed units: X` | `journalctl -u X -n 50`, fix, `sudo systemctl restart X` |
+| `/fail -- … apt hung: … pid N` | `sudo kill N`, then `sudo dpkg --configure -a` |
+| `ping failed` | `curl -fsS -o /dev/null https://1.1.1.1`: an error means the uplink; success means check healthchecks.io and the URL |
+| `url is still sops ciphertext` | Aboard, in `~/symphony`: `bash scripts/setup-git-filters.sh`, `sudo rm /etc/boat-heartbeat.json`, `sudo host/install.sh` |
+| no timer listed | `sudo systemctl enable --now boat-heartbeat.timer` |
+| `ping ok` | Recovered |
+
+## Simulating a ping failure
+
+**Really alerts.** Laptop:
+
+```bash
+url=$(sops --decrypt --extract '["heartbeat_url_symphony_pi"]' secrets/symphony.sops.yaml)
+curl -fsS "$url/fail"
+scripts/monitoring_snooze.sh status pi      # down
+curl -fsS "$url"
+scripts/monitoring_snooze.sh status pi      # up
+```
+
+Boat's Pushover fallback, aboard:
+
+```bash
+sudo cp -p /etc/boat-heartbeat.json /root/boat-heartbeat.json.bak
+sudo sed -i 's|"url": *"[^"]*"|"url": "http://127.0.0.1:9"|' /etc/boat-heartbeat.json
+for i in 1 2 3; do sudo systemctl start boat-heartbeat.service; done
+sudo mv /root/boat-heartbeat.json.bak /etc/boat-heartbeat.json
+sudo systemctl start boat-heartbeat.service
+journalctl -t boat-heartbeat -n 4
+```
+
+*Verify:* phone alert; journal ends `ping ok`.
+
+## Testing ntfy
+
+Boat or dev stack:
+
+```bash
+curl -s localhost:8090/v1/health
+curl -s -d hello localhost:8090/symphony-test
+curl -s 'localhost:8090/symphony-test/json?poll=1'
+```
+
+*Verify:* `hello` returns. Phones subscribe to `symphony-alarms`.
+
+## Testing Pushover
+
+Laptop; last command sends:
+
+```bash
+t=$(sops --decrypt --extract '["pushover_api_token"]' secrets/symphony.sops.yaml)
+u=$(sops --decrypt --extract '["pushover_user_key"]' secrets/symphony.sops.yaml)
+curl -s --form-string "token=$t" --form-string "user=$u" https://api.pushover.net/1/users/validate.json
+curl -s --form-string "token=$t" --form-string "user=$u" --form-string "message=test" https://api.pushover.net/1/messages.json
+```
+
+*Verify:* `"status":1`; phone buzzes.
 
 ## A desktop on the boat Pi on demand
 
