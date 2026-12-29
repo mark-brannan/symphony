@@ -175,23 +175,30 @@ def check_unit_conversions():
         for panel in dashboard["panels"]:
             unit = (panel.get("fieldConfig", {})
                     .get("defaults", {}).get("unit"))
-            if unit not in UNIT_REQUIRES:
-                continue
-            needed = UNIT_REQUIRES[unit]
-            for target in panel.get("targets", []):
-                query = target.get("rawSql", "")
-                measurements = signalk_paths(query)
-                if any(m in EXEMPT_MEASUREMENTS for m in measurements):
-                    continue
-                if needed not in query:
-                    fail(f"{filename}: panel {panel.get('title')!r} target "
-                         f"{target.get('refId')} displays unit {unit!r} but its "
-                         f"query has no {needed!r} conversion "
-                         f"({', '.join(measurements)})")
+            if unit in UNIT_REQUIRES:
+                needed = UNIT_REQUIRES[unit]
+                for target in panel.get("targets", []):
+                    query = target.get("rawSql", "")
+                    measurements = signalk_paths(query)
+                    if any(m in EXEMPT_MEASUREMENTS for m in measurements):
+                        continue
+                    if needed not in query:
+                        fail(f"{filename}: panel {panel.get('title')!r} "
+                             f"target {target.get('refId')} displays unit "
+                             f"{unit!r} but its query has no {needed!r} "
+                             f"conversion ({', '.join(measurements)})")
 
             # A percent panel must be reading something scaled to percent.
             if unit == bd.U_PCT:
+                own_unit = {
+                    o["matcher"]["options"]
+                    for o in panel.get("fieldConfig", {}).get("overrides", [])
+                    if o.get("matcher", {}).get("id") == "byFrameRefID"
+                    and any(p.get("id") == "unit"
+                            for p in o.get("properties", []))}
                 for target in panel.get("targets", []):
+                    if target.get("refId") in own_unit:
+                        continue
                     query = target.get("rawSql", "")
                     measurements = signalk_paths(query)
                     if any(m in EXEMPT_MEASUREMENTS for m in measurements):
