@@ -150,3 +150,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t074035z
 - The rtc role fails, rather than only reporting, on a flat coin cell; it runs last Undo: change the assert to a debug message ([#241](https://github.com/mark-brannan/symphony/pull/241))
+
+### 20261230t074041z
+- The rtc role is switched on per computer with rtc_builtin, as front_door_cert is Undo: drop the variable and the when ([#241](https://github.com/mark-brannan/symphony/pull/241))
