@@ -94,10 +94,21 @@ dead short.
 The drawn relay, K1, swaps the pair, so it can give +− and −+ but never + on
 both. If the test confirms the best guess, K1 cannot reach the third mode.
 
-Recommended then: replace K1 with two single-pole changeover relays, one per
-wire, each resting on − and moving its wire to +. CH2 works one and the spare
-CH3 the other. That gives all four states, so it suits either scheme. It still
-needs the mast bonded to the boat's negative.
+**If steps 1 and 2 stay dark or dim, no relay is needed** (recommended then). Two
+ordinary channels do it: CH1 to the aft wire, CH2 to the forward wire, both on
+for the third mode. The old relay appears to have worked this way, leaving the
+unused wire without a feed. It needs the mast bonded to the boat's negative.
+
+**If a mode needs − on the other wire,** replace K1 with two single-pole
+changeover relays, one per wire, each resting on − and moving its wire to +. CH2
+works one and the spare CH3 the other. That gives all four states, so it suits
+either scheme. Any mode that returns through the mast still needs the mast bonded
+to the boat's negative.
+
+**The mast need not stay the return.** The old hand notes show four conductors in
+the masthead cable, doubled into two pairs. Splitting one pair would free a
+conductor to carry the negative to the light's body. It needs a climb, and a
+check that all four conductors are sound.
 
 ## What else is published
 
