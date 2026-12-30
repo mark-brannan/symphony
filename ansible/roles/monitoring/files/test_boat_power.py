@@ -81,6 +81,18 @@ class LastRun(unittest.TestCase):
         self.assertTrue(bp.last_run_line([(T - 9999, "a", 12.0), (T, "b", 12.6)], stop, "c", T + 60)
                         .startswith("cut off"))
 
+    def test_with_no_samples_a_stop_from_two_runs_back_is_not_the_last_run(self):
+        stop = {"boot": "a", "time": T, "why": "shut down normally", "volts": None}
+        self.assertEqual(bp.last_run_line([], stop, "c", T + HOUR, "b"),
+                         "cut off with no shutdown, time not recorded")
+        self.assertEqual(bp.last_run_line([], stop, "c", T + HOUR), "no record")
+        self.assertEqual(bp.last_run_line([], stop, "b", T + HOUR * 4, "a"),
+                         "shut down normally, 2026-12-27 09:52Z, off 4h")
+
+    def test_samples_that_ended_runs_ago_do_not_date_the_last_one(self):
+        self.assertEqual(bp.last_run_line([(T, "a", 12.6)], None, "c", T + HOUR, "b"),
+                         "cut off with no shutdown, time not recorded")
+
     def test_first_run_and_a_clock_that_went_backwards(self):
         self.assertEqual(bp.last_run_line([(T, "b", 1.0)], None, "b", T), "no record")
         self.assertNotIn("off ", bp.last_run_line([(T, "a", 12.6)], None, "b", T - 60).split("Z")[1])
@@ -104,6 +116,29 @@ class Samples(Dir):
             bp.sample(now=99999)
         self.assertLess(os.path.getsize(os.path.join(self.dir, "samples")), bp.MAX_LOG_BYTES)
         self.assertEqual((bp.samples()[-1][0], bp.samples()[-2][0]), (99999, 89999))
+
+
+class Start(Dir):
+    def start(self, boot):
+        with mock.patch.object(bp, "boot_id", return_value=boot):
+            self.assertEqual(bp.main(["start"]), 0)
+
+    def last_run(self, boot):
+        with mock.patch.object(bp, "boot_id", return_value=boot), \
+                mock.patch.object(bp, "rail_5v", return_value=None):
+            return bp.report().splitlines()[1]
+
+    def test_a_cut_after_a_clean_shutdown_is_reported_as_a_cut(self):
+        self.start("a")
+        self.assertEqual(self.last_run("a"), "last run: no record")
+        with open(os.path.join(self.dir, "stop.json"), "w") as f:
+            json.dump({"boot": "a", "time": T, "why": "shut down normally", "volts": None}, f)
+        self.start("b")
+        self.assertIn("shut down normally", self.last_run("b"))
+        self.start("b")  # the unit restarted
+        self.assertIn("shut down normally", self.last_run("b"))
+        self.start("c")  # b was cut
+        self.assertIn("cut off with no shutdown", self.last_run("c"))
 
 
 class Report(Dir):
@@ -154,7 +189,7 @@ class Stop(Dir):
 
     def test_restarting_the_unit_sends_and_records_nothing(self):
         self.stop("1 boat-power-stop.service restart running", 12.6)
-        self.assertEqual((self.got, bp.load_stop()), ([], None))
+        self.assertEqual((self.got, bp.load('stop.json')), ([], {}))
 
     def test_reboot_and_poweroff_are_told_apart(self):
         self.assertEqual(bp.why_stopping("shutdown.target reboot.target", 12.6), "rebooted")
@@ -164,7 +199,7 @@ class Stop(Dir):
         dead = mock.patch.object(bp.urllib.request, "urlopen", side_effect=OSError("http://hc/secret"))
         with dead, mock.patch("builtins.print") as out:
             self.assertEqual(self.stop("shutdown.target", 2.1, "http://hc/secret"), 0)
-        self.assertEqual(bp.load_stop()["why"], "input power lost")
+        self.assertEqual(bp.load("stop.json")["why"], "input power lost")
         self.assertNotIn("secret", str(out.call_args_list))
 
     def test_an_undecrypted_url_is_not_pinged(self):

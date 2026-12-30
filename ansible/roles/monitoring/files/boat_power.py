@@ -3,6 +3,7 @@
 
     boat-power report   the ping's `power:` and `last run:` lines
     boat-power sample   append one voltage reading (boat-power-sample.timer)
+    boat-power start    at boot: note which run came before this one
     boat-power stop     at shutdown: record why, then tell the off-boat check
 
 Silence says the box is gone, not why. Power readings only exist on a HALPI2,
@@ -141,29 +142,41 @@ def span(sec):
     return f"{int(sec // 3600)}h" if sec < 48 * 3600 else f"{int(sec // 86400)}d"
 
 
-def last_run_line(rows, stop, boot, booted):
+def last_run_line(rows, stop, boot, booted, previous=None):
+    """previous: the boot id start() noted. Without it, the newest sampled one."""
     earlier = [r for r in rows if r[1] != boot]
-    if isinstance(stop, dict) and stop.get("boot") not in (None, boot) and (
-            not earlier or stop["boot"] == earlier[-1][1]):
+    previous = previous or (earlier[-1][1] if earlier else None)
+    if previous is None:
+        return "no record"
+    if isinstance(stop, dict) and stop.get("boot") == previous:
         end, how, v = stop.get("time"), str(stop.get("why")), number(stop.get("volts"))
-    elif earlier:
-        end, how = earlier[-1][0], "cut off with no shutdown"
-        v = earlier[-1][2]
     else:
-        return "no record"
+        how = "cut off with no shutdown"
+        end, _, v = next((r for r in reversed(earlier) if r[1] == previous), (None, None, None))
     if number(end) is None:
-        return "no record"
+        return f"{how}, time not recorded"
     when = time.strftime("%Y-%m-%d %H:%MZ", time.gmtime(end))
     at = f" at {v:.1f} V" if v is not None else ""
     off = f", off {span(booted - end)}" if booted >= end else ""
     return f"{how}{at}, {when}{off}"
 
 
-def load_stop():
+def load(name):
+    """A record in STATE_DIR, or {} when it is missing or torn."""
     try:
-        return json.loads(read(os.path.join(STATE_DIR, "stop.json")))
+        v = json.loads(read(os.path.join(STATE_DIR, name)))
     except ValueError:
-        return None
+        return {}
+    return v if isinstance(v, dict) else {}
+
+
+def start():
+    """A cut leaves no stop record, so without this an older one would pass for it."""
+    boot, seen = boot_id(), load("boots.json")
+    if boot and seen.get("boot") != boot:  # restarting the unit changes nothing
+        path = os.path.join(STATE_DIR, "boots.json")
+        write_durably(path + ".new", json.dumps({"boot": boot, "previous": seen.get("boot")}), "w")
+        os.replace(path + ".new", path)
 
 
 def report():
@@ -174,6 +187,8 @@ def report():
         since = 0  # no ping yet this boot, so the low covers the whole boot
     up = read("/proc/uptime").split()
     booted = time.time() - float(up[0]) if up else 0
+    boots = load("boots.json")
+    previous = boots.get("previous") if boots.get("boot") == boot else None
     values = halpid_values()
     power = power_line(values, rail_5v(), rows, boot, since)
     # halpid answers but the sample timer has written nothing: without this, a
@@ -181,7 +196,7 @@ def report():
     if values and not any(r[1] == boot for r in rows):
         power += " (not sampling)"
     return (f"power: {power}\n"
-            f"last run: {last_run_line(rows, load_stop(), boot, booted)}")
+            f"last run: {last_run_line(rows, load('stop.json'), boot, booted, previous)}")
 
 
 def why_stopping(jobs, volts):
@@ -224,10 +239,12 @@ def main(argv):
             print(report())
         elif argv == ["sample"]:
             sample()
+        elif argv == ["start"]:
+            start()
         elif argv == ["stop"]:
             stop()
         else:
-            print("usage: boat-power report|sample|stop", file=sys.stderr)
+            print("usage: boat-power report|sample|start|stop", file=sys.stderr)
             return 2
     except Exception as e:  # noqa: BLE001 -- the type only: a message could carry the ping URL
         print(f"power: unknown ({type(e).__name__})")

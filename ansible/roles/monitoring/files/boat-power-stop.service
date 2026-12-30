@@ -7,7 +7,7 @@ After=network.target nss-lookup.target NetworkManager.service systemd-resolved.s
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/bin/true
+ExecStart=/usr/local/sbin/boat-power start
 ExecStop=/usr/local/sbin/boat-power stop
 # halpid cuts the power about 10 s after a blackout shutdown starts.
 TimeoutStopSec=8
