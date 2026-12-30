@@ -82,20 +82,25 @@ third mode:
   [the test](../../research/masthead-light/README.md#what-it-means-for-the-circuit).
 - **The masthead negative goes only to K1.** Join it to another light's negative
   and reversing K1 blows F1.
-- **Check that neither terminal is joined straight to the mast** before powering
-  the light at all. If one is, and the mast is bonded to negative, one polarity is
+- **Check that neither terminal is joined straight to the mast** before the light
+  goes on this board. [The fused test](../../research/masthead-light/README.md#the-test-from-the-foot-of-the-mast)
+  shows it: the fuse blows at step 3 if the aft terminal is joined, at step 4 if
+  the forward one is. If one is, and the mast is bonded to negative, one polarity is
   a short circuit: the aft terminal shorts with K1 at rest, the forward one with
   K1 reversed. A return through the lamps to the mast is not a short.
 
-**By hand, with the ESP32 dead:** a bypass fuse in CH1 gives normal polarity;
-fuses in CH1 and CH2 give reversed. Fit CH2's first and pull it last. Neither
-combination energises two modes at once.
+**By hand, with the ESP32 dead or hung,** pull F1 first and refit it last, so K1
+never moves with the light lit:
+
+| For | CH2 | CH1 |
+|---|---|---|
+| normal polarity | pull F2, which releases K1 even if CH2 is stuck on | fit the bypass fuse |
+| reversed polarity | leave F2 in, fit the bypass fuse | fit the bypass fuse |
+
+Neither energises two modes at once.
 
 **With the ESP32 running,** it must not move K1 while CH1's bypass fuse is in,
 because it cannot turn CH1 off. Pull that fuse first.
-
-This is drawn in parallel with working out the old switching from the owner's
-photos. Either may change the other.
 
 ### Spreader lights are the biggest load on the board
 
@@ -288,8 +293,8 @@ where you want the bypass path to carry more.
 | Firmware crash-loops | Channels flicker with the reset cycle. Pull F-LOGIC, fit bypass fuses. |
 | Optocoupler fails open | That channel off. Bypass fuse. |
 | MOSFET fails open | That channel off. Bypass fuse. |
-| MOSFET fails shorted | That channel permanently **on**. Pull its branch fuse; that light is out until the board is repaired. |
-| K1's coil or CH2 fails | The masthead unit stays in normal polarity, so CH1 can light the wrong mode. Fit the CH2 bypass if CH2 is the fault. |
+| MOSFET fails shorted | That channel permanently **on**. Pull its branch fuse; that light is out until the board is repaired. On CH2, pull F1 first; pulling F2 then releases K1, and CH1 still gives normal polarity. |
+| K1's coil or CH2 fails | The masthead unit stays in normal polarity, so CH1 can light the wrong mode. If CH2 is the fault, switch CH1 off, then fit the CH2 bypass. |
 | Branch fuse blows | That channel off on both paths — which is correct; the fault is in the wiring, not the switch. |
 
 Fail-safe here means fail-**off**, and that is a real choice. The alternative —
