@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "configuration": {
+    "endpoints": [],
+    "updaterate": 60,
+    "staticupdaterate": 360,
+    "lastpositionupdaterate": 180,
+    "lastpositionupdate": false
+  }
+}
