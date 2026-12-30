@@ -153,7 +153,7 @@ done
 # of commits rather than the index.
 hits="$(git log --format= -U0 -p "$range" -- '*.json' '*.yaml' '*.yml' '.env*' ':!*.sops.yaml' 2>/dev/null |
 	grep -E '^\+' | grep -viE '^\+\+\+' |
-	grep -iE '"(password|secret[kK]ey|token|apikey|api_key|logbookToken|encryptionKey)"[[:space:]]*:[[:space:]]*"[^"]+' |
+    grep -iE '"(password|secret[kK]ey|token|apikey|api_key|logbookToken|encryptionKey)"[[:space:]]*:[[:space:]]*"[^"]+' |
 	grep -cv 'ENC\[' || true)"
 
 if [ "${hits:-0}" -gt 0 ]; then
