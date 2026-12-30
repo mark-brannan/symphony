@@ -143,7 +143,7 @@ terminals at the board.
   the most that can flow is 28 µA. Between readings the probe is connected to
   nothing.
 - **Faults:** if a probe wire ever touches 12 V, R2 and R3 hold the current into
-  the ESP32 under 1 mA.
+  the ESP32 to about 1.2 mA, which a pin takes without harm.
 
 | Across the tips | GPIO 34 reads |
 |---|---|

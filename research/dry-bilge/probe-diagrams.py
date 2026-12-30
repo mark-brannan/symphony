@@ -47,7 +47,7 @@ def dot(x, y, r=4, color=INK):
 
 
 def save(name, w, h, body):
-    with open(os.path.join(HERE, name), "w") as f:
+    with open(os.path.join(HERE, name), "w", encoding="utf-8") as f:
         f.write("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %d %d' width='%d' "
                 "height='%d'><rect width='100%%' height='100%%' fill='#ffffff'/>%s</svg>\n"
                 % (w, h, w, h, "".join(body)))
@@ -124,7 +124,7 @@ def cutaway():
     save("probe-cutaway.svg", 960, 990, b)
 
 
-def block(cx, y0, s, front=False):
+def block(cx, y0, s):
     """Drilled scrap of wood that holds the rods; its top is the PEX's bottom end."""
     o = [rect(cx - 24 * s, y0, 48 * s, 36 * s, WOOD)]
     for a in (-1, 1):
@@ -239,10 +239,8 @@ def wiring():
     for y, n in ((ya, "A"), (yb, "B")):
         b += [rect(600, y - 14, 28, 28, "#ffffff", sw=2), txt(614, y + 5, n, 14, "middle", weight="bold")]
     b += [txt(614, 128, "screw or lever\nterminals", 13, "middle", MUTE)]
-    b += [line([(628, ya), (850, ya), (850, 300)], WIRE_A, 3), line([(628, yb), (790, yb), (790, 300)], WIRE_B, 3),
-          txt(690, 176, "2-wire cable", 13, fill=MUTE)]
-    b = b[:-3] + [line([(628, ya), (900, ya), (900, 400)], WIRE_A, 3), line([(628, yb), (800, yb), (800, 400)], WIRE_B, 3),
-                  txt(700, 176, "2-wire cable", 13, fill=MUTE)]
+    b += [line([(628, ya), (900, ya), (900, 400)], WIRE_A, 3), line([(628, yb), (800, yb), (800, 400)], WIRE_B, 3),
+          txt(700, 176, "2-wire cable", 13, fill=MUTE)]
     b += [rect(770, 235, 160, 165, "#fdf6e3", "#b8860b", 1.5, 8), line([(900, 235), (900, 400)], WIRE_A, 3),
           line([(800, 350), (800, 400)], WIRE_B, 3), line([(770, yb), (800, yb)], WIRE_B, 3),
           line([(800, yb), (800, 290), (816, 290)], WIRE_B, 2), line([(900, 290), (884, 290)], WIRE_A, 2),
