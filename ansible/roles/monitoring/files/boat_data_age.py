@@ -15,6 +15,9 @@ the heartbeat must ping whatever this prints.
 
     $ boat-data-age
     position 4s via signalk-fixed-position, house battery 3h via n2k-can0.115
+    $ boat-data-age electrical
+    house: 12.7 V, -4.2 A, 81%, 8s old
+    shore: 121 V, 8s old
 """
 import json
 import sys
@@ -112,11 +115,70 @@ def report(now=None, getter=fetch):
     return ", ".join(parts)
 
 
+def value_of(leaf):
+    v = leaf.get("value") if isinstance(leaf, dict) else None
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def old(leaf, now):
+    """", 8s old" for a leaf; a value on its own could be from yesterday."""
+    try:
+        age = int((now - parse_ts(leaf["timestamp"])).total_seconds())
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return ", age unknown"
+    return f", {human(age)} old" if age >= 0 else f", {human(-age)} in the future"
+
+
+def dig(tree, *keys):
+    for k in keys:
+        tree = tree.get(k) if isinstance(tree, dict) else None
+    return tree
+
+
+def house(tree, now):
+    bank = dig(tree, "batteries", "house")
+    volts = dig(bank, "voltage")
+    if value_of(volts) is None:
+        return "absent"
+    out = f"{value_of(volts):.1f} V"
+    if (a := value_of(dig(bank, "current"))) is not None:
+        out += f", {a:+.1f} A"
+    if (soc := value_of(dig(bank, "capacity", "stateOfCharge"))) is not None:
+        out += f", {soc * 100:.0f}%"
+    return out + old(volts, now)
+
+
+def shore(tree, now):
+    """AC input volts where a Victron inverter/charger reports them, else what
+    the AC charger is doing, else absent. The device's name is its owner's to
+    change, so it is searched for."""
+    for kind in ("inverters", "chargers"):
+        for dev in (dig(tree, kind) or {}).values():
+            volts = dig(dev, "acin", "voltage")
+            if value_of(volts) is not None:
+                return f"{value_of(volts):.0f} V{old(volts, now)}"
+    for dev in (dig(tree, "chargers") or {}).values():
+        state = dig(dev, "state")
+        if isinstance(dig(state, "value"), str):
+            return f"no AC volts, charger {state['value']}{old(state, now)}"
+    return "absent"
+
+
+def electrical(now=None, getter=fetch):
+    try:
+        tree = getter("electrical") or {}
+    except SignalkFailed as e:
+        return f"house: signalk {e}\nshore: signalk {e}"
+    now = now or datetime.now(timezone.utc)
+    return f"house: {house(tree, now)}\nshore: {shore(tree, now)}"
+
+
 def main():
     try:
-        print(report())
+        print(electrical() if sys.argv[1:] == ["electrical"] else report())
     except Exception as e:  # noqa: BLE001 -- the heartbeat prints whatever this says
-        print(f"unknown ({type(e).__name__})")
+        why = f"unknown ({type(e).__name__})"
+        print(f"house: {why}\nshore: {why}" if sys.argv[1:] == ["electrical"] else why)
     return 0
 
 
