@@ -150,6 +150,11 @@ Pi 4B:
 - **Storage.** eMMC (32 or 64 GB) or SSD (256 GB, 512 GB, 1 TB) instead of an
   SD card.
 - **Memory.** 2, 4, 8, or 16 GB.
+- **Real-time clock.** Built into the Compute Module 5, with a
+  [CR2032 holder](https://docs.hatlabs.fi/halpi2/user-guide/hardware/) on the
+  carrier, so it keeps time with the power off. The
+  [CM5 datasheet](https://datasheets.raspberrypi.com/cm5/cm5-datasheet.pdf)
+  gives a typical cell more than three years unpowered.
 - **Enclosure.** Die-cast aluminum, 200×130×60 mm, IP65, with the CPU coupled
   to the enclosure floor as its heat sink.
 - **Interfaces.** NMEA 2000 Micro-C and an isolated NMEA 0183 interface
