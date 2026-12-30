@@ -102,6 +102,7 @@ void loop() {
       setPump(false, "current negative: swap the sensor's IN+ and IN-");
     } else if (ran >= MAX_RUN_S * 1000) {
       setPump(false, "time limit");
+      probeMustDry = true;
     } else if (amps >= DRY_BELOW_A || ran < PRIME_S * 1000) {
       lowSinceMs = 0;
     } else if (lowSinceMs == 0) {

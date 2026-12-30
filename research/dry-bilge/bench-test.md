@@ -62,7 +62,7 @@ any wire.
 - **Overlaps:** current can't stop the pump. Skip test 3.
 - **Pinched inlet looks like "in air":** a clogged sponge will look like a dry
   bilge. The probe is then the only thing that can tell them apart.
-- **Pinched outlet drops to about 0 A:** the pump has a pressure switch.
+- **Pinched outlet drops to about 0 A:** a guess: the pump has a pressure switch.
 
 If the boat will also charge while the pump runs, repeat the first two rows at
 14.2 V. If the readings shift, the stop line has to follow the voltage.
