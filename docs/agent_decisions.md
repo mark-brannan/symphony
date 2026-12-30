@@ -132,3 +132,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t052258z
 - The plugin test rig keeps five outward plugins and the Victron one off (postgsail, saillogger, windy, marinetraffic, speedtest, venus) and turns off signalk-dsc's outside reporting; none is pointed at a sink yet Undo: delete that plugin's file under dev/plugin-rig/overlay (https://github.com/mark-brannan/symphony/blob/main/reference/signalk_plugin_test_rig.md) (no PR, branch main)
+
+### 20261230t052313z
+- The plugin test rig uses the dev stack's server image, signalk/signalk-server:latest, and symphony main as the baseline Undo: pass --server-image, or change its default in scripts/plugin_rig.py (https://github.com/mark-brannan/symphony/blob/main/reference/signalk_plugin_test_rig.md) (no PR, branch main)
