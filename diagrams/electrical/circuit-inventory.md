@@ -85,6 +85,27 @@ right, is not yet traced.
 | 21–23 | black | negatives |
 | 24 | | main negative: house bank → SmartShunt; shunt input side → engine block |
 
+### Terminal board by the forward water tank
+
+Transcribed from the owner's old handwritten notes; not checked against the
+boat. The board carries the black cable, "wind speed & direction". Ten
+terminals, counted from aft, looking down:
+
+| Terminal | Wire colour | Notes |
+|---|---|---|
+| 1, 2 | | empty |
+| 3 | purple | same colour on to the nav station |
+| 4 | green | same colour on to the nav station |
+| 5 | blue | same colour on to the nav station |
+| 6 | orange | same colour on to the nav station |
+| 7 | black | same colour on to the nav station |
+| 8 | red | same colour on to the nav station |
+| 9 | yellow | not connected ("N.C.") |
+| 10 | | empty |
+
+The VHF antenna coax also has an inline joint near this tank. The antenna is not
+connected.
+
 ## Existing circuits not on the breaker panel
 
 | Circuit | Where it lands | Notes |
