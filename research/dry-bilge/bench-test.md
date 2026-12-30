@@ -102,9 +102,10 @@ Open [bench-sketch.ino](bench-sketch/bench-sketch.ino) in the Arduino IDE,
 choose "ESP32 Dev Module", and upload. Set the Serial Monitor to 115200. It
 prints a line every second.
 
-**Use this sketch, not the midship firmware.** A guess, not checked
-against symphony-sensesp: that firmware expects a different probe circuit,
-where wet reads *high*. If so, on this one it would take dry for wet.
+**Use this sketch, not the midship firmware.** That
+[firmware](https://github.com/Dark-Star-LLC/symphony-sensesp/blob/42f8f13/src/devices/midship/pumps.cpp#L227)
+expects a different probe circuit, where wet reads *high*. On this one it would
+take dry for wet.
 
 ### Check it, then measure
 
