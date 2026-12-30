@@ -482,7 +482,7 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
+        "w": 6,
         "x": 0,
         "y": 8
       },
@@ -570,8 +570,8 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 3,
+        "w": 6,
+        "x": 6,
         "y": 8
       },
       "id": 11,
@@ -658,8 +658,8 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 6,
+        "w": 6,
+        "x": 12,
         "y": 8
       },
       "id": 12,
@@ -746,8 +746,8 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 9,
+        "w": 6,
+        "x": 18,
         "y": 8
       },
       "id": 13,
@@ -834,9 +834,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 12,
-        "y": 8
+        "w": 6,
+        "x": 0,
+        "y": 12
       },
       "id": 14,
       "options": {
@@ -922,9 +922,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 15,
-        "y": 8
+        "w": 6,
+        "x": 6,
+        "y": 12
       },
       "id": 15,
       "options": {
@@ -1010,9 +1010,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 18,
-        "y": 8
+        "w": 6,
+        "x": 12,
+        "y": 12
       },
       "id": 16,
       "options": {
@@ -1098,9 +1098,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 21,
-        "y": 8
+        "w": 6,
+        "x": 18,
+        "y": 12
       },
       "id": 17,
       "options": {
@@ -1139,7 +1139,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 12
+        "y": 16
       },
       "id": 18,
       "panels": [],
@@ -1154,7 +1154,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1167,6 +1167,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -1180,7 +1183,7 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "percent"
         },
         "overrides": [
           {
@@ -1191,7 +1194,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Used %"
+                "value": "Used"
               }
             ]
           },
@@ -1203,7 +1206,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Available (bytes)"
+                "value": "Available"
+              },
+              {
+                "id": "unit",
+                "value": "decbytes"
               }
             ]
           }
@@ -1213,7 +1220,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 13
+        "y": 17
       },
       "id": 19,
       "options": {
@@ -1267,7 +1274,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1280,6 +1287,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -1314,7 +1324,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 13
+        "y": 17
       },
       "id": 20,
       "options": {
@@ -1355,7 +1365,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 25
       },
       "id": 21,
       "panels": [],
@@ -1370,7 +1380,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1383,6 +1393,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -1438,10 +1451,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 11,
         "w": 12,
         "x": 0,
-        "y": 22
+        "y": 26
       },
       "id": 22,
       "options": {
@@ -1506,7 +1519,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1519,6 +1532,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 2,
@@ -1586,10 +1602,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 11,
         "w": 12,
         "x": 12,
-        "y": 22
+        "y": 26
       },
       "id": 23,
       "options": {
@@ -1665,7 +1681,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1678,6 +1694,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 0,
@@ -1712,7 +1731,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 30
+        "y": 37
       },
       "id": 24,
       "options": {
@@ -1753,7 +1772,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 38
+        "y": 45
       },
       "id": 25,
       "panels": [],
@@ -1768,7 +1787,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1781,6 +1800,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -1815,7 +1837,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 39
+        "y": 46
       },
       "id": 26,
       "options": {
@@ -1858,7 +1880,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1871,9 +1893,12 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
-          "decimals": 0,
+          "decimals": 1,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -1917,7 +1942,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 39
+        "y": 46
       },
       "id": 27,
       "options": {
@@ -1969,7 +1994,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 54
       },
       "id": 28,
       "panels": [],
@@ -1984,7 +2009,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1997,9 +2022,12 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
-          "decimals": 6,
+          "decimals": 3,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -2028,10 +2056,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 0,
-        "y": 48
+        "y": 55
       },
       "id": 29,
       "options": {
@@ -2074,7 +2102,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -2087,6 +2115,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 0,
@@ -2142,10 +2173,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 8,
-        "y": 48
+        "y": 55
       },
       "id": 30,
       "options": {
@@ -2210,7 +2241,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -2223,6 +2254,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 0,
@@ -2266,10 +2300,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 8,
         "x": 16,
-        "y": 48
+        "y": 55
       },
       "id": 31,
       "options": {
@@ -2321,7 +2355,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 56
+        "y": 65
       },
       "id": 32,
       "panels": [],
@@ -2336,7 +2370,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -2349,6 +2383,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 0,
@@ -2428,10 +2465,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
+        "h": 12,
         "w": 24,
         "x": 0,
-        "y": 57
+        "y": 66
       },
       "id": 33,
       "options": {
