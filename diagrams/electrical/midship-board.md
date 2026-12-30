@@ -37,9 +37,9 @@ numbers.
 
 | GPIO | Constant | Connects to |
 |---|---|---|
-| 32 | `kCh1MastheadLeg1` | CH1, masthead leg 1 |
-| 33 | `kCh2MastheadLeg2` | CH2, masthead leg 2 |
-| 25 | `kCh3MastheadLeg3` | CH3, masthead leg 3 |
+| 32 | `kCh1MastheadLeg1` | CH1, masthead power |
+| 33 | `kCh2MastheadLeg2` | CH2, coil of the masthead polarity relay K1 |
+| 25 | `kCh3MastheadLeg3` | CH3, spare |
 | 26 | `kCh4Sidelights` | CH4, sidelights |
 | 27 | `kCh6SteamingLight` | CH6, steaming light |
 | 18 | `kCh7SpreaderLights` | CH7, spreader lights |
@@ -50,18 +50,21 @@ numbers.
 
 The outputs avoid the strapping pins, as
 [nav-light-controller.md](nav-light-controller.md) requires. CH5 has no pin
-assigned.
+assigned. The three masthead constants keep their old names until the firmware
+follows this change.
 
 ## Light channels
 
 Identical to [nav-light-controller.md](nav-light-controller.md): an
 opto-driven high-side P-MOSFET, a branch fuse, and a normally-empty bypass
 fuse block. That document owns the circuit, the fail-off behaviour and the
-masthead radio-group rule. Lights are fed from the lighting feed.
+masthead polarity relay, K1, which sits on this board. Lights are fed from the lighting feed.
 
 | | Channel | Fixture |
 |---|---|---|
-| CH1–CH3 | Masthead, legs 1–3 | mode-select legs of the masthead unit |
+| CH1 | Masthead power | the masthead unit, through K1 |
+| CH2 | K1 coil | swaps + and − at the masthead unit |
+| CH3 | Spare | none |
 | CH4 | Sidelights | port + starboard, one channel |
 | CH6 | Steaming light | forward-facing white 225° |
 | CH7 | Spreader lights | deck work light — not a navigation light |
@@ -162,6 +165,6 @@ volts, which is an alarm.
   [bilge probe's terminals](../../research/dry-bilge/README.md#at-the-board)
   share one sealed enclosure.
 - Whether P3 has a pressure switch. Check on the bench.
-- The nav-light open questions (masthead legs, two legs hot at once, ESP32
+- The nav-light open questions (how the masthead unit selects its mode, ESP32
   dedicated or shared) carry over from
   [nav-light-controller.md](nav-light-controller.md).

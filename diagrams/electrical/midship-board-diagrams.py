@@ -25,9 +25,9 @@ LEG = [(RED, "+12 V (lighting feed or always-on bus)"),
        (BLK, "negative / common ground")]
 
 # (id, name, sub) -- CH5 stern: footprint reserved, not drawn
-LIGHTS = [("CH1", "Masthead, leg 1", "mode-select"),
-          ("CH2", "Masthead, leg 2", "mode-select"),
-          ("CH3", "Masthead, leg 3", "mode-select"),
+LIGHTS = [("CH1", "Masthead power", "through K1 to the fixture"),
+          ("CH2", "K1 coil", "swaps + and − at the masthead"),
+          ("CH3", "Spare", "no load assigned"),
           ("CH4", "Sidelights", "port + stbd, one channel"),
           ("CH6", "Steaming light", "forward white 225°, under power"),
           ("CH7", "Spreader lights", "deck work light — not a nav light")]
@@ -132,9 +132,9 @@ def block():
     s.append(poly([(1056, Y8), (XGND, Y8)], BLK))
     s.append(dot(XGND, Y8, BLK))
 
-    # the masthead group
-    s.append(box(770, 180, 232, 244, "none", ORA, 2, 8, "7 5"))
-    s.append(txt(885, 440, "one fixture, one cable — one leg at a time", 11.5,
+    # the masthead pair of channels
+    s.append(box(770, 180, 232, 150, "none", ORA, 2, 8, "7 5"))
+    s.append(txt(885, 344, "one fixture — see nav-light-masthead.svg", 11,
                  anchor="middle", fill=ORA, weight="bold"))
     s.append(txt(320, 148, "CH5 stern light: footprint reserved on this board",
                  11.5, fill=MUTE))

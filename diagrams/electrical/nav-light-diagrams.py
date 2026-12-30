@@ -143,9 +143,9 @@ LEG = [(RED, "+12 V, from the panel"), (ORA, "switched 12 V to the fixture"),
        (GRN, "manual bypass (blade fuse)"), (BLU, "3.3 V logic"),
        (BLK, "negative / common ground")]
 
-CHANNELS = [("CH1", "Masthead, leg 1", "mode-select"),
-            ("CH2", "Masthead, leg 2", "mode-select"),
-            ("CH3", "Masthead, leg 3", "mode-select"),
+CHANNELS = [("CH1", "Masthead power", "through K1 to the fixture"),
+            ("CH2", "K1 coil", "swaps + and − at the masthead"),
+            ("CH3", "Spare", "no load assigned"),
             ("CH4", "Sidelights", "port + stbd, one channel"),
             ("CH5", "Stern light", "white 135°"),
             ("CH6", "Steaming light", "forward white 225°, under power"),
@@ -244,16 +244,10 @@ def block():
     s.append(txt(680, 892, "protects the run to", 11.5, anchor="middle", fill=MUTE))
     s.append(txt(680, 908, "the fixture, both paths", 11.5, anchor="middle", fill=MUTE))
 
-    # the masthead group, marked on both sides: one fixture, and the three
-    # bypass positions that can energise two of its legs at once
-    s.append(box(502, 202, 56, 256, "none", GRN, 2.4, 6))
-    s.append(txt(530, 472, "one leg at a time", 10.5, anchor="middle",
-                 fill=GRN, weight="bold"))
-    s.append(box(770, 180, 232, 262, "none", ORA, 2, 8, "7 5"))
-    s.append(txt(885, 456, "one fixture, one cable", 11.5, anchor="middle",
-                 fill=ORA, weight="bold"))
-    s.append(txt(885, 472, "energise one leg at a time", 11.5, anchor="middle",
-                 fill=ORA))
+    # the masthead pair of channels: one fixture, detail on its own sheet
+    s.append(box(770, 180, 232, 162, "none", ORA, 2, 8, "7 5"))
+    s.append(txt(885, 356, "one fixture — see the masthead sheet", 11.5,
+                 anchor="middle", fill=ORA, weight="bold"))
     s.append(legend(800, 890, LEG))
     s.append("</svg>")
     return "".join(s)
@@ -393,6 +387,98 @@ def channel():
     return "".join(s)
 
 
+# ----------------------------------------------------------------- masthead sheet
+def masthead():
+    """CH1 through a polarity-reversing relay worked by CH2."""
+    W, H = 1080, 760
+    PUR = "#7b1fa2"   # masthead pair: polarity depends on K1
+    YA, YB, YGND = 180.0, 320.0, 650.0
+    s = [head(W, H, "Masthead light — one power channel, one polarity relay",
+              "Two wires to the fixture. K1 is a DPDT relay, drawn at rest: "
+              "normal polarity.")]
+    s.append(poly([(40, YGND), (640, YGND)], BLK, 3.4))
+    s.append(txt(40, YGND + 22, "to negative bus", 12.5, fill=MUTE))
+
+    # the two standard channels, each already including its bypass
+    for y, cid in [(200, "CH1"), (520, "CH2")]:
+        s.append(poly([(40, y), (80, y)], RED))
+        s.append(txt(40, y - 40, "+12 V", 12, fill=RED, weight="bold"))
+        s.append(box(80, y - 30, 140, 60, "#ffffff", ORA, 2.4, 5))
+        s.append(txt(150, y - 5, cid, 14, anchor="middle", weight="bold"))
+        s.append(txt(150, y + 14, "P-FET ∥ bypass", 11.5, anchor="middle", fill=MUTE))
+        s.append(poly([(220, y), (276, y)], ORA))
+    s.append(fuse_h(300, 200, ORA, "F1"))
+    s.append(poly([(324, 200), (420, 200)], ORA))
+    s.append(fuse_h(300, 520, ORA, "F2"))
+
+    # K1 contacts: COM left, NC upper throw, NO lower throw
+    s.append(box(385, 130, 175, 290, "none", INK, 1.8, 6, "7 5"))
+    s.append(txt(472, 120, "K1 contacts", 13, anchor="middle", weight="bold"))
+    for y in (YA, YB):
+        s.append(dot(420, y + 20))
+        s.append(poly([(420, y + 20), (512, y + 2)], INK, 3.4))
+        s.append(dot(520, y))
+        s.append(dot(520, y + 60))
+        s.append(txt(508, y - 10, "NC", 11.5, anchor="end", fill=MUTE))
+        s.append(txt(508, y + 76, "NO", 11.5, anchor="end", fill=MUTE))
+    s.append(poly([(420, YB + 20), (360, YB + 20), (360, YGND)], BLK))
+    s.append(dot(360, YGND, BLK))
+
+    # throws to the masthead pair, crossed over on the NO side
+    s.append(poly([(520, YA), (820, YA)], PUR))
+    s.append(poly([(520, YB), (651, YB)], PUR))
+    s.append(hop_h(660, YB, PUR))
+    s.append(poly([(669, YB), (820, YB)], PUR))
+    s.append(poly([(520, YA + 60), (600, YA + 60), (600, YB)], PUR))
+    s.append(dot(600, YB, PUR))
+    s.append(poly([(520, YB + 60), (660, YB + 60), (660, YA)], PUR))
+    s.append(dot(660, YA, PUR))
+    s.append(txt(740, YA - 12, "mast cable", 11.5, anchor="middle", fill=MUTE))
+    s.append(box(820, 150, 220, 200, "#ffffff", PUR, 2.4, 6))
+    s.append(txt(836, YA + 5, "aft terminal", 12.5))
+    s.append(txt(836, YB + 5, "fwd terminal", 12.5))
+    s.append(txt(930, 246, "masthead light", 14, anchor="middle", weight="bold"))
+    s.append(txt(930, 266, "strobe / anchor / running", 11.5, anchor="middle",
+                 fill=MUTE))
+
+    # coil and flyback diode
+    s.append(poly([(324, 520), (470, 520), (470, 545)], ORA))
+    s.append(box(435, 545, 70, 46, "#ffffff", INK, 2.4, 3))
+    s.append(txt(470, 573, "K1 coil", 12.5, anchor="middle", weight="bold"))
+    s.append(poly([(470, 591), (470, YGND)], BLK))
+    s.append(dot(470, YGND, BLK))
+    s.append(poly([(470, 520), (570, 520), (570, 560)], ORA))
+    s.append(dot(470, 520, ORA))
+    s.append("<polygon points='559,579 581,579 570,560' fill='%s'/>" % INK)
+    s.append(poly([(557, 560), (583, 560)], INK, 3))
+    s.append(poly([(570, 579), (570, YGND)], BLK))
+    s.append(dot(570, YGND, BLK))
+    s.append(txt(590, 575, "D2 flyback", 12))
+    s.append(poly([(450, 545), (450, 420)], MUTE, 1.8, "3 5"))
+
+    # what each combination does
+    s.append(txt(700, 420, "CH1", 12.5, weight="bold"))
+    s.append(txt(760, 420, "CH2", 12.5, weight="bold"))
+    s.append(txt(820, 420, "aft / fwd terminal", 12.5, weight="bold"))
+    for i, (a, b, c) in enumerate([("off", "any", "no power"),
+                                   ("on", "off", "+ / −   normal"),
+                                   ("on", "on", "− / +   reversed")]):
+        y = 446 + 24 * i
+        s.append(poly([(700, y - 17), (1040, y - 17)], "#dddddd", 1.4))
+        s.append(txt(700, y, a, 12.5))
+        s.append(txt(760, y, b, 12.5))
+        s.append(txt(820, y, c, 12.5))
+    s.append(txt(700, 530, "Which polarity gives which mode is unknown.", 12.5,
+                 fill=RED, weight="bold"))
+    s.append(txt(700, 550, "K1 moves only while CH1 is off.", 12.5))
+    s.append(legend(700, 612, [(ORA, "switched 12 V"),
+                               (PUR, "masthead pair, polarity set by K1"),
+                               (BLK, "negative"),
+                               (MUTE, "coil works contacts")]))
+    s.append("</svg>")
+    return "".join(s)
+
+
 # --------------------------------------------------------------- feedback sheet
 def feedback():
     """Three options for telling the ESP32 what the channel is actually doing."""
@@ -475,6 +561,7 @@ def feedback():
 if __name__ == "__main__":
     out = "diagrams/electrical"
     for name, fn in [("nav-light-block", block), ("nav-light-channel", channel),
+                     ("nav-light-masthead", masthead),
                      ("nav-light-feedback", feedback)]:
         p = os.path.join(out, name + ".svg")
         with open(p, "w") as f:
