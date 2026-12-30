@@ -1,0 +1,10 @@
+[Unit]
+Description=Record the boat voltage at the HALPI2's input
+# Only a HALPI2 has halpid. The binary, not its socket: with halpid down the
+# time is still recorded, so the last run's end stays right.
+ConditionPathExists=/usr/bin/halpid
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/boat-power sample
+LogLevelMax=notice
