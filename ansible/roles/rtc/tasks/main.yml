@@ -1,0 +1,40 @@
+# The real-time clock built into the Compute Module 5, kept by the CR2032 on
+# the HALPI2 carrier. It only checks: the Raspberry Pi kernel sets the system
+# clock from rtc0 at boot, and chrony's stock rtcsync writes the time back, so
+# there is no overlay, udev rule or package to add.
+
+- name: read the built-in clock
+  ansible.builtin.command:
+    argv:
+      - cat
+      - "{{ rtc_sysfs }}/hctosys"
+      - "{{ rtc_sysfs }}/charging_voltage"
+      - "{{ rtc_sysfs }}/battery_voltage"
+  register: rtc_read
+  changed_when: false
+  # A card without the clock exits non-zero; the assert below reports it.
+  failed_when: false
+  # Read-only, so it runs under --check too.
+  check_mode: false
+  tags: [verify]
+
+- name: the clock set this boot's time, and its coin cell is good
+  ansible.builtin.assert:
+    that:
+      - rtc_read.rc == 0
+      # 1 says the kernel read this clock at boot, not that the time was right:
+      # a clock that lost power still reads 1. The cell's voltage covers that.
+      - rtc_read.stdout_lines[0] == '1'
+      # A CR2032 is not rechargeable: dtparam=rtc_bbat_vchg must stay unset.
+      - rtc_read.stdout_lines[1] | int == 0
+      # Microvolts. 2.5 V is the least the CM5 datasheet allows on VBAT.
+      - rtc_read.stdout_lines[2] | int >= 2500000
+    success_msg: "{{ rtc_report }}"
+    fail_msg: "{{ rtc_report }}"
+  vars:
+    rtc_report: >-
+      {{ 'set the clock at boot: ' ~ rtc_read.stdout_lines[0]
+         ~ ', charging uV: ' ~ rtc_read.stdout_lines[1]
+         ~ ', coin cell uV: ' ~ rtc_read.stdout_lines[2]
+         if rtc_read.rc == 0 else rtc_read.stderr }}
+  tags: [verify]
