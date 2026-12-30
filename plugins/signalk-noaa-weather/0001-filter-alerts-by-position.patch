@@ -1,15 +1,15 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: "Solace (Mark) Brannan" <markbrannan@gmail.com>
-Date: Tue, 29 Dec 2026 22:11:15 -0800
+Date: Tue, 29 Dec 2026 22:53:12 -0800
 Subject: [PATCH 1/2] feat: filter alerts by the vessel's position when no
  states are set
 
 ---
- src/index.ts | 44 ++++++++++++++++++++++++++++++++++++--------
- 1 file changed, 36 insertions(+), 8 deletions(-)
+ src/index.ts | 47 +++++++++++++++++++++++++++++++++++++++--------
+ 1 file changed, 39 insertions(+), 8 deletions(-)
 
 diff --git a/src/index.ts b/src/index.ts
-index 3cbad7a..f0a49b6 100644
+index 3cbad7a..dd066a0 100644
 --- a/src/index.ts
 +++ b/src/index.ts
 @@ -63,7 +63,7 @@ export default function (app: any) {
@@ -32,7 +32,7 @@ index 3cbad7a..f0a49b6 100644
          },
          notificationVisual: {
            type: 'boolean',
-@@ -427,12 +427,35 @@ export default function (app: any) {
+@@ -427,12 +427,38 @@ export default function (app: any) {
    }
  
    function sendNotifications (props: any) {
@@ -69,10 +69,13 @@ index 3cbad7a..f0a49b6 100644
 +            }
 +            return
 +          }
++          if (byPosition) {
++            app.setPluginStatus(`weather alerts checked: ${new Date()}`)
++          }
  
            const currentAlerts: any = []
  
-@@ -510,8 +533,13 @@ export default function (app: any) {
+@@ -510,8 +536,13 @@ export default function (app: any) {
              //app.debug('existingNotifications: %j', existingNotifications)
              Object.values(existingNotifications).forEach(
                (notification: any) => {

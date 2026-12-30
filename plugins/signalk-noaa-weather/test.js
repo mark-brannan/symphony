@@ -27,7 +27,9 @@ const app = {
   error(err) {
     errors.push(String(err))
   },
-  setPluginStatus() {},
+  setPluginStatus() {
+    errors = []
+  },
   setPluginError(msg) {
     errors.push(msg)
   },
@@ -126,6 +128,7 @@ test('no position: asks nothing, reports it, and recovers', async (t) => {
   tree.position = position
   await nextPoll(t)
   assert.strictEqual(urls.length, 1)
+  assert.deepStrictEqual(errors, [])
 })
 
 test('a refused position is reported and standing alerts are kept', async (t) => {

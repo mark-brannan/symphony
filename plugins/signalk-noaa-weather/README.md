@@ -12,3 +12,6 @@ Patches against [signalk-noaa-weather](https://github.com/sbender9/signalk-noaa-
 
 With no position, or one NWS refuses, the plugin shows an error and leaves
 standing alerts as they were.
+
+The tarball keeps the stock version number, so updating the plugin from the app
+store drops the patches.
