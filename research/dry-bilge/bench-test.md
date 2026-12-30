@@ -125,7 +125,7 @@ it down. For "just pumped", drain the sponge with the pump, wired as in test 1.
 | 1 hour later | | | |
 | 1 day later | | | |
 
-Expect roughly 0.4 V in soft lake water and 0.55 V in rain.
+A calculated guess, not measured: roughly 0.4 V in soft lake water and 0.55 V in rain.
 
 **Read it like this**
 
@@ -170,7 +170,10 @@ short circuit and blows the fuse, so check the stripe.
 4. While it runs, measure volts at the pump. They should be within 0.3 V of the
    supply. If not, the MOSFET module isn't turning fully on from 3.3 V.
 5. Send `a`. It checks the probe every 2 minutes. Pour in a cup of water and
-   leave it alone. Do that five times.
+   leave it alone. Do that five times. Pour only once the `probe` column has
+   read `dry` for over 2 minutes since the last run: after `current low`, the
+   sketch won't restart until a check finds the probe dry. If it never reads
+   `dry`, that is the "never reads dry again" result from test 2.
 6. Send `s` to stop.
 
 | Pour | Started by itself? | Stopped by | Seconds run | Water left |
