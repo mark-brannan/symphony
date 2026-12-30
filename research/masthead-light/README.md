@@ -110,7 +110,8 @@ both. If the best guess holds, K1 cannot reach the third mode.
 | reversal without the mast | K1 as drawn |
 | both work, or still unclear | two single-pole changeover relays, one per wire, each resting on − and moving its wire to +; CH2 works one, CH3 the other. This gives all four states |
 
-A mast return needs the mast joined to the boat's negative.
+A mast return needs the mast joined to the boat's negative. With two relays, CH1's bypass fuse alone lights
+nothing: by hand it takes a second fuse, in CH2 or CH3.
 
 ## What else is published
 
