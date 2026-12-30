@@ -107,7 +107,7 @@ PYEOF
 # changing it. Config files (not runtime data) and the *installed* plugin
 # versions must match on swap day, or the new card boots with stale settings
 # or older plugins. The two forks and the expected-off plugins differ by
-# decision and are skipped.
+# decision and are skipped, as is the superseded duplicate the card drops.
 inventory() { # inventory <host> <state dir>
   r "$1" "cd $2 && for f in settings.json security.json baseDeltas.json red/flows.json plugin-config-data/*.json; do [ -f \"\$f\" ] && printf '%s %s\n' \"\$(sha256sum < \"\$f\" | cut -c1-16)\" \"\$f\"; done
 for d in \$(python3 -c 'import json; print(\" \".join(sorted(json.load(open(\"package.json\"))[\"dependencies\"])))'); do printf '%s@%s\n' \"\$d\" \"\$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[\"version\"])' node_modules/\$d/package.json 2>/dev/null || echo NOTINSTALLED)\"; done" | sort
@@ -116,7 +116,7 @@ theirs=$(inventory "$BOAT" .signalk); mine=$(inventory "$HOST" "$D")
 if [ -z "$theirs" ] || [ -z "$mine" ]; then
   say FAIL state "could not inventory .signalk (boat $(echo "$theirs" | grep -c .) lines, $HOST $(echo "$mine" | grep -c .) lines)"
 else
-  raw=$(diff <(echo "$theirs") <(echo "$mine") | grep '^[<>]' | sed 's/^\([<>]\) [0-9a-f]\{16\} /\1 /' | grep -vE "^[<>] (bt-sensors-plugin-sk|signalk-plugin-watchdog|${EXPECT// /|})@" | grep -vE "^[<>] plugin-config-data/(${CONFIG_EXPECT})$")
+  raw=$(diff <(echo "$theirs") <(echo "$mine") | grep '^[<>]' | sed 's/^\([<>]\) [0-9a-f]\{16\} /\1 /' | grep -vE "^[<>] (bt-sensors-plugin-sk|signalk-plugin-watchdog|${SUPERSEDED}|${EXPECT// /|})@" | grep -vE "^[<>] plugin-config-data/(${CONFIG_EXPECT})$")
   # A plugin installed on both sides at different versions is not a gate (the
   # boat updates plugins; the card runs what it was built with). A missing
   # plugin, or any config file, still FAILs.
@@ -141,6 +141,11 @@ else
     say FAIL plugins "unexpected diffs (< boat, > $HOST): ${unexpected:-none}; expected-but-not-off:${absent:- none}; pins: $pins; fix grep: ${fix:-0}"
   fi
 fi
+
+# Both npm names register the one plugin id, so neither `state` nor `plugins`
+# sees the duplicate; read the card's own package.json.
+dup=$(r "$HOST" "python3 -c 'import json; d=json.load(open(\"$D/package.json\"))[\"dependencies\"]; print(\"both\" if \"$SUPERSEDED\" in d and \"$SUPERSEDED_BY\" in d else \"ok\")'")
+[ "$dup" = ok ] && say ok superseded "$SUPERSEDED absent beside $SUPERSEDED_BY" || say FAIL superseded "card package.json lists $SUPERSEDED beside $SUPERSEDED_BY: delete the first, then run scripts/halos_signalk_npm.sh on the card"
 
 # The override's two effects fail silently (host/halos/README.md); the gid is read
 # from the container's node process because `pi` cannot run docker on HALOS.
