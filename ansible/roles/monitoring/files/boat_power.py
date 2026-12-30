@@ -22,7 +22,7 @@ import urllib.request
 
 HALPID_SOCK = "/run/halpid/halpid.sock"
 STATE_DIR = "/var/lib/boat-power"
-LAST_PING = "/run/boat-heartbeat.last-ok"
+LAST_PING = "/run/boat-heartbeat.last-ok"  # boat-heartbeat touches it after each ping that got out
 CONFIG = "/etc/boat-heartbeat.json"
 # halpid's own default blackout-voltage-limit: below this it powers the box off.
 BLACKOUT_V = 9.0
@@ -174,7 +174,13 @@ def report():
         since = 0  # no ping yet this boot, so the low covers the whole boot
     up = read("/proc/uptime").split()
     booted = time.time() - float(up[0]) if up else 0
-    return (f"power: {power_line(halpid_values(), rail_5v(), rows, boot, since)}\n"
+    values = halpid_values()
+    power = power_line(values, rail_5v(), rows, boot, since)
+    # halpid answers but the sample timer has written nothing: without this, a
+    # wrong binary path in its unit would show only after the next power cut.
+    if values and not any(r[1] == boot for r in rows):
+        power += " (not sampling)"
+    return (f"power: {power}\n"
             f"last run: {last_run_line(rows, load_stop(), boot, booted)}")
 
 

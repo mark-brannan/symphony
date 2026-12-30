@@ -106,6 +106,23 @@ class Samples(Dir):
         self.assertEqual((bp.samples()[-1][0], bp.samples()[-2][0]), (99999, 89999))
 
 
+class Report(Dir):
+    def power(self, values, *boots):
+        with open(os.path.join(self.dir, "samples"), "w") as f:
+            f.writelines(f"100 {b} 12.50\n" for b in boots)
+        with mock.patch.object(bp, "halpid_values", return_value=values), \
+                mock.patch.object(bp, "rail_5v", return_value=None), \
+                mock.patch.object(bp, "boot_id", return_value="b"):
+            return bp.report().splitlines()[0]
+
+    def test_a_sampler_that_never_ran_this_boot_shows_in_the_ping(self):
+        self.assertTrue(self.power({"V_in": 12.6}, "a").endswith(" (not sampling)"))
+        self.assertNotIn("not sampling", self.power({"V_in": 12.6}, "a", "b"))
+
+    def test_a_box_with_no_halpid_is_not_expected_to_sample(self):
+        self.assertEqual(self.power({}), "power: not measured")
+
+
 class Stop(Dir):
     def setUp(self):
         super().setUp()
