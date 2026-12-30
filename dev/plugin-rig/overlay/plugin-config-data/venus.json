@@ -1,0 +1,27 @@
+{
+  "configuration": {
+    "installType": "mqtts",
+    "dbusAddress": "tcp:host=192.168.1.57,port=78",
+    "MQTT": {
+      "host": "venus.local",
+      "password": ""
+    },
+    "VRM": {
+      "portalId": "c0619ab7ab01",
+      "userName": "markbrannan@gmail.com",
+      "password": ""
+    },
+    "pollInterval": 20,
+    "useDeviceNames": false,
+    "usePosition": true,
+    "relayPath0": "electrical.switches.venus-0",
+    "relayDisplayName0": "Cerbo relay 1",
+    "relayPath1": "electrical.switches.venus-1",
+    "relayDisplayName1": "Cerbo relay 2",
+    "temperatureMappings": [],
+    "ignoredSenders": [],
+    "instanceMappings": [],
+    "blacklist": []
+  },
+  "enabled": false
+}

@@ -1,7 +1,7 @@
 # Signal K plugin test rig
 
 A design for a full Signal K install that a pull request of any plugin can
-be run against. Design, not procedure: nothing here is built yet. Open
+be run against. Design, not procedure; the command is `scripts/plugin_rig.py`. Open
 questions at the end are the owner's to answer and stay open until a line
 in a decisions file closes them.
 

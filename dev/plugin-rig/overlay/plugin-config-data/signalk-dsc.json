@@ -1,0 +1,15 @@
+{
+  "configuration": {
+    "maxEvents": 1000,
+    "markerWindowHours": 24,
+    "logbookEnabled": true,
+    "logbookRoutine": false,
+    "logbookUrl": "http://localhost:3000/plugins/signalk-logbook/logs",
+    "logbookToken": "",
+    "snapshotPaths": [],
+    "dscwatchEnabled": false,
+    "dscwatchReceiverKey": "368391180",
+    "dscwatchUrl": "https://dscwatch.com/api/v1/report"
+  },
+  "enabled": true
+}
