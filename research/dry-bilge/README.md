@@ -32,10 +32,17 @@ The timer and the probe check each other, so a failure in either one shows:
 | Daily run finds water, probe says dry | probe fouled or set too high | raises an alarm |
 | Probe says wet, pump current says dry, twice running | film of salt or grime across the tips | raises an alarm and ignores the probe until it next reads dry; the daily run carries on |
 
-This rests on wet and dry current being clearly different on this pump. That
-has to be measured first, with a multimeter on its 10 A range: pump in a
-bucket, pump on a damp sponge, then a few seconds dry. If they look alike, the
-probe starts the pump, and the time limits stop it.
+**Measure the pump's current before connecting the probe.** The firmware leaves
+current sensing off until its wet and dry levels are known. Until then:
+
+- of those three alarms, only the broken-cable one works;
+- the daily run is always 20 seconds, even if there is water;
+- grime across the tips would run the pump dry for 5 minutes in every 35, with
+  no alarm.
+
+To measure it, use a multimeter on its 10 A range: pump in a bucket, pump on a
+damp sponge, then a few seconds dry. If wet and dry look alike, the limits above
+stay, and the probe needs a longer rest between runs.
 
 ## The probe
 
