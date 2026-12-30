@@ -438,7 +438,8 @@ its holder, a bus bar, and a TVS across the board's 12 V input.
   recalls reversed polarity for some modes. So the three powered legs described
   above do not fit it: high-side switches alone cannot reverse a pair, and its
   negative cannot be shared with other lights.
-- **Is "running" a tricolour?** The notes do not say.
+- **Is "running" a tricolour?** It is on the same maker's
+  [Mars-1](#what-is-published-about-the-light). Not confirmed for this light.
 - **What does that fixture do if two legs are hot at once?** Worth establishing
   on the bench, because the bypass block makes it reachable by hand. If the
   answer is "damage" rather than "undefined," the labelling above stops being
@@ -509,3 +510,16 @@ From the owner's memory, 2026-12-30. A selector at the nav console worked an
 electromagnetic relay, possibly latching, with several contacts. Small
 incandescent indicator lamps sat inline with the lights. Most of this wiring has
 been removed. Incandescent indicators are not wanted on the new circuits.
+
+### What is published about the light
+
+Searched 2026-12-30. No source found says how the modes are selected, and none
+names a "Mars 3". An agent read these quotes in search excerpts; they have not
+been rechecked against the pages.
+
+| Source | What it says |
+|---|---|
+| [Cruising World, Oct 1991, p. 179](http://books.google.com/books?id=XbgC4rXzHVYC) | "replace your current single-function masthead light with one of our three-function lights without any additional wiring" |
+| [Cruising World, Apr 1991, p. 116](http://books.google.com/books?id=jJstEru2_6IC) | "Using modern switching techniques"; "running, anchor and strobe" |
+| [Henderson, *Sailing at Night*, 1987, p. 10](http://books.google.com/books?id=vG-WVXGNvnUC) | the Mars-1 "combines a tricolor navigation light, an anchor light, and a strobe flasher" |
+| [Cruisers Forum thread](https://www.cruisersforum.com/forums/f14/mast-head-lights-127438.html) | a Mars-1 owner with only two wires; page not read, the site refuses automated fetches |
