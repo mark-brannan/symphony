@@ -1,0 +1,49 @@
+# One run of the plugin test rig. scripts/plugin_rig.py starts and stops it and
+# sets the variables; reference/signalk_plugin_test_rig.md is the design.
+#
+# No host bind mounts and no Docker socket: the code under test sees only its
+# own image, a volume that `down -v` deletes, and a network of its own.
+services:
+  vcan:
+    image: ${RIG_CAN_IMAGE:?run scripts/plugin_rig.py}
+    init: true
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "127.0.0.1:${RIG_PORT:?}:3000"
+    healthcheck:
+      test: ["CMD", "ip", "link", "show", "can0"]
+      interval: 2s
+      start_period: 30s
+      retries: 5
+    command: >
+      sh -c "ip link add dev can0 type vcan &&
+             ip link set up can0 &&
+             exec sleep infinity"
+
+  replay:
+    image: ${RIG_CAN_IMAGE:?}
+    init: true
+    network_mode: "service:vcan"
+    depends_on:
+      vcan:
+        condition: service_healthy
+    command: ["canplayer", "-l", "i", "-I", "/boat.log", "can0=can0"]
+
+  signalk:
+    image: ${RIG_IMAGE:?}
+    network_mode: "service:vcan"
+    # No restart: a server that dies is a finding, not something to paper over.
+    restart: "no"
+    mem_limit: 2g
+    environment:
+      ADMINUSER: "rig:rig"  # throwaway server, published on loopback only
+      SIGNALK_DISABLE_SERVER_UPDATES: "1"
+    volumes:
+      - state:/home/node/.signalk
+    depends_on:
+      vcan:
+        condition: service_healthy
+
+volumes:
+  state:

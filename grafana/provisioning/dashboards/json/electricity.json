@@ -347,7 +347,7 @@
           "selectedFormat": 0
         }
       ],
-      "title": "DC power (Cerbo)",
+      "title": "Cerbo DC",
       "type": "stat"
     },
     {
@@ -360,7 +360,7 @@
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 0,
+          "decimals": 1,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -482,7 +482,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -495,6 +495,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 2,
@@ -526,7 +529,7 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 0,
         "y": 7
@@ -572,7 +575,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -585,6 +588,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -598,7 +604,7 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "watt"
         },
         "overrides": [
           {
@@ -609,7 +615,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Current (A)"
+                "value": "Current"
+              },
+              {
+                "id": "unit",
+                "value": "amp"
               }
             ]
           },
@@ -621,7 +631,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Power (W)"
+                "value": "Power"
               }
             ]
           },
@@ -633,14 +643,14 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Cerbo DC power (W)"
+                "value": "Cerbo DC power"
               }
             ]
           }
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 12,
         "y": 7
@@ -708,7 +718,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -721,6 +731,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 0,
@@ -755,7 +768,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 15
+        "y": 17
       },
       "id": 12,
       "options": {
@@ -798,7 +811,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -811,6 +824,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
           },
           "decimals": 1,
@@ -824,7 +840,7 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "watth"
         },
         "overrides": [
           {
@@ -835,7 +851,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Discharge since full (Ah)"
+                "value": "Discharge since full"
+              },
+              {
+                "id": "unit",
+                "value": "suffix: Ah"
               }
             ]
           },
@@ -847,7 +867,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Discharged energy (Wh)"
+                "value": "Discharged energy"
               }
             ]
           }
@@ -857,7 +877,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 15
+        "y": 17
       },
       "id": 13,
       "options": {
@@ -909,7 +929,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 23
+        "y": 25
       },
       "id": 14,
       "panels": [],
@@ -955,9 +975,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
+        "w": 4,
         "x": 0,
-        "y": 24
+        "y": 26
       },
       "id": 15,
       "options": {
@@ -1025,9 +1045,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 3,
-        "y": 24
+        "w": 4,
+        "x": 4,
+        "y": 26
       },
       "id": 16,
       "options": {
@@ -1087,9 +1107,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 6,
-        "y": 24
+        "w": 4,
+        "x": 8,
+        "y": 26
       },
       "id": 17,
       "options": {
@@ -1149,9 +1169,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 9,
-        "y": 24
+        "w": 4,
+        "x": 12,
+        "y": 26
       },
       "id": 18,
       "options": {
@@ -1211,9 +1231,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 12,
-        "y": 24
+        "w": 4,
+        "x": 16,
+        "y": 26
       },
       "id": 19,
       "options": {
@@ -1273,9 +1293,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 15,
-        "y": 24
+        "w": 4,
+        "x": 20,
+        "y": 26
       },
       "id": 20,
       "options": {
@@ -1316,7 +1336,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -1329,6 +1349,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
             }
           },
           "decimals": 3,
@@ -1408,10 +1431,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 0,
-        "y": 29
+        "y": 31
       },
       "id": 21,
       "options": {
@@ -1487,11 +1510,11 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
-            "fillOpacity": 70,
-            "lineWidth": 0
+            "fillOpacity": 40,
+            "lineWidth": 2
           },
           "mappings": [],
           "thresholds": {
@@ -1533,10 +1556,10 @@
         ]
       },
       "gridPos": {
-        "h": 6,
+        "h": 10,
         "w": 12,
         "x": 12,
-        "y": 29
+        "y": 31
       },
       "id": 22,
       "options": {
@@ -1544,7 +1567,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": false
         },
         "mergeValues": true,
         "rowHeight": 0.9,
@@ -1587,7 +1610,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 37
+        "y": 41
       },
       "id": 23,
       "panels": [],
@@ -1633,9 +1656,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
+        "w": 4,
         "x": 0,
-        "y": 38
+        "y": 42
       },
       "id": 24,
       "options": {
@@ -1703,9 +1726,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 3,
-        "y": 38
+        "w": 4,
+        "x": 4,
+        "y": 42
       },
       "id": 25,
       "options": {
@@ -1765,9 +1788,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 6,
-        "y": 38
+        "w": 4,
+        "x": 8,
+        "y": 42
       },
       "id": 26,
       "options": {
@@ -1827,9 +1850,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 9,
-        "y": 38
+        "w": 4,
+        "x": 12,
+        "y": 42
       },
       "id": 27,
       "options": {
@@ -1889,9 +1912,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 12,
-        "y": 38
+        "w": 4,
+        "x": 16,
+        "y": 42
       },
       "id": 28,
       "options": {
@@ -1951,9 +1974,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 3,
-        "x": 15,
-        "y": 38
+        "w": 4,
+        "x": 20,
+        "y": 42
       },
       "id": 29,
       "options": {
@@ -1994,7 +2017,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
             "axisPlacement": "auto",
@@ -2007,6 +2030,9 @@
             "stacking": {
               "group": "A",
               "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
             }
           },
           "decimals": 3,
@@ -2086,10 +2112,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 12,
         "x": 0,
-        "y": 43
+        "y": 47
       },
       "id": 30,
       "options": {
@@ -2165,11 +2191,11 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
-            "fillOpacity": 70,
-            "lineWidth": 0
+            "fillOpacity": 40,
+            "lineWidth": 2
           },
           "mappings": [],
           "thresholds": {
@@ -2211,10 +2237,10 @@
         ]
       },
       "gridPos": {
-        "h": 6,
+        "h": 10,
         "w": 12,
         "x": 12,
-        "y": 43
+        "y": 47
       },
       "id": 31,
       "options": {
@@ -2222,7 +2248,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": false
         },
         "mergeValues": true,
         "rowHeight": 0.9,
@@ -2265,7 +2291,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 51
+        "y": 57
       },
       "id": 32,
       "panels": [],
@@ -2280,11 +2306,11 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
-            "fillOpacity": 70,
-            "lineWidth": 0
+            "fillOpacity": 40,
+            "lineWidth": 2
           },
           "mappings": [],
           "thresholds": {
@@ -2329,7 +2355,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 52
+        "y": 58
       },
       "id": 33,
       "options": {
@@ -2337,7 +2363,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": false
         },
         "mergeValues": true,
         "rowHeight": 0.9,
@@ -2382,11 +2408,11 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
-            "fillOpacity": 70,
-            "lineWidth": 0
+            "fillOpacity": 40,
+            "lineWidth": 2
           },
           "mappings": [],
           "thresholds": {
@@ -2443,7 +2469,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 58
+        "y": 64
       },
       "id": 34,
       "options": {
@@ -2451,7 +2477,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": false
         },
         "mergeValues": true,
         "rowHeight": 0.9,
@@ -2507,11 +2533,11 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "mode": "palette-classic"
           },
           "custom": {
-            "fillOpacity": 70,
-            "lineWidth": 0
+            "fillOpacity": 40,
+            "lineWidth": 2
           },
           "mappings": [],
           "thresholds": {
@@ -2556,7 +2582,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 58
+        "y": 64
       },
       "id": 35,
       "options": {
@@ -2564,7 +2590,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": false
         },
         "mergeValues": true,
         "rowHeight": 0.9,

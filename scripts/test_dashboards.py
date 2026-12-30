@@ -175,23 +175,30 @@ def check_unit_conversions():
         for panel in dashboard["panels"]:
             unit = (panel.get("fieldConfig", {})
                     .get("defaults", {}).get("unit"))
-            if unit not in UNIT_REQUIRES:
-                continue
-            needed = UNIT_REQUIRES[unit]
-            for target in panel.get("targets", []):
-                query = target.get("rawSql", "")
-                measurements = signalk_paths(query)
-                if any(m in EXEMPT_MEASUREMENTS for m in measurements):
-                    continue
-                if needed not in query:
-                    fail(f"{filename}: panel {panel.get('title')!r} target "
-                         f"{target.get('refId')} displays unit {unit!r} but its "
-                         f"query has no {needed!r} conversion "
-                         f"({', '.join(measurements)})")
+            if unit in UNIT_REQUIRES:
+                needed = UNIT_REQUIRES[unit]
+                for target in panel.get("targets", []):
+                    query = target.get("rawSql", "")
+                    measurements = signalk_paths(query)
+                    if any(m in EXEMPT_MEASUREMENTS for m in measurements):
+                        continue
+                    if needed not in query:
+                        fail(f"{filename}: panel {panel.get('title')!r} "
+                             f"target {target.get('refId')} displays unit "
+                             f"{unit!r} but its query has no {needed!r} "
+                             f"conversion ({', '.join(measurements)})")
 
             # A percent panel must be reading something scaled to percent.
             if unit == bd.U_PCT:
+                own_unit = {
+                    o["matcher"]["options"]
+                    for o in panel.get("fieldConfig", {}).get("overrides", [])
+                    if o.get("matcher", {}).get("id") == "byFrameRefID"
+                    and any(p.get("id") == "unit"
+                            for p in o.get("properties", []))}
                 for target in panel.get("targets", []):
+                    if target.get("refId") in own_unit:
+                        continue
                     query = target.get("rawSql", "")
                     measurements = signalk_paths(query)
                     if any(m in EXEMPT_MEASUREMENTS for m in measurements):
@@ -227,6 +234,35 @@ def check_layout():
                              f"overlaps another at ({col}, {row})")
                         break
                     occupied.add((row, col))
+
+
+def check_string_stats():
+    """A stat panel reading strings must name the field, or it says No data."""
+    for _t, _u, filename, *_ in bd.DASHBOARDS:
+        for panel in load(filename)["panels"]:
+            if panel["type"] != "stat":
+                continue
+            fields = panel["options"]["reduceOptions"]["fields"]
+            reads_strings = any("FROM signalk_str" in t["rawSql"]
+                                for t in panel["targets"])
+            if reads_strings and not fields:
+                fail(f"{filename}: panel {panel.get('title')!r} reads strings "
+                     "but reduces numeric fields only")
+
+
+def check_directions_not_averaged():
+    """avg() of a compass direction is wrong either side of north."""
+    for _t, _u, filename, *_ in bd.DASHBOARDS:
+        for panel in load(filename)["panels"]:
+            for target in panel.get("targets", []):
+                query = target["rawSql"]
+                for path in signalk_paths(query):
+                    leaf = path.rsplit(".", 1)[-1].lower()
+                    if "avg(" in query and any(
+                            word in leaf for word in
+                            ("heading", "direction", "courseoverground")):
+                        fail(f"{filename}: panel {panel.get('title')!r} "
+                             f"averages the direction {path}")
 
 
 def check_table_routing():
@@ -308,6 +344,8 @@ def main():
     check_unit_conversions()
     check_layout()
     check_table_routing()
+    check_string_stats()
+    check_directions_not_averaged()
     check_seed_coverage()
 
     if failures:

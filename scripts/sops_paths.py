@@ -73,6 +73,15 @@ def inplace_paths():
     return paths
 
 
+def inplace_fields():
+    """{path: encrypted_regex} for every in-place rule: which fields are secret."""
+    return {
+        path: rule["encrypted_regex"]
+        for rule in load_rules()
+        if "encrypted_regex" in rule and (path := regex_to_path(rule.get("path_regex", "")))
+    }
+
+
 def whole_file_patterns():
     """path_regex of every whole-file rule, as-is (these really are patterns)."""
     return [

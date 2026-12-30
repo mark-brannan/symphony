@@ -27,7 +27,7 @@
 # tailnet afterwards, 64 bad arguments, 69 cannot set up the run.
 set -euo pipefail
 
-TAGS=(boot can network identity base_os base repo host_files monitoring
+TAGS=(boot can network identity base_os base repo host_files hourly_sync monitoring
       host_services signalk_container verify)
 
 usage() { sed -n '4,15p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 64; }

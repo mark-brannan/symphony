@@ -1,5 +1,5 @@
 [Unit]
-Description=Fetch origin for the boat's symphony checkout
+Description=Fast-forward the boat's symphony checkout
 After=network-online.target
 Wants=network-online.target
 

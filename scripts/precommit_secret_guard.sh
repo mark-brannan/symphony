@@ -137,7 +137,7 @@ done < <(whole_paths)
 # definition and their base64 blobs can otherwise false-positive.
 if git diff --cached -U0 -- '*.json' '*.yaml' '*.yml' '.env*' ':!*.sops.yaml' | \
    grep -E '^\+' | grep -viE '^\+\+\+' | \
-   grep -iE '"(password|secret[kK]ey|token|apikey|api_key|logbookToken)"[[:space:]]*:[[:space:]]*"[^"]+' | \
+   grep -iE '"(password|secret[kK]ey|token|apikey|api_key|logbookToken|encryptionKey)"[[:space:]]*:[[:space:]]*"[^"]+' | \
    grep -v 'ENC\[' >/dev/null; then
   echo "BLOCKED: a staged line in a config file looks like a cleartext credential" >&2
   echo "  (a password/secret/token field with a value that isn't ENC[...])." >&2
