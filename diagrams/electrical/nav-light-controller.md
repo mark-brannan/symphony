@@ -147,11 +147,12 @@ and a fresh look at the whole gate network.
 Switching the +12 V leg rather than the negative leg leaves every fixture except the
 masthead unit with its negative permanently bonded to the common negative bus.
 The masthead unit is the exception because K1 swaps its pair, so its negative
-goes only to K1 — and whether it grounds through mast hardware is an open
-question (see below), since if it does, reversing K1 is a short. That matters
-here because a low-side switch leaves the fixture's negative sitting at +12 V, through the
-lamp, whenever the light is off — an invitation to galvanic mischief and to
-confusing meter readings.
+goes only to K1. Reversing K1 is a short only if one of the unit's terminals is
+joined straight to the mast, which is [not yet checked](#open-questions).
+
+High-side matters because a low-side switch leaves the fixture's negative
+sitting at +12 V, through the lamp, whenever the light is off — an invitation to
+galvanic mischief and to confusing meter readings.
 
 K1 is the one relay, because a high-side MOSFET cannot swap a pair. Everywhere
 else, a MOSFET over a relay: no coil current for the hours these lights are on, no
