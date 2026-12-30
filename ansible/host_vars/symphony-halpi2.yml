@@ -22,6 +22,10 @@ boot_firmware_params:
   - dtparam=i2c_arm=on
 boot_dtoverlays: []
 
+# The Compute Module 5 has a real-time clock and the carrier a CR2032 for it;
+# the Pi 4 cards have neither.
+rtc_builtin: true
+
 # Holds the Cloudflare DNS-edit token and issues the boat's Let's Encrypt cert;
 # the bench card must not carry either, so the role is off unless a host sets this.
 front_door_cert_enabled: true
