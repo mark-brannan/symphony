@@ -494,7 +494,8 @@ systemctl is-active earlyoom
 On a HALOS card `boat-hourly-sync.timer` pulls `~/symphony` hourly, fast-forward
 only; on `symphony-pi` it still only fetches. It deploys nothing: the steps above
 still apply a change. The heartbeat body carries its drift line; `ahead`,
-`diverged` or any `stashed` count needs a person.
+`diverged` or any `stashed` count needs a person, and so does a HALOS card still
+`behind` after the next hourly run.
 
 ```bash
 systemctl status boat-hourly-sync.timer                  # active, and a next run scheduled
