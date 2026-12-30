@@ -1,6 +1,5 @@
-# The timer that fetches the card's symphony checkout each hour, so the
-# heartbeat can report how far behind main it is. It never merges;
-# files/boat-hourly-sync says why.
+# The timer that fast-forwards the card's symphony checkout to main each hour.
+# It moves files and deploys nothing; files/boat-hourly-sync has the limits.
 #
 # Ported from host/install.sh's INSTALL/ENABLE arrays -- see
 # reference/host_provisioning.md's migration path. install.sh no longer owns
