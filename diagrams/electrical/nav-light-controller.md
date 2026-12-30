@@ -60,8 +60,10 @@ a firmware table.
 The existing masthead unit stays (owner, 2026-12-30). It does strobe, anchor
 and running on two wires, and the owner recalls reversed polarity for some
 modes. How it picks a mode is
-[not established](#open-questions), so the circuit covers the likely schemes
-without choosing one:
+[not established](#open-questions). This circuit gives either polarity, but it
+cannot put + on both wires, which
+[the evidence so far](../../research/masthead-light/README.md) suggests is the
+third mode:
 
 ![Masthead light](nav-light-masthead.svg)
 
@@ -76,12 +78,12 @@ without choosing one:
   branch fuse. At rest it gives normal polarity.
 - **K1 moves only while CH1 is off**, so its contacts never break the lamp
   current. This is a firmware rule.
-- **CH3 is spare**, held for whatever the old wiring turns out to need.
+- **CH3 is spare**, held for a second relay if the light needs + on both wires.
 - **The masthead negative goes only to K1.** Join it to another light's negative
   and reversing K1 blows F1.
-- **Check that the unit is isolated from the mast** before reversing it. If its
-  case or either terminal is grounded through the mast, reversing K1 is a short
-  circuit.
+- **Check that neither terminal is joined straight to the mast** before reversing
+  it; if one is, reversing K1 is a short circuit. A return through the lamps to
+  the mast is not a short.
 
 **By hand, with the ESP32 dead:** a bypass fuse in CH1 gives normal polarity;
 fuses in CH1 and CH2 give reversed. Fit CH2's first. Neither combination
@@ -424,10 +426,14 @@ its holder, a bus bar, and a TVS across the board's 12 V input.
   2026-12-30). It has two terminals, one + and one −
   ([old hand notes](#old-hand-notes-on-the-mast-and-bow-lights)), and the owner
   recalls reversed polarity for some modes. Two polarities give two modes, so a
-  third needs something more.
+  third needs something more. The evidence, the best guess and a test from the
+  foot of the mast are in
+  [research/masthead-light](../../research/masthead-light/README.md).
 - **Is "running" a tricolour?** It is on the same maker's
-  [Mars-1](#what-is-published-about-the-light). Not confirmed for this light.
-- **Is the masthead unit isolated from the mast?** Reversing it depends on this.
+  [Mars-1](../../research/masthead-light/README.md#what-else-is-published). Not
+  confirmed for this light.
+- **Is either masthead terminal joined straight to the mast?** Reversing it
+  depends on this.
 - **Will LED bulbs work in it?** A bulb that takes one polarity stays dark in the
   other.
 - **K1's part number.** Coil 12 V; contacts rated for the unit's DC load.
@@ -497,16 +503,3 @@ From the owner's memory, 2026-12-30. A selector at the nav console worked an
 electromagnetic relay, possibly latching, with several contacts. Small
 incandescent indicator lamps sat inline with the lights. Most of this wiring has
 been removed. Incandescent indicators are not wanted on the new circuits.
-
-### What is published about the light
-
-Searched 2026-12-30. No source found says how the modes are selected, and none
-names a "Mars 3". An agent read these quotes in search excerpts; they have not
-been rechecked against the pages.
-
-| Source | What it says |
-|---|---|
-| [Cruising World, Oct 1991, p. 179](http://books.google.com/books?id=XbgC4rXzHVYC) | "replace your current single-function masthead light with one of our three-function lights without any additional wiring" |
-| [Cruising World, Apr 1991, p. 116](http://books.google.com/books?id=jJstEru2_6IC) | "Using modern switching techniques"; "running, anchor and strobe" |
-| [Henderson, *Sailing at Night*, 1987, p. 10](http://books.google.com/books?id=vG-WVXGNvnUC) | the Mars-1 "combines a tricolor navigation light, an anchor light, and a strobe flasher" |
-| [Cruisers Forum thread](https://www.cruisersforum.com/forums/f14/mast-head-lights-127438.html) | a Mars-1 owner with only two wires; page not read, the site refuses automated fetches |
