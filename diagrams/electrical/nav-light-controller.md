@@ -431,9 +431,13 @@ its holder, a bus bar, and a TVS across the board's 12 V input.
   allocated on the assumption of three; a fourth would need a channel and a
   conductor. This does not gate the board — spare legs cost one channel each —
   but it does gate the firmware and the mast cable.
-  The [old hand notes](#old-hand-notes-on-the-mast-and-bow-lights) name three
-  functions (strobe, anchor, running). They do not say which conductor feeds
-  which, or whether "running" is a tricolour.
+- **How does the existing masthead unit select its mode?** The
+  [old hand notes](#old-hand-notes-on-the-mast-and-bow-lights) name three
+  functions (strobe, anchor, running) but draw only two terminals on the unit,
+  one + and one −. That conflicts with the separately powered legs assumed
+  above. If the mode is set by reversing polarity (a guess), high-side switches
+  alone cannot select it. Look at the unit, or at its switch at the nav console.
+- **Is "running" a tricolour?** The notes do not say.
 - **What does that fixture do if two legs are hot at once?** Worth establishing
   on the bench, because the bypass block makes it reachable by hand. If the
   answer is "damage" rather than "undefined," the labelling above stops being
@@ -441,18 +445,16 @@ its holder, a bus bar, and a TVS across the board's 12 V input.
 - Whether the ESP32 is dedicated to this board or already carries other
   sensors, which decides whether the GPIO-strapping constraint is a free choice
   or a scheduling problem.
-- **What do cable numbers 2–5 in the old hand notes refer to?** The notes list
-  four cable numbers against the spreader lights, the bow light and the
-  masthead light, without pairing them off.
+- **Where do the bow and spreader negatives go from terminal 5?** The old
+  diagram draws no wire onward from it.
 
 ## Old hand notes on the mast and bow lights
 
 Transcribed from the owner's old handwritten notes; not checked against the boat.
-The notes also have a numbered diagram, not yet transcribed.
 
-> cables no 2,3,4,5: spready lts 1&2, bow lt mast head nav lt
+> Cables no. 2, 3, 4, 5: spreader lts. 1 & 2, bow lt. mast head nav lt.
 >
-> mast head nav. lt: Combination (Strobe, Anchor, Running)
+> Mast head nav. lt: Combination (Strobe, Anchor, Running)
 
 | Masthead unit | As noted |
 |---|---|
@@ -460,5 +462,42 @@ The notes also have a numbered diagram, not yet transcribed.
 | Model | Mars 3 |
 | Strobe | 40–60 flashes/minute |
 | Nav | 18 W |
-| Bow | 10 W |
+| Bow | 10 W; may mean the separate bow light |
 | Anchor | GE90 |
+
+### The terminal strip
+
+Six terminals, numbered from the top. The notes do not say where the strip is.
+*Wire #* is the circled number the notes key as "wire #".
+
+| Terminal | Wire # | Lands on it |
+|---|---|---|
+| 1 | 6, "bow lt." | bow light, white |
+| 2 | 7, "mast top lt." | masthead, white and red together |
+| 3 | 8 | port and starboard spreader lights, both whites |
+| 4 | 12 | wire 12 on both sides, no light |
+| 5 | none drawn | blacks of the bow light and both spreader lights |
+| 6 | 1, "(−)" | wire 1 on both sides, no light |
+
+Wires 6, 7 and 8 match the Bow, Anchor and Spreader breakers in
+[circuit-inventory.md](circuit-inventory.md#nav-desk-terminal-strips). Wires 1
+and 12 do not obviously match theirs.
+
+### The light cables
+
+All four are grey. The cable number is a guess from the order of the heading;
+the count of ties supports it for the first three.
+
+| Cable (*guess*) | Light | Ties | Conductors |
+|---|---|---|---|
+| 2 | spreader, port | 1 | white, black |
+| 3 | spreader, starboard | 2 | white, black |
+| 4 | bow | 3 | white, black |
+| 5 | masthead | none noted | white, red, green, black |
+
+The masthead cable's four conductors are doubled up into two:
+
+| Masthead terminal | At the masthead | At the lower end |
+|---|---|---|
+| + (aft) | drawn as white and white | white and red, to terminal 2 |
+| − (fwd) | green and black | green and black, each through an inline connector, then joined "to nav console"; not on the strip |
