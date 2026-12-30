@@ -20,9 +20,9 @@ The voltages and times here are calculated or guessed. The bench replaces them.
 |---|---|---|
 | Dry-bilge pump, its sponge, inlet and outlet hoses | all | same hose length and lift as on the boat |
 | Tub, bucket, water from the mooring or the bilge | all | tap water can conduct better and flatter the probe |
-| Bench supply, 12.9 V, limit 5 A | 1, 3 | |
-| 4 A fuse in a holder | 1, 3 | the pump's label asks for 4 A |
-| Multimeter with a 10 A range | 1 | |
+| Bench supply, 12.9 V, limit 5 A | all | |
+| 4 A fuse in a holder | all | the pump's label asks for 4 A |
+| Multimeter with a 10 A range | all | |
 | ESP32-WROOM-32 board, USB cable, half-size breadboard, jumpers | 2, 3 | not a WROVER: it uses GPIO 16 itself |
 | Two matching metal rods, two alligator clip leads | 2, 3 | titanium if you have it; any matching pair will do |
 | Resistors: 220 kΩ × 1, 10 kΩ × 3, 470 kΩ × 1 | 2 | test 3 needs one more 10 kΩ |
@@ -102,8 +102,9 @@ Open [bench-sketch.ino](bench-sketch/bench-sketch.ino) in the Arduino IDE,
 choose "ESP32 Dev Module", and upload. Set the Serial Monitor to 115200. It
 prints a line every second.
 
-**Use this sketch, not the midship firmware.** That firmware expects a different
-probe circuit, where wet reads *high*. On this one it would take dry for wet.
+**Use this sketch, not the midship firmware.** A guess, not checked
+against symphony-sensesp: that firmware expects a different probe circuit,
+where wet reads *high*. If so, on this one it would take dry for wet.
 
 ### Check it, then measure
 

@@ -22,7 +22,7 @@ const uint32_t CHECK_EVERY_S = 120; // automatic mode
 
 const uint8_t INA = 0x40;
 
-bool pumpOn = false, automatic = false;
+bool pumpOn = false, automatic = false, probeMustDry = false;
 uint32_t startedMs = 0, lowSinceMs = 0, lastCheckMs = 0, lastPrintMs = 0;
 
 bool inaWrite(uint8_t reg, uint16_t value) {
@@ -98,6 +98,8 @@ void loop() {
     uint32_t ran = now - startedMs;
     if (isnan(amps)) {
       setPump(false, "current sensor lost");
+    } else if (amps < -0.2f) {
+      setPump(false, "current negative: swap the sensor's IN+ and IN-");
     } else if (ran >= MAX_RUN_S * 1000) {
       setPump(false, "time limit");
     } else if (amps >= DRY_BELOW_A || ran < PRIME_S * 1000) {
@@ -106,11 +108,14 @@ void loop() {
       lowSinceMs = now;
     } else if (now - lowSinceMs >= LOW_HOLD_S * 1000) {
       setPump(false, "current low");
+      probeMustDry = true;  // no automatic restart until the probe reads dry
     }
     lastCheckMs = now;  // the wait starts when the pump stops
   } else if (automatic && now - lastCheckMs >= CHECK_EVERY_S * 1000) {
     lastCheckMs = now;
-    if (readProbeVolts() < WET_BELOW_V) startPump("probe wet");
+    float v = readProbeVolts();
+    if (v >= WET_BELOW_V) probeMustDry = false;
+    else if (!probeMustDry) startPump("probe wet");
   }
 
   if (now - lastPrintMs >= 1000) {
