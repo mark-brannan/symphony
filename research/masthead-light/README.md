@@ -66,12 +66,15 @@ lands on the strip's (−) terminal, so both may have been switched.
 The first scheme can also read as reversed polarity: a meter across the two
 wires changes sign when + moves from one to the other.
 
-## The test that settles it
+## The test from the foot of the mast
 
-From the foot of the mast, with no climb. Disconnect both of the light's
+No climb needed. Disconnect both of the light's
 conductor pairs from the boat first: white and red at terminal 2, green and
 black at their inline connectors. Use a 12 V battery with a 5 A fuse at its +.
-The light must still work, and LED bulbs may not.
+Read the current at each step as well as watching the light.
+
+**A light that comes on is proof; a dark one is not.** The bulbs are old and some
+may be burned out, and a corroded joint looks the same from below.
 
 | Step | Aft (white + red) | Forward (green + black) | Mast | Lights up if |
 |---|---|---|---|---|
@@ -81,10 +84,17 @@ The light must still work, and LED bulbs may not.
 | 4 | open | + | − | the mast is a return |
 | 5 | + | + | − | the third mode |
 
-Steps 1 and 2 dark or dim, with 3 to 5 bright, confirms the best guess. Dim would
-be two lamps in series, finding their return through each other. A blown fuse
-means that wire is joined straight to the other conductor in that step. Write down
-the mode and the brightness at each step.
+| Result | What it shows |
+|---|---|
+| Any lamp lit in 3 or 4, and that lamp dark or dim in 1 and 2 | the mast is the return, even if every other lamp is dead |
+| A lamp bright in 1 or 2 | the two wires carry that mode without the mast |
+| Dim in 1 or 2 | maybe two lamps in series, or a poor joint (*guess*) |
+| Dark, no current | dead bulb, open joint or wrong hookup; cannot tell which |
+| Everything dark, no current | nothing about the scheme; check the bulbs at the masthead |
+| Fuse blows | a short between the conductors used in that step |
+
+Only step 5 can show the third mode. If the strobe is dead it may add nothing to
+the running light, so a plain result there does not rule the mode out.
 
 An ohmmeter alone cannot settle it: a cold 18 W bulb reads about 1 Ω, close to a
 dead short.
@@ -92,12 +102,15 @@ dead short.
 ## What it means for the circuit
 
 The drawn relay, K1, swaps the pair, so it can give +− and −+ but never + on
-both. If the test confirms the best guess, K1 cannot reach the third mode.
+both. If the best guess holds, K1 cannot reach the third mode.
 
-Recommended then: replace K1 with two single-pole changeover relays, one per
-wire, each resting on − and moving its wire to +. CH2 works one and the spare
-CH3 the other. That gives all four states, so it suits either scheme. It still
-needs the mast bonded to the boat's negative.
+| Test shows | Circuit |
+|---|---|
+| the mast is the return | no relay: CH1 feeds one wire, CH2 the other, both on for the third mode |
+| reversal without the mast | K1 as drawn |
+| both work, or still unclear | two single-pole changeover relays, one per wire, each resting on − and moving its wire to +; CH2 works one, CH3 the other. This gives all four states |
+
+A mast return needs the mast joined to the boat's negative.
 
 ## What else is published
 
