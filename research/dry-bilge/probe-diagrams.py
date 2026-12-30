@@ -213,29 +213,33 @@ def install():
 
 def wiring():
     b = [txt(30, 38, "Probe to the midship ESP32", 22, weight="bold"),
-         txt(30, 62, "Four resistors and one capacitor at the board; one resistor down in the probe.", 14, fill=MUTE)]
+         txt(30, 62, "Four resistors and three capacitors at the board; one resistor down in the probe.", 14, fill=MUTE)]
 
     def res(x, y, name, val):
         return rect(x - 34, y - 11, 68, 22, "#ffffff", sw=2) + txt(x, y - 18, name + "  " + val, 13, "middle", weight="bold")
     b += [rect(20, 90, 610, 370, "#fafbfc", "#9aa0a6", 1.5, 8, "stroke-dasharray='7 5'"),
           txt(34, 482, "on the midship board", 13, fill=MUTE),
           rect(40, 110, 130, 330, "#e8f0fe", sw=2, rx=6), txt(105, 138, "ESP32", 17, "middle", weight="bold")]
-    ya, ys, yb, yg = 190, 270, 350, 420
-    for y, p in ((ya, "GPIO 16"), (ys, "GPIO 34"), (yb, "GPIO 17"), (yg, "GND")):
+    ya, ys, yb = 190, 270, 350
+    for y, p in ((ya, "GPIO 16"), (ys, "GPIO 34"), (yb, "GND")):
         b.append(txt(160, y + 5, p, 14, "end"))
-    xn = 380
+    xn, xc = 350, 318
     blue = "#1a56c4"
+
+    def series_cap(x, y, name):
+        return (rect(x - 5, y - 6, 10, 12, "#fafbfc", "none", 0)
+                + line([(x - 5, y - 16), (x - 5, y + 16)], INK, 3)
+                + line([(x + 5, y - 16), (x + 5, y + 16)], INK, 3)
+                + txt(x, y - 24, name + "  10 µF", 13, "middle", weight="bold"))
     b += [line([(170, ya), (xn, ya)], blue, 2.5), line([(170, ys), (xn, ys)], blue, 2.5),
           line([(xn, ya), (xn, ys)], blue, 2.5), line([(xn, ya), (600, ya)], WIRE_A, 2.5),
           line([(170, yb), (600, yb)], WIRE_B, 2.5), dot(xn, ya, 5, blue),
-          res(265, ya, "R1", "100 kΩ"), res(265, ys, "R4", "10 kΩ"), res(490, ya, "R2", "10 kΩ"),
-          res(490, yb, "R3", "10 kΩ")]
-    xc = 335
-    b += [dot(xc, ys, 5, blue), line([(xc, ys), (xc, 300)], blue, 2.5),
-          line([(xc - 15, 300), (xc + 15, 300)], INK, 3), line([(xc - 15, 308), (xc + 15, 308)], INK, 3),
-          line([(xc, 308), (xc, 342)], INK, 2.5),
-          "<path d='M%g,342 a8,8 0 0 1 0,16' fill='none' stroke='%s' stroke-width='2.5'/>" % (xc, INK),
-          line([(xc, 358), (xc, yg), (170, yg)], INK, 2.5), txt(xc + 24, 310, "C1  10 nF", 13, weight="bold")]
+          res(245, ya, "R1", "220 kΩ"), res(245, ys, "R4", "10 kΩ"), res(430, ya, "R2", "10 kΩ"),
+          res(430, yb, "R3", "10 kΩ"), series_cap(535, ya, "C2"), series_cap(535, yb, "C3")]
+    b += [dot(xc, ys, 5, blue), line([(xc, ys), (xc, 305)], blue, 2.5),
+          line([(xc - 15, 305), (xc + 15, 305)], INK, 3), line([(xc - 15, 313), (xc + 15, 313)], INK, 3),
+          line([(xc, 313), (xc, yb)], INK, 2.5), dot(xc, yb, 5, INK),
+          txt(xc + 22, 314, "C1  10 nF", 13, weight="bold")]
     for y, n in ((ya, "A"), (yb, "B")):
         b += [rect(600, y - 14, 28, 28, "#ffffff", sw=2), txt(614, y + 5, n, 14, "middle", weight="bold")]
     b += [txt(614, 128, "screw or lever\nterminals", 13, "middle", MUTE)]
@@ -250,15 +254,14 @@ def wiring():
         b.append(rect(x - 6, 400, 12, 46, METAL))
     b += ["<path d='M745,432 q25,-10 50,0 t50,0 t50,0 t60,0 L955,470 L745,470 Z' fill='%s' opacity='.7'/>" % WATER,
           txt(850, 490, "bilge water joins A to B", 13, "middle")]
-    b += [txt(30, 530, "What GPIO 34 reads  (calculated, GPIO 17 high and GPIO 16 low)", 15, weight="bold")]
+    b += [txt(30, 530, "What GPIO 34 reads  (calculated, GPIO 16 high)", 15, weight="bold")]
     x0, sc, y = 60, 250, 575
-    zones = [(0, .25, "#f3b8b5", "cable broken"), (.25, 1.1, "#e6e8eb", "dry"),
-             (1.1, 1.5, "#f7e3a8", "damp"), (1.5, 3.3, WATER, "wet")]
+    zones = [(0, 1.16, WATER, "wet"), (1.16, 1.8, "#f7e3a8", "damp"),
+             (1.8, 2.9, "#e6e8eb", "dry"), (2.9, 3.3, "#f3b8b5", "broken")]
     for a, c, col, n in zones:
-        b += [rect(x0 + a * sc, y, (c - a) * sc, 34, col, "#ffffff", 1)]
-        if n != "cable broken":
-            b.append(txt(x0 + (a + c) / 2 * sc, y + 22, n, 14, "middle", weight="bold"))
-    for v, n in ((0, "0 V\nbroken"), (.56, "0.56 V\nbone dry"), (1.5, "1.5 V\nwet line"), (2.71, "2.7 V\nsalt water")):
+        b += [rect(x0 + a * sc, y, (c - a) * sc, 34, col, "#ffffff", 1),
+              txt(x0 + (a + c) / 2 * sc, y + 22, n, 14, "middle", weight="bold")]
+    for v, n in ((.3, "0.3 V\nsalt water"), (1.16, "1.2 V\nwet line"), (2.28, "2.3 V\nbone dry"), (3.3, "3.3 V\ncable broken")):
         b += [line([(x0 + v * sc, y - 6), (x0 + v * sc, y + 42)], INK, 2), txt(x0 + v * sc, y + 60, n, 13, "middle")]
     save("probe-wiring.svg", 960, 675, b)
 

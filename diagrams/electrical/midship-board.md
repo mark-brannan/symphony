@@ -158,6 +158,9 @@ volts, which is an alarm.
 - The dry-bilge pump's trigger settings. It runs on a daily timer and a
   two-contact probe, both on this board:
   [research/dry-bilge](../../research/dry-bilge/README.md).
+- Enclosure and terminal layout for the whole board: switched 12 V and the
+  [bilge probe's terminals](../../research/dry-bilge/README.md#at-the-board)
+  share one sealed enclosure.
 - Whether P3 has a pressure switch. Check on the bench.
 - The nav-light open questions (masthead legs, two legs hot at once, ESP32
   dedicated or shared) carry over from

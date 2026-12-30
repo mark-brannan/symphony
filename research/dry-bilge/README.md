@@ -8,8 +8,8 @@ is below the level a float would catch.
 
 2026-12-30: a timer and a two-contact probe, both on the
 [midship ESP32](../../diagrams/electrical/midship-board.md). The probe is built
-from leftover 1/2 in PEX and titanium rod, for now. The build may change once
-work starts; 316 round stock is on hand (see [Using other rod](#using-other-rod)).
+from leftover 1/2 in PEX and titanium rod. The rods are titanium only. The build
+may change once work starts.
 
 Nothing here has been built or tested. Voltages are calculated. Times and
 thresholds are guesses to tune.
@@ -28,9 +28,9 @@ The timer and the probe check each other, so a failure in either one shows:
 
 | Seen | Means | The board |
 |---|---|---|
-| Probe reads 0 V | cable or crimp broken | raises an alarm; the daily run carries on |
+| Probe reads 3.3 V | cable or crimp broken | raises an alarm; the daily run carries on |
 | Daily run finds water, probe says dry | probe fouled or set too high | raises an alarm |
-| Probe says wet, pump current says dry, twice running | film of salt or grime across the tips | raises an alarm and ignores the probe until it is cleaned |
+| Probe says wet, pump current says dry, twice running | film of salt or grime across the tips | raises an alarm and ignores the probe until it next reads dry; the daily run carries on |
 
 This rests on wet and dry current being clearly different on this pump. That
 has to be measured first, with a multimeter on its 10 A range: pump in a
@@ -52,7 +52,7 @@ probe starts the pump, and the time limits stop it.
 | 470 kΩ resistor, 1/4 W, with leads | 1 | not priced |
 | Epoxy, slow-setting and thin enough to inject | about 15 mL | not priced |
 | Syringe, 10 mL, blunt tip that fits a 3/16 in hole | 1 | not priced |
-| At the board: 10 kΩ × 3, 100 kΩ × 1, 10 nF × 1 | | not priced |
+| At the board: 10 kΩ × 3, 220 kΩ × 1, 10 nF × 1, 10 µF 50 V ceramic × 2 | | not priced |
 
 Tools: drill with 3/16 in and 5/64 in bits, crimper, hacksaw, sandpaper,
 multimeter, packing tape, modelling clay, a scrap block of wood at least
@@ -105,16 +105,16 @@ Epoxy cannot be relied on to stick to PEX. The hardened plugs in the four holes
 hold the core in place instead. If water creeps between the epoxy and the pipe
 it reaches nothing, because the rods, crimps and wires are inside the epoxy.
 
-### Using other rod
+### Using thicker rod
 
-| Rod | What changes |
+| Titanium rod | What changes |
 |---|---|
-| 1/16 in 316 | nothing in the build; it may pit over time, most likely where it enters the epoxy |
-| 3/32 in, either metal | 12-10 AWG butt connectors, 7/64 in holes in the block |
+| 3/32 in | 12-10 AWG butt connectors, 7/64 in holes in the block |
 | 1/8 in or thicker | too tight for two crimps in 1/2 in PEX; go up to 3/4 in PEX, and dry-fit first |
 
-Both rods must be the same metal. Two different metals in salt water make a
-small battery, which corrodes one of them.
+Both rods must be titanium. Stainless can corrode where it enters the epoxy, and
+two different metals in salt water make a small battery, which corrodes one of
+them.
 
 ## Fitting it
 
@@ -124,34 +124,51 @@ small battery, which corrodes one of them.
    the sponge. A damp sponge touching the tips would read wet all the time.
 2. Stand the tips on two stacked quarters, tie the PEX to something fixed with
    two cable ties, and take the quarters away.
-3. Run the cable to the board with a dip in it, so water drips off before it
-   gets there. No splices in the bilge.
+3. Run the cable to the board with no splices in the bilge, and into the
+   enclosure through a cable gland.
 
 To clean it, wipe the tips and rinse with fresh water. To replace it, undo two
 terminals at the board.
+
+## At the board
+
+The probe shares a sealed enclosure (IP6x) with switched 12 V circuits, and
+those come first when the terminals are laid out. The enclosure keeps the
+terminals dry; nothing here relies on a drip loop.
+
+If salt damp does get in, a film from a 12 V terminal to a probe terminal
+corrodes the 12 V one. The capacitors cannot stop that, and the readings may not
+show it. Looking does: whenever the probe is cleaned, open the enclosure and
+check for damp, and for green or white deposits on the terminals.
 
 ## Wiring
 
 ![Wiring](probe-wiring.svg)
 
-- **Pins:** GPIO 16, 17 and 34 are free in the
+- **Pins:** GPIO 16 and 34 are free in the
   [pin map](../../diagrams/electrical/midship-board.md#pin-map). They become
-  final when the firmware takes them. GPIO 16 and 17 are free only on ESP32 modules without PSRAM.
-- **Each reading:** every 10 seconds, GPIO 17 goes high and 16 low for 10 ms, and
-  the board reads GPIO 34. Then the two swap for another 10 ms. Then both let go.
-- **Corrosion:** the swap cancels the plating effect of a one-way current, and
-  the most that can flow is 28 µA. Between readings the probe is connected to
-  nothing.
-- **Faults:** if a probe wire ever touches 12 V, R2 and R3 hold the current into
-  the ESP32 to about 1.2 mA, which a pin takes without harm.
+  final when the firmware takes them. GPIO 16 is free only on ESP32 modules
+  without PSRAM.
+- **Each reading:** every 10 seconds, GPIO 16 goes high for 10 ms, and the board
+  reads GPIO 34 at the end of it. Then GPIO 16 goes low and stays low until the
+  next reading.
+- **Corrosion:** C2 and C3 block any steady current through the probe, whether
+  from a pin stuck high or from stray 12 V in the bilge. What each reading sends
+  out, at most 15 µA for 10 ms, comes back when GPIO 16 goes low.
+- **Grounded water:** bilge water may touch metal tied to battery negative. The
+  probe still reads wet, because water pulls GPIO 34 down either way.
+- **Faults:** if a probe wire ever touches 12 V, a pulse under 1 mA reaches the
+  ESP32, then C2 and C3 block the rest. A capacitor that fails open reads as a
+  broken cable. One that fails shorted does not show.
 
 | Across the tips | GPIO 34 reads |
 |---|---|
-| cable broken | 0 V |
-| nothing | 0.56 V |
-| 127 kΩ, the "wet" line | 1.5 V |
-| 20 kΩ | 2.4 V |
-| 2 kΩ | 2.7 V |
+| cable broken | 3.3 V |
+| nothing | 2.3 V |
+| 127 kΩ, the "wet" line | 1.2 V |
+| 20 kΩ | 0.5 V |
+| 2 kΩ | 0.3 V |
+| water grounded to battery negative | about 0.2 V |
 
 The "wet" line is a setting. Set it from readings taken in the bilge: tips
 wiped dry, tips just out of the water, tips in it.
