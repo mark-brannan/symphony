@@ -142,10 +142,12 @@ and a fresh look at the whole gate network.
 
 ### Why high-side, and why a MOSFET
 
-Switching the +12 V leg rather than the negative leg leaves every fixture's (the masthead
-unit's aside) negative permanently bonded to the common negative bus. That matters here
-because masthead fixtures often ground through mast hardware and because a
-low-side switch leaves the fixture's negative sitting at +12 V, through the
+Switching the +12 V leg rather than the negative leg leaves every fixture except the
+masthead unit with its negative permanently bonded to the common negative bus.
+The masthead unit is the exception because K1 swaps its pair, so its negative
+goes only to K1 — and whether it grounds through mast hardware is an open
+question (see below), since if it does, reversing K1 is a short. That matters
+here because a low-side switch leaves the fixture's negative sitting at +12 V, through the
 lamp, whenever the light is off — an invitation to galvanic mischief and to
 confusing meter readings.
 
