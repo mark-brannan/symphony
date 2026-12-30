@@ -11,8 +11,8 @@ is below the level a float would catch.
 from leftover 1/2 in PEX and titanium rod. The rods are titanium only. The build
 may change once work starts.
 
-Nothing here has been built or tested. Voltages are calculated. Times and
-thresholds are guesses to tune.
+Nothing here has been built or tested; the [bench test](bench-test.md) comes
+first. Voltages are calculated. Times and thresholds are guesses to tune.
 
 ## How it runs
 
