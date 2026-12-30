@@ -22,13 +22,19 @@
   ansible.builtin.assert:
     that:
       - rtc_read.rc == 0
+      # hctosys is set once at RTC registration: it says whether the clock held
+      # a valid time at this boot, not now. A 0 beside a good cell voltage means
+      # no valid time at boot; it clears on the next reboot after chrony syncs.
       - rtc_read.stdout_lines[0] == '1'
       # A CR2032 is not rechargeable: dtparam=rtc_bbat_vchg must stay unset.
       - rtc_read.stdout_lines[1] | int == 0
       # Microvolts. 2.5 V is the least the CM5 datasheet allows on VBAT.
       - rtc_read.stdout_lines[2] | int >= 2500000
     success_msg: "{{ rtc_report }}"
-    fail_msg: "{{ rtc_report }}"
+    fail_msg: >-
+      {{ rtc_report }}. If the set-at-boot value is 0 and the coin cell is
+      good, the clock had no valid time at this boot: reboot after chrony has
+      synced and rerun, rather than replacing the cell.
   vars:
     rtc_report: >-
       {{ 'set the clock at boot: ' ~ rtc_read.stdout_lines[0]
