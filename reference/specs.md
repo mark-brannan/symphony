@@ -16,6 +16,9 @@
 - Molded depth: 8.7 ft
 - Mast height from DWL: 54.5 ft
 - Displacement: 26,500 lb
+- Ballast: 9,800 lb
+- Fuel capacity: 90 US gal
+- Water capacity: 135 US gal
 - Gross tonnage: 15
 - Net tonnage: 13
 - Hull material: FRP
