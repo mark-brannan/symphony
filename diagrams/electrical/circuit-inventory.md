@@ -85,7 +85,7 @@ right, is not yet traced.
 | 21–23 | black | negatives |
 | 24 | | main negative: house bank → SmartShunt; shunt input side → engine block |
 
-### Terminal board and coax joint by the forward water tank
+### Terminal board by the forward water tank
 
 Transcribed from the owner's old handwritten notes; not checked against the
 boat. The board carries the black cable, "wind speed & direction". Ten
@@ -103,8 +103,8 @@ terminals, counted from aft, looking down:
 | 9 | yellow | not connected ("N.C.") |
 | 10 | | empty |
 
-The VHF coax has an inline joint near the same tank, between the radio and the
-masthead antenna.
+The VHF antenna coax also has an inline joint near this tank. The antenna is not
+connected.
 
 ## Existing circuits not on the breaker panel
 

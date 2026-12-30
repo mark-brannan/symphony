@@ -431,12 +431,13 @@ its holder, a bus bar, and a TVS across the board's 12 V input.
   allocated on the assumption of three; a fourth would need a channel and a
   conductor. This does not gate the board — spare legs cost one channel each —
   but it does gate the firmware and the mast cable.
-- **How does the existing masthead unit select its mode?** The
-  [old hand notes](#old-hand-notes-on-the-mast-and-bow-lights) name three
-  functions (strobe, anchor, running) but draw only two terminals on the unit,
-  one + and one −. That conflicts with the separately powered legs assumed
-  above. If the mode is set by reversing polarity (a guess), high-side switches
-  alone cannot select it. Look at the unit, or at its switch at the nav console.
+- **Which polarity gives which masthead mode, and what gives the third?** The
+  existing light stays, and the switching is designed around it (owner,
+  2026-12-30). It has two terminals, one + and one −
+  ([old hand notes](#old-hand-notes-on-the-mast-and-bow-lights)), and the owner
+  recalls reversed polarity for some modes. So the three powered legs described
+  above do not fit it: high-side switches alone cannot reverse a pair, and its
+  negative cannot be shared with other lights.
 - **Is "running" a tricolour?** The notes do not say.
 - **What does that fixture do if two legs are hot at once?** Worth establishing
   on the bench, because the bypass block makes it reachable by hand. If the
@@ -501,3 +502,10 @@ The masthead cable's four conductors are doubled up into two:
 |---|---|---|
 | + (aft) | drawn as white and white | white and red, to terminal 2 |
 | − (fwd) | green and black | green and black, each through an inline connector, then joined "to nav console"; not on the strip |
+
+### The old switching, removed
+
+From the owner's memory, 2026-12-30. A selector at the nav console worked an
+electromagnetic relay, possibly latching, with several contacts. Small
+incandescent indicator lamps sat inline with the lights. Most of this wiring has
+been removed. Incandescent indicators are not wanted on the new circuits.
