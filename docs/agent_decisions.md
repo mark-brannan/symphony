@@ -138,3 +138,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t062103z
 - Raise only the two floors that sat below the versions the 12-26 report picked: Freeboard 3.6.1, PostgSail 0.6.1 Undo: put ^3.4.1 and ^0.6.0 back in signalk/package.json (https://github.com/mark-brannan/claude_prompts_scratch/blob/main/state/global/research/2026-12-26-boat-questions-stale-data-plugin-majors.md) (no PR, branch main)
+
+### 20261230t063013z
+- The two boat pins wait for the dock test; the pins file lists versions proven on the card Undo: add signalk-postgsail 0.6.1 and @signalk/freeboard-sk 3.6.1 to host/halos/signalk-plugin-pins.txt now ([#239](https://github.com/mark-brannan/symphony/pull/239))
