@@ -78,16 +78,21 @@ third mode:
   branch fuse. At rest it gives normal polarity.
 - **K1 moves only while CH1 is off**, so its contacts never break the lamp
   current. This is a firmware rule.
-- **CH3 is spare**, held for a second relay if the light needs + on both wires.
+- **CH3 is spare.** What + on both wires would take depends on
+  [the test](../../research/masthead-light/README.md#what-it-means-for-the-circuit).
 - **The masthead negative goes only to K1.** Join it to another light's negative
   and reversing K1 blows F1.
-- **Check that neither terminal is joined straight to the mast** before reversing
-  it; if one is, reversing K1 is a short circuit. A return through the lamps to
-  the mast is not a short.
+- **Check that neither terminal is joined straight to the mast** before powering
+  the light at all. If one is, and the mast is bonded to negative, one polarity is
+  a short circuit: the aft terminal shorts with K1 at rest, the forward one with
+  K1 reversed. A return through the lamps to the mast is not a short.
 
 **By hand, with the ESP32 dead:** a bypass fuse in CH1 gives normal polarity;
-fuses in CH1 and CH2 give reversed. Fit CH2's first. Neither combination
-energises two modes at once.
+fuses in CH1 and CH2 give reversed. Fit CH2's first and pull it last. Neither
+combination energises two modes at once.
+
+**With the ESP32 running,** it must not move K1 while CH1's bypass fuse is in,
+because it cannot turn CH1 off. Pull that fuse first.
 
 This is drawn in parallel with working out the old switching from the owner's
 photos. Either may change the other.
@@ -147,8 +152,8 @@ and a fresh look at the whole gate network.
 Switching the +12 V leg rather than the negative leg leaves every fixture except the
 masthead unit with its negative permanently bonded to the common negative bus.
 The masthead unit is the exception because K1 swaps its pair, so its negative
-goes only to K1. Reversing K1 is a short only if one of the unit's terminals is
-joined straight to the mast, which is [not yet checked](#open-questions).
+goes only to K1. A terminal joined straight to the mast would make one of the two
+polarities a short, which is [not yet checked](#open-questions).
 
 High-side matters because a low-side switch leaves the fixture's negative
 sitting at +12 V, through the lamp, whenever the light is off — an invitation to
@@ -418,7 +423,8 @@ Beyond the enclosure, terminals and the board itself:
 | — | *option B:* 100 kΩ + 22 kΩ to an ADC pin |
 
 Shared across the board: the ESP32, a 12 V → 5 V buck converter, F-LOGIC and
-its holder, a bus bar, and a TVS across the board's 12 V input.
+its holder, a bus bar, relay K1 with its flyback diode (D2), and a TVS across
+the board's 12 V input.
 
 ## Open questions
 
@@ -433,7 +439,7 @@ its holder, a bus bar, and a TVS across the board's 12 V input.
 - **Is "running" a tricolour?** It is on the same maker's
   [Mars-1](../../research/masthead-light/README.md#what-else-is-published). Not
   confirmed for this light.
-- **Is either masthead terminal joined straight to the mast?** Reversing it
+- **Is either masthead terminal joined straight to the mast?** Powering it
   depends on this.
 - **Will LED bulbs work in it?** A bulb that takes one polarity stays dark in the
   other.
@@ -481,15 +487,14 @@ and 12 do not obviously match theirs.
 
 ### The light cables
 
-All four are grey. The cable number is a guess from the order of the heading;
-the count of ties supports it for the first three.
+All four are grey.
 
-| Cable (*guess*) | Light | Ties | Conductors |
-|---|---|---|---|
-| 2 | spreader, port | 1 | white, black |
-| 3 | spreader, starboard | 2 | white, black |
-| 4 | bow | 3 | white, black |
-| 5 | masthead | none noted | white, red, green, black |
+| Light | Ties | Conductors |
+|---|---|---|
+| spreader, port | 1 | white, black |
+| spreader, starboard | 2 | white, black |
+| bow | 3 | white, black |
+| masthead | none noted | white, red, green, black |
 
 The masthead cable's four conductors are doubled up into two:
 

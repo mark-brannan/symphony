@@ -119,8 +119,10 @@ def block():
 
     for y, (cid, name, sub) in zip(ROWS, LIGHTS):
         row(y, cid, name, sub, True, "", ORA)
-        s.append(poly([(990, y), (XGND, y)], BLK))
-        s.append(dot(XGND, y, BLK))
+        # CH1's negative goes only to K1 and CH3 has no load, so neither gets a bus return
+        if cid not in ("CH1", "CH3"):
+            s.append(poly([(990, y), (XGND, y)], BLK))
+            s.append(dot(XGND, y, BLK))
 
     # CH8: dry-bilge pump, always-on bus, no bypass, S3 in the return
     row(Y8, "CH8", "P3 dry-bilge pump", "Amarine FLO-2202, 3.5 A max", False,
