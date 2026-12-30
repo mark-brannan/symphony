@@ -104,6 +104,14 @@ def samples():
     return out
 
 
+def trimmed(lines, boot):
+    """The newer half, plus the last row of the run before this one: `last run:`
+    reads it for as long as this boot lasts."""
+    half = lines[len(lines) // 2:]
+    last = next((x for x in reversed(lines) if len(f := x.split()) == 3 and f[1] != boot), None)
+    return half if last is None or last in half else [last, *half]
+
+
 def sample(now=None):
     v = number(halpid_values().get("V_in"))
     path = os.path.join(STATE_DIR, "samples")
@@ -111,7 +119,7 @@ def sample(now=None):
     try:
         if os.path.getsize(path) > MAX_LOG_BYTES:
             keep = read(path).splitlines(keepends=True)
-            write_durably(path + ".new", "".join(keep[len(keep) // 2:]), "w")
+            write_durably(path + ".new", "".join(trimmed(keep, boot_id())), "w")
             os.replace(path + ".new", path)
     except OSError:
         pass
@@ -179,18 +187,21 @@ def start():
         os.replace(path + ".new", path)
 
 
+def last_ping():
+    try:
+        return os.path.getmtime(LAST_PING)
+    except OSError:
+        return 0  # no ping yet this boot, so the low covers the whole boot
+
+
 def report():
     rows, boot = samples(), boot_id()
-    try:
-        since = os.path.getmtime(LAST_PING)
-    except OSError:
-        since = 0  # no ping yet this boot, so the low covers the whole boot
     up = read("/proc/uptime").split()
     booted = time.time() - float(up[0]) if up else 0
     boots = load("boots.json")
     previous = boots.get("previous") if boots.get("boot") == boot else None
     values = halpid_values()
-    power = power_line(values, rail_5v(), rows, boot, since)
+    power = power_line(values, rail_5v(), rows, boot, last_ping())
     # halpid answers but the sample timer has written nothing: without this, a
     # wrong binary path in its unit would show only after the next power cut.
     if values and not any(r[1] == boot for r in rows):
@@ -229,7 +240,7 @@ def stop():
     if url := ping_url():
         # /log, not /fail: a plain ping or a /fail lifts a paused check, so
         # pulling the power on purpose would page. The silence alarm follows.
-        body = f"last gasp: {why}\npower: {power_line(values, rail_5v(), [], '', 0)}\n"
+        body = f"last gasp: {why}\npower: {power_line(values, rail_5v(), samples(), boot_id(), last_ping())}\n"
         urllib.request.urlopen(url.rstrip("/") + "/log", data=body.encode(), timeout=5).close()
 
 

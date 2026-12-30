@@ -25,7 +25,8 @@ class Dir(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.dir = d.name
         for name, value in (("STATE_DIR", d.name), ("CONFIG", os.path.join(d.name, "config.json")),
-                            ("HALPID_SOCK", os.path.join(d.name, "sock"))):
+                            ("HALPID_SOCK", os.path.join(d.name, "sock")),
+                            ("LAST_PING", os.path.join(d.name, "last-ok"))):
             p = mock.patch.object(bp, name, value)
             p.start()
             self.addCleanup(p.stop)
@@ -117,6 +118,20 @@ class Samples(Dir):
         self.assertLess(os.path.getsize(os.path.join(self.dir, "samples")), bp.MAX_LOG_BYTES)
         self.assertEqual((bp.samples()[-1][0], bp.samples()[-2][0]), (99999, 89999))
 
+    def test_a_long_uptime_keeps_the_last_sample_of_the_run_before(self):
+        path = os.path.join(self.dir, "samples")
+        with open(path, "w") as f:
+            f.write(f"{T - 60} a 12.50\n{T} a 12.60\n")
+        for _ in range(2):  # trimmed twice
+            with open(path, "a") as f:
+                f.writelines(f"{T + i} b 12.70\n" for i in range(60, 30000))
+            with mock.patch.object(bp, "halpid_values", return_value={}), \
+                    mock.patch.object(bp, "boot_id", return_value="b"):
+                bp.sample(now=T + 30000)
+            self.assertLess(os.path.getsize(path), bp.MAX_LOG_BYTES)
+        self.assertEqual([r for r in bp.samples() if r[1] == "a"], [(T, "a", 12.6)])
+        self.assertIn("at 12.6 V, 2026-12-27 09:52Z", bp.last_run_line(bp.samples(), None, "b", T + 120, "a"))
+
 
 class Start(Dir):
     def start(self, boot):
@@ -186,6 +201,13 @@ class Stop(Dir):
         self.stop("1 shutdown.target start waiting\n2 poweroff.target start waiting", 2.1)
         self.assertEqual(self.got[0][0], "/uuid/log")
         self.assertIn("input power lost", self.got[0][1])
+
+    def test_the_last_gasp_gives_the_low_since_the_last_ping(self):
+        with open(os.path.join(self.dir, "samples"), "w") as f:
+            f.write(f"{T} b 9.40\n")
+        with mock.patch.object(bp, "boot_id", return_value="b"):
+            self.stop("shutdown.target reboot.target", 12.6)
+        self.assertIn("12.6 V in (low 9.4 since last ping)", self.got[0][1])
 
     def test_restarting_the_unit_sends_and_records_nothing(self):
         self.stop("1 boat-power-stop.service restart running", 12.6)
