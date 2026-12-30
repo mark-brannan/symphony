@@ -262,7 +262,7 @@ def compare(released, pr, package):
     for name in sorted(set(released) | set(pr), key=lambda n: (n != package, n)):
         a, b = released.get(name, MISSING), pr.get(name, MISSING)
         before, after = a["state"], b["state"]
-        if after in ABSENT and before not in ABSENT:
+        if after == "not loaded" and before != "not loaded" or after == "missing" and before not in ABSENT:
             changed.append((name, a, b, "GONE" if after == "missing" else "NOT LOADED", True))
         elif after == "error" and before != "error":
             changed.append((name, a, b, "NEW ERROR", True))
@@ -382,7 +382,8 @@ def test(args):
 
 def down(args):
     listed = json.loads(run(["docker", "compose", "ls", "-a", "--format", "json"]))
-    projects = [p["Name"] for p in listed if p["Name"].startswith("signalk-rig-")]
+    tagged = run(["docker", "image", "ls", "--format", "{{.Repository}}", "--filter", "reference=signalk-rig-*"]).split()
+    projects = sorted(p for p in {p["Name"] for p in listed} | set(tagged) if p.startswith("signalk-rig-"))
     if args.project:
         projects = [p for p in projects if p == args.project]
     for project in projects:
@@ -414,6 +415,10 @@ def main():
         return test(args) if args.command == "test" else down(args)
     except RigError as err:
         print(f"plugin_rig: {err}", file=sys.stderr)
+        return 2
+    except Exception:  # a crash is no verdict either; exit 1 would read as FAIL
+        import traceback
+        traceback.print_exc()
         return 2
 
 
