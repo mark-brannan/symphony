@@ -431,6 +431,9 @@ its holder, a bus bar, and a TVS across the board's 12 V input.
   allocated on the assumption of three; a fourth would need a channel and a
   conductor. This does not gate the board — spare legs cost one channel each —
   but it does gate the firmware and the mast cable.
+  The [old hand notes](#old-hand-notes-on-the-mast-and-bow-lights) name three
+  functions (strobe, anchor, running). They do not say which conductor feeds
+  which, or whether "running" is a tricolour.
 - **What does that fixture do if two legs are hot at once?** Worth establishing
   on the bench, because the bypass block makes it reachable by hand. If the
   answer is "damage" rather than "undefined," the labelling above stops being
@@ -438,3 +441,24 @@ its holder, a bus bar, and a TVS across the board's 12 V input.
 - Whether the ESP32 is dedicated to this board or already carries other
   sensors, which decides whether the GPIO-strapping constraint is a free choice
   or a scheduling problem.
+- **What do cable numbers 2–5 in the old hand notes refer to?** The notes list
+  four cable numbers against the spreader lights, the bow light and the
+  masthead light, without pairing them off.
+
+## Old hand notes on the mast and bow lights
+
+Transcribed from the owner's old handwritten notes; not checked against the boat.
+The notes also have a numbered diagram, not yet transcribed.
+
+> cables no 2,3,4,5: spready lts 1&2, bow lt mast head nav lt
+>
+> mast head nav. lt: Combination (Strobe, Anchor, Running)
+
+| Masthead unit | As noted |
+|---|---|
+| Maker | Asimow Engr. Co., Santa Monica 90404, 323-936-2444 |
+| Model | Mars 3 |
+| Strobe | 40–60 flashes/minute |
+| Nav | 18 W |
+| Bow | 10 W |
+| Anchor | GE90 |
