@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "Solace (Mark) Brannan" <markbrannan@gmail.com>
+Date: Tue, 29 Dec 2026 22:14:36 -0800
+Subject: [PATCH 2/2] fix: keep an alert that NWS has updated
+
+---
+ src/index.ts | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/index.ts b/src/index.ts
+index f0a49b6..6bd500a 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -482,7 +482,10 @@ export default function (app: any) {
+                   ]
+                 })
+               }
+-            } else if (alert.messageType === 'Alert') {
++            } else if (
++              alert.messageType === 'Alert' ||
++              alert.messageType === 'Update'
++            ) {
+               let method = defaulMethod
+               if (existing && existing.state !== 'normal') {
+                 method = existing.method
