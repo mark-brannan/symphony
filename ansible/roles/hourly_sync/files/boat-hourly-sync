@@ -18,6 +18,7 @@ sync_symphony() {
     git -C "$repo" fetch --quiet --prune origin 2>/dev/null ||
         { log "symphony: fetch failed (offline, or check the remote)"; return 0; }
     n=$(git -C "$repo" rev-list --count HEAD..origin/main 2>/dev/null || echo '?')
+    case "$n" in ''|*[!0-9]*) log "symphony: fetched; origin/main unreadable"; return 0 ;; esac
     [ "$n" != 0 ] || { log "symphony: fetched, current"; return 0; }
     branch=$(git -C "$repo" symbolic-ref -q --short HEAD || echo 'a detached HEAD')
     [ "$branch" = main ] ||
