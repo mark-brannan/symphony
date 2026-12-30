@@ -1,9 +1,8 @@
 # Adding a BLE sensor
 
 In `signalk/plugin-config-data/bt-sensors-plugin-sk.json`, per peripheral.
-An explicit `paths` block is required, and `params.pollFreq` too for a polled
-sensor such as the batteries; without them the sensor connects and publishes
-nothing, with no error anywhere.
+`params.pollFreq` and an explicit `paths` block are both required; without
+either the sensor connects and publishes nothing, with no error anywhere.
 Saving through the plugin's config UI writes both.
 
 ```json
