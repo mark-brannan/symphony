@@ -157,9 +157,10 @@ def shore(tree, now):
             volts = dig(dev, "acin", "voltage")
             if value_of(volts) is not None:
                 return f"{value_of(volts):.0f} V{old(volts, now)}"
-    state = dig(tree, "chargers", "VictronACCharger", "state")
-    if isinstance(dig(state, "value"), str):
-        return f"no AC volts, charger {state['value']}{old(state, now)}"
+    for dev in (dig(tree, "chargers") or {}).values():
+        state = dig(dev, "state")
+        if isinstance(dig(state, "value"), str):
+            return f"no AC volts, charger {state['value']}{old(state, now)}"
     return "absent"
 
 
@@ -176,7 +177,8 @@ def main():
     try:
         print(electrical() if sys.argv[1:] == ["electrical"] else report())
     except Exception as e:  # noqa: BLE001 -- the heartbeat prints whatever this says
-        print(f"unknown ({type(e).__name__})")
+        why = f"unknown ({type(e).__name__})"
+        print(f"house: {why}\nshore: {why}" if sys.argv[1:] == ["electrical"] else why)
     return 0
 
 

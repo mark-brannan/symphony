@@ -135,8 +135,8 @@ ping body every five minutes; only memory and disk can trip `/fail`. A failed
 
 **The ping carries power, and alarms on none of it.** Its `power`, `house` and
 `shore` lines show which supply was failing before a silence; `last run` says
-how the box went down the time before. On a HALPI2, a shutdown also sends one
-last ping to the check's `/log` address with the reason. That ping changes no
+how the box went down the time before. A shutdown also sends one last ping to
+the check's `/log` address with the reason. That ping changes no
 state, so a paused check stays paused and the silence alarm still does the
 alerting. It needs the router to outlive the box; when it does not, `last run`
 carries the same reason on the first ping back.
