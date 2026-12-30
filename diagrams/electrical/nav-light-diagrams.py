@@ -227,8 +227,10 @@ def block():
         s.append(box(780, y - 24, 210, 48, "#ffffff", ORA, 2.4, 5))
         s.append(txt(885, y - 3, name, 13, anchor="middle", weight="bold"))
         s.append(txt(885, y + 15, sub, 11.5, anchor="middle", fill=MUTE))
-        s.append(poly([(990, y), (XGND, y)], BLK))
-        s.append(dot(XGND, y, BLK))
+        # CH1's negative goes only to K1 and CH3 has no load, so neither gets a bus return
+        if cid not in ("CH1", "CH3"):
+            s.append(poly([(990, y), (XGND, y)], BLK))
+            s.append(dot(XGND, y, BLK))
 
     # fuse-block groupings
     s.append(box(496, 178, 68, 680, "none", GRN, 2, 8, "7 5"))
