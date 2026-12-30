@@ -491,13 +491,13 @@ After an `ansible/` converge, confirm earlyoom is running (expect `active`):
 systemctl is-active earlyoom
 ```
 
-On a HALOS card `boat-hourly-sync.timer` pulls `~/symphony` hourly, fast-forward
-only; on `symphony-pi` it still only fetches. It deploys nothing: the steps above still apply a change. The heartbeat body carries its
-drift line; `ahead`, `diverged` or any `stashed` count needs a person.
+`boat-hourly-sync.timer` fetches hourly and never merges; the heartbeat body
+carries its drift line. `behind` is normal; `ahead`, `diverged` or any
+`stashed` count needs a person before you pull.
 
 ```bash
 systemctl status boat-hourly-sync.timer                  # active, and a next run scheduled
-journalctl -t boat-hourly-sync -n 5 --no-pager -o cat   # HALOS: symphony: pulled N, or current; `not pulled:` names why. symphony-pi: fetched, N behind origin/main
+journalctl -t boat-hourly-sync -n 5 --no-pager -o cat   # symphony: fetched, N behind origin/main
 sudo -u pi GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=20' git -C /home/pi/symphony fetch origin   # on `fetch failed`
 ~/.local/bin/dotfiles-sync.sh --status                  # dotfiles sync separately
 ```
