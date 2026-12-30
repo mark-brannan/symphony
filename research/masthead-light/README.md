@@ -113,6 +113,11 @@ both. If the best guess holds, K1 cannot reach the third mode.
 A mast return needs the mast joined to the boat's negative. With two relays, CH1's bypass fuse alone lights
 nothing: by hand it takes a second fuse, in CH2 or CH3.
 
+**The mast need not stay the return.** The old hand notes show four conductors in
+the masthead cable, doubled into two pairs. A guess: splitting one pair would free
+a conductor to carry the negative to the light's body. It needs a climb, and a
+check that all four conductors are sound.
+
 ## What else is published
 
 Read in search excerpts on 2026-12-30 and not confirmed against the pages. None
