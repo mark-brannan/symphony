@@ -1,0 +1,16 @@
+[Unit]
+Description=Say why this box is going down, while it still can
+# Units stop in reverse order, so this one stops while the network, DNS and
+# halpid are all still up.
+After=network.target nss-lookup.target NetworkManager.service systemd-resolved.service tailscaled.service halpid.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/boat-power start
+ExecStop=/usr/local/sbin/boat-power stop
+# halpid cuts the power about 10 s after a blackout shutdown starts.
+TimeoutStopSec=8
+
+[Install]
+WantedBy=multi-user.target

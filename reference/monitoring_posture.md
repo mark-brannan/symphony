@@ -133,6 +133,14 @@ temperature, throttling, clock offset and failed systemd units all travel in the
 ping body every five minutes; only memory and disk can trip `/fail`. A failed
 `signalk.service` reaches the crew only if someone opens a ping and reads it.
 
+**The ping carries power, and alarms on none of it.** Its `power`, `house` and
+`shore` lines show which supply was failing before a silence; `last run` says
+how the box went down the time before. A shutdown also sends one last ping to
+the check's `/log` address with the reason. That ping changes no
+state, so a paused check stays paused and the silence alarm still does the
+alerting. It needs the router to outlive the box; when it does not, `last run`
+carries the same reason on the first ping back.
+
 **Data stopping is covered for providers only.** Zones cannot express it, so
 the sole mechanism is `signalk-healthcheck`'s provider watch, live on
 `n2k-can0` since 2026-09-04. It covers the one provider the boat has; a
