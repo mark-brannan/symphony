@@ -58,9 +58,9 @@ v_clock=$(chronyc tracking 2>/dev/null | awk -F': *' '/^System time/ {print $2}'
 v_failed=$(systemctl list-units --state=failed --no-legend --plain 2>/dev/null | awk '{print $1}' | paste -sd, - || echo "unknown")
 [ -n "$v_failed" ] || v_failed="none"
 
-# Checkout drift, diagnostics only -- being behind origin is the normal state
-# of a boat that deploys deliberately, so it never alarms. Local refs only, so
-# no network work here; boat-hourly-sync.timer does the fetching. The fetch age
+# Checkout drift, diagnostics only -- being behind origin is normal for a boat
+# between uplinks, so it never alarms. Local refs only, so
+# no network work here; boat-hourly-sync.timer does the pulling. The fetch age
 # is what separates a failing fetch from a merely undeployed change.
 repo_state() {
     _dir=$1; _ref=$2; _fh=$3

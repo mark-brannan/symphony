@@ -91,6 +91,10 @@
     - role: front_door_cert
       when: front_door_cert_enabled | default(false)
       tags: [front_door_cert, network]
+    # Last: it only checks, so a flat coin cell stops no other role.
+    - role: rtc
+      when: rtc_builtin | default(false)
+      tags: [rtc]
 
   post_tasks:
     - name: memory headroom

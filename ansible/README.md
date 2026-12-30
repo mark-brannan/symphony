@@ -60,7 +60,7 @@ the role's `tasks/main.yml`, next to the task they explain.
 | `repo` | The checkout at `/home/pi/symphony` |
 | `host_files` | Runs `host/install.sh`, which still writes its own `INSTALL` array |
 | `ble_check` | The timer that restarts SignalK when its Bluetooth sensors go silent |
-| `hourly_sync` | The timer that fetches the checkout each hour, so drift is reported; never merges |
+| `hourly_sync` | The timer that fast-forwards the checkout to main each hour; deploys nothing |
 | `journald` | The system journal: kept across reboots, capped at 1 GB |
 | `watchdog` | The systemd hardware-watchdog manager settings |
 | `earlyoom` | The swap-livelock guard: kills one process before a card thrashes in zram |
@@ -70,6 +70,7 @@ the role's `tasks/main.yml`, next to the task they explain.
 | `monitoring` | Telegraf wiring and the per-card `/etc/boat-heartbeat.json` |
 | `signalk_container` | The HALOS compose override and unit drop-in for SignalK |
 | `front_door_cert` | A Let's Encrypt certificate for the front door; opt-in |
+| `rtc` | Nothing; checks the HALPI2's built-in real-time clock and its coin cell |
 
 Three orderings carry weight:
 
