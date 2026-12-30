@@ -1,23 +1,32 @@
 #!/bin/sh
-# Hourly fetch for the boat's checkouts. See RUNBOOK -> "Keeping the boat's
-# checkouts fresh". Add a step as another exit-0 function called at the bottom.
+# Hourly fast-forward of the boat's symphony checkout. See RUNBOOK ->
+# "Deploying a change to the boat". Add a step as another exit-0 function
+# called at the bottom.
 set -u
 
 log() { logger -t boat-hourly-sync "$*"; }
 
-# Fetch only. Deploying is a person running `git pull` and naming the compose
-# services to recreate; an unattended pull would move config out from under
-# running containers.
+# Moves files only: nothing here restarts a service or recreates a container,
+# so applying a change is still a deploy. Fast-forward only, and only on main;
+# git itself refuses when an incoming file has local edits. Anything it will
+# not move is logged and left alone, and the heartbeat reports the drift.
 sync_symphony() {
     repo=/home/pi/symphony
     [ -d "$repo/.git" ] || { log "symphony: no checkout at $repo, skipped"; return 0; }
-    if git -C "$repo" fetch --quiet --prune origin 2>/dev/null; then
-        n=$(git -C "$repo" rev-list --count HEAD..origin/main 2>/dev/null || echo '?')
-        log "symphony: fetched, ${n} behind origin/main"
+    # Never fails the unit: an offline boat is the expected case, and a
+    # failed unit would ping the heartbeat's /fail path.
+    git -C "$repo" fetch --quiet --prune origin 2>/dev/null ||
+        { log "symphony: fetch failed (offline, or check the remote)"; return 0; }
+    n=$(git -C "$repo" rev-list --count HEAD..origin/main 2>/dev/null || echo '?')
+    case "$n" in ''|*[!0-9]*) log "symphony: fetched; origin/main unreadable"; return 0 ;; esac
+    [ "$n" != 0 ] || { log "symphony: fetched, current"; return 0; }
+    branch=$(git -C "$repo" symbolic-ref -q --short HEAD || echo 'a detached HEAD')
+    [ "$branch" = main ] ||
+        { log "symphony: fetched, $n behind origin/main; not pulled: on $branch"; return 0; }
+    if out=$(git -C "$repo" merge --ff-only --quiet origin/main 2>&1); then
+        log "symphony: pulled $n, now at $(git -C "$repo" rev-parse --short HEAD)"
     else
-        # Never fails the unit: an offline boat is the expected case, and a
-        # failed unit would ping the heartbeat's /fail path.
-        log "symphony: fetch failed (offline, or check the deploy key)"
+        log "symphony: fetched, $n behind origin/main; not pulled: $(printf '%s' "$out" | tr '\n\t' '  ' | cut -c1-300)"
     fi
 }
 
