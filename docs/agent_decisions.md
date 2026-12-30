@@ -147,3 +147,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t063025z
 - signalk-noaa-weather patch: also keeps alerts NWS has updated, as a second patch file, since position filtering without it could hide a live warning Undo: delete 0002-keep-updated-alerts.patch and its test ([#240](https://github.com/mark-brannan/symphony/pull/240))
+
+### 20261230t074035z
+- The rtc role fails, rather than only reporting, on a flat coin cell; it runs last Undo: change the assert to a debug message ([#241](https://github.com/mark-brannan/symphony/pull/241))
