@@ -144,3 +144,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t063020z
 - signalk-noaa-weather patch: a blank Notification States means filter by the vessel's position, so no new setting, and the MD default is removed Undo: add a separate on/off setting ([#240](https://github.com/mark-brannan/symphony/pull/240))
+
+### 20261230t063025z
+- signalk-noaa-weather patch: also keeps alerts NWS has updated, as a second patch file, since position filtering without it could hide a live warning Undo: delete 0002-keep-updated-alerts.patch and its test ([#240](https://github.com/mark-brannan/symphony/pull/240))
