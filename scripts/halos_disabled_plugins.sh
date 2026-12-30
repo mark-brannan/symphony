@@ -14,6 +14,14 @@ EXPECT="signalk-container signalk-to-influxdb-v2-buffer signalk-notification-pla
 # shellcheck disable=SC2034  # read by the scripts that source this file
 CONFIG_EXPECT="${EXPECT// /.json|}.json|venus.json"
 
+# Deprecated npm name still installed on the boat beside its scoped successor.
+# Both register one plugin id and SignalK keeps whichever loads first, so the
+# card gets only the successor.
+# shellcheck disable=SC2034
+SUPERSEDED="signalk-to-noforeignland"
+# shellcheck disable=SC2034
+SUPERSEDED_BY="@noforeignland/signalk-to-noforeignland"
+
 # Build artifacts and machine state in .signalk: never copied to the card,
 # whichever script does the copy. package.json is handled by each caller.
 # shellcheck disable=SC2034

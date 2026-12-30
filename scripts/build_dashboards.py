@@ -161,6 +161,10 @@ def steps(*pairs):
 
 BASE = steps((None, TEXT))
 
+# One colour per series. Colouring by threshold instead draws every line in a
+# chart the same.
+PALETTE = {"mode": "palette-classic"}
+
 
 # --------------------------------------------------------------------------
 # QuestDB SQL query construction
@@ -172,6 +176,9 @@ BASE = steps((None, TEXT))
 # which QuestDB does not accept as a sample unit.
 # --------------------------------------------------------------------------
 AGG = {"mean": "avg", "max": "max", "min": "min", "sum": "sum", "last": "last"}
+
+# Series options for a compass direction: the average of 359 and 1 is 180.
+ANGLE = {"fn": "last"}
 
 
 def sql(measurement, conv=None, mode="series", field="value", self_only=True,
@@ -267,7 +274,10 @@ def GAUGE(title, measurement, conv=None, unit=U_NONE, w=4, h=6, decimals=1,
 
 def TS(title, series, unit=U_NONE, w=12, h=8, decimals=1, fill=10,
        thresholds=None, stack=False, points=False):
-    """series: list of (legend, measurement, conv) or (legend, measurement, conv, opts)."""
+    """
+    series: list of (legend, measurement, conv) or (legend, measurement, conv,
+    opts). A "unit" in opts puts that series on an axis of its own.
+    """
     return Panel("timeseries", title, w, h, series=series, unit=unit,
                  decimals=decimals, fill=fill, thresholds=thresholds,
                  stack=stack, points=points)
@@ -378,7 +388,10 @@ def _render(panel, x, y):
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
-                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "",
+                # An empty `fields` means numeric fields only, so a string
+                # value renders as "No data".
+                "reduceOptions": {"calcs": ["lastNotNull"],
+                                  "fields": "/^value$/" if k["string"] else "",
                                   "values": False},
                 "textMode": "value",
             },
@@ -414,9 +427,12 @@ def _render(panel, x, y):
                     fn=opts.get("fn", "mean"),
                     table=opts.get("table")),
                 ref))
+            properties = [{"id": "displayName", "value": legend}]
+            if "unit" in opts:
+                properties.append({"id": "unit", "value": opts["unit"]})
             overrides.append({
                 "matcher": {"id": "byFrameRefID", "options": ref},
-                "properties": [{"id": "displayName", "value": legend}],
+                "properties": properties,
             })
         fc = _field_config(k["unit"], k["decimals"], k["thresholds"], custom={
             "axisPlacement": "auto",
@@ -428,7 +444,9 @@ def _render(panel, x, y):
             "spanNulls": True,
             "stacking": {"group": "A",
                          "mode": "normal" if k["stack"] else "none"},
+            "thresholdsStyle": {"mode": "line" if k["thresholds"] else "off"},
         })
+        fc["defaults"]["color"] = PALETTE
         fc["overrides"] = overrides
         return {
             "type": "timeseries", "title": panel.title, "id": _pid(),
@@ -453,8 +471,11 @@ def _render(panel, x, y):
                 "properties": [{"id": "displayName", "value": legend}],
             })
         fc = _field_config(U_NONE, None, None, mappings=k["mappings"], custom={
-            "fillOpacity": 70, "lineWidth": 0,
+            # The border is what separates one state from the next.
+            "fillOpacity": 40, "lineWidth": 2,
         })
+        if not k["mappings"]:
+            fc["defaults"]["color"] = PALETTE
         fc["overrides"] = overrides
         return {
             "type": "state-timeline", "title": panel.title, "id": _pid(),
@@ -462,8 +483,9 @@ def _render(panel, x, y):
             "fieldConfig": fc,
             "options": {
                 "alignValue": "left",
+                # Without mappings the colour marks the row, not the state.
                 "legend": {"displayMode": "list", "placement": "bottom",
-                           "showLegend": True},
+                           "showLegend": bool(k["mappings"])},
                 "mergeValues": True,
                 "rowHeight": 0.9,
                 "showValue": "auto",
@@ -478,7 +500,8 @@ def _render(panel, x, y):
             "targets": [_target(sql_position(), fmt=FORMAT_TABLE)],
             "fieldConfig": _field_config(U_NONE, None, None),
             "options": {
-                "basemap": {"name": "Basemap", "type": "default"},
+                # Grafana's default basemap (CARTO) needs an API key.
+                "basemap": {"name": "Basemap", "type": "osm-standard"},
                 "controls": {"mouseWheelZoom": True, "showAttribution": True,
                              "showScale": True, "showZoom": True},
                 "layers": [{
@@ -579,29 +602,30 @@ ELECTRICITY = [
          w=3, h=6, decimals=1),
     STAT("Power", "electrical.batteries.house.power", None, U_WATT,
          w=3, h=6, decimals=0),
-    STAT("DC power (Cerbo)", "electrical.venus.dcPower", None, U_WATT,
+    STAT("Cerbo DC", "electrical.venus.dcPower", None, U_WATT,
          w=3, h=6, decimals=0),
     STAT("Time remaining", "electrical.batteries.house.capacity.timeRemaining",
-         None, U_SECONDS, w=4, h=6, decimals=0),
+         None, U_SECONDS, w=4, h=6, decimals=1),
     STAT("Consumed", "electrical.batteries.house.capacity.consumedCharge",
          CONV_COULOMB_TO_AH, U_AH, w=4, h=6, decimals=1),
 
     TS("House bank voltage", [("Voltage", "electrical.batteries.house.voltage", None)],
-       U_VOLT, w=12, h=8, decimals=2),
+       U_VOLT, w=12, h=10, decimals=2),
     TS("House bank current and power", [
-        ("Current (A)", "electrical.batteries.house.current", None),
-        ("Power (W)", "electrical.batteries.house.power", None),
-        ("Cerbo DC power (W)", "electrical.venus.dcPower", None),
-    ], U_NONE, w=12, h=8, decimals=1),
+        ("Current", "electrical.batteries.house.current", None, {"unit": U_AMP}),
+        ("Power", "electrical.batteries.house.power", None),
+        ("Cerbo DC power", "electrical.venus.dcPower", None),
+    ], U_WATT, w=12, h=10, decimals=1),
     TS("State of charge", [
         ("SOC", "electrical.batteries.house.capacity.stateOfCharge", CONV_RATIO_TO_PCT),
     ], U_PCT, w=12, h=8, decimals=0),
     TS("Discharge since full", [
-        ("Discharge since full (Ah)",
-         "electrical.batteries.house.capacity.dischargeSinceFull", CONV_COULOMB_TO_AH),
-        ("Discharged energy (Wh)",
+        ("Discharge since full",
+         "electrical.batteries.house.capacity.dischargeSinceFull",
+         CONV_COULOMB_TO_AH, {"unit": U_AH}),
+        ("Discharged energy",
          "electrical.batteries.house.capacity.dischargedEnergy", CONV_JOULE_TO_WH),
-    ], U_NONE, w=12, h=8, decimals=1),
+    ], U_WH, w=12, h=8, decimals=1),
 
     # 5C90 first, and 0146 second, because they are not peers: log entry
     # b6c7dfc identified 5C90 as the pack actually wired into the system (it
@@ -611,51 +635,51 @@ ELECTRICITY = [
     # pair invites reading the spare's numbers as half the house bank.
     pack_row("5C90"),
     STAT(pack_label("5C90", "SOC"), "electrical.batteries.5C90.capacity.stateOfCharge",
-         CONV_RATIO_TO_PCT, U_PCT, w=3, h=5, decimals=0, thresholds=SOC_STEPS),
+         CONV_RATIO_TO_PCT, U_PCT, w=4, h=5, decimals=0, thresholds=SOC_STEPS),
     STAT(pack_label("5C90", "voltage"), "electrical.batteries.5C90.voltage", None, U_VOLT,
-         w=3, h=5, decimals=2, thresholds=LIFEPO4_V_STEPS),
+         w=4, h=5, decimals=2, thresholds=LIFEPO4_V_STEPS),
     STAT(pack_label("5C90", "current"), "electrical.batteries.5C90.current", None, U_AMP,
-         w=3, h=5, decimals=1),
+         w=4, h=5, decimals=1),
     STAT(pack_label("5C90", "temp"), "electrical.batteries.5C90.temperature",
-         CONV_K_TO_F, U_F, w=3, h=5, decimals=1),
+         CONV_K_TO_F, U_F, w=4, h=5, decimals=1),
     STAT(pack_label("5C90", "cycles"), "electrical.batteries.5C90.cycles", None, U_SHORT,
-         w=3, h=5, decimals=0),
+         w=4, h=5, decimals=0),
     STAT(pack_label("5C90", "capacity"), "electrical.batteries.5C90.capacity.remaining",
-         CONV_COULOMB_TO_AH, U_AH, w=3, h=5, decimals=1),
+         CONV_COULOMB_TO_AH, U_AH, w=4, h=5, decimals=1),
     TS(pack_label("5C90", "cell voltages"), [
         ("Cell 0", "electrical.batteries.5C90.cell0.voltage", None),
         ("Cell 1", "electrical.batteries.5C90.cell1.voltage", None),
         ("Cell 2", "electrical.batteries.5C90.cell2.voltage", None),
         ("Cell 3", "electrical.batteries.5C90.cell3.voltage", None),
-    ], U_VOLT, w=12, h=8, decimals=3, fill=0, thresholds=CELL_V_STEPS),
+    ], U_VOLT, w=12, h=10, decimals=3, fill=0, thresholds=CELL_V_STEPS),
     STATE(pack_label("5C90", "protection and FETs"), [
         ("Protection", "electrical.batteries.5C90.protectionStatus"),
         ("FETs", "electrical.batteries.5C90.FETStatus"),
-    ], w=12, h=6),
+    ], w=12, h=10),
 
     pack_row("0146"),
     STAT(pack_label("0146", "SOC"), "electrical.batteries.0146.capacity.stateOfCharge",
-         CONV_RATIO_TO_PCT, U_PCT, w=3, h=5, decimals=0, thresholds=SOC_STEPS),
+         CONV_RATIO_TO_PCT, U_PCT, w=4, h=5, decimals=0, thresholds=SOC_STEPS),
     STAT(pack_label("0146", "voltage"), "electrical.batteries.0146.voltage", None, U_VOLT,
-         w=3, h=5, decimals=2, thresholds=LIFEPO4_V_STEPS),
+         w=4, h=5, decimals=2, thresholds=LIFEPO4_V_STEPS),
     STAT(pack_label("0146", "current"), "electrical.batteries.0146.current", None, U_AMP,
-         w=3, h=5, decimals=1),
+         w=4, h=5, decimals=1),
     STAT(pack_label("0146", "temp"), "electrical.batteries.0146.temperature",
-         CONV_K_TO_F, U_F, w=3, h=5, decimals=1),
+         CONV_K_TO_F, U_F, w=4, h=5, decimals=1),
     STAT(pack_label("0146", "cycles"), "electrical.batteries.0146.cycles", None, U_SHORT,
-         w=3, h=5, decimals=0),
+         w=4, h=5, decimals=0),
     STAT(pack_label("0146", "capacity"), "electrical.batteries.0146.capacity.remaining",
-         CONV_COULOMB_TO_AH, U_AH, w=3, h=5, decimals=1),
+         CONV_COULOMB_TO_AH, U_AH, w=4, h=5, decimals=1),
     TS(pack_label("0146", "cell voltages"), [
         ("Cell 0", "electrical.batteries.0146.cell0.voltage", None),
         ("Cell 1", "electrical.batteries.0146.cell1.voltage", None),
         ("Cell 2", "electrical.batteries.0146.cell2.voltage", None),
         ("Cell 3", "electrical.batteries.0146.cell3.voltage", None),
-    ], U_VOLT, w=12, h=8, decimals=3, fill=0, thresholds=CELL_V_STEPS),
+    ], U_VOLT, w=12, h=10, decimals=3, fill=0, thresholds=CELL_V_STEPS),
     STATE(pack_label("0146", "protection and FETs"), [
         ("Protection", "electrical.batteries.0146.protectionStatus"),
         ("FETs", "electrical.batteries.0146.FETStatus"),
-    ], w=12, h=6),
+    ], w=12, h=10),
 
     ROW("Cerbo GX and shore charging"),
     STATE("System state", [
@@ -680,21 +704,24 @@ ELECTRICITY = [
 NAVIGATION = [
     ROW("Under way"),
     GAUGE("SOG", "navigation.speedOverGround", CONV_MS_TO_KN, U_KNOT,
-          w=4, h=6, decimals=1, vmin=0, vmax=10,
+          w=3, h=6, decimals=1, vmin=0, vmax=10,
           thresholds=steps((None, BLUE), (4, GREEN), (7, ORANGE))),
     GAUGE("COG (true)", "navigation.courseOverGroundTrue", CONV_RAD_TO_DEG,
-          U_DEG, w=4, h=6, decimals=0, vmin=0, vmax=360),
+          U_DEG, w=3, h=6, decimals=0, vmin=0, vmax=360),
     GAUGE("Heading (true)", "navigation.headingTrue", CONV_RAD_TO_DEG,
-          U_DEG, w=4, h=6, decimals=0, vmin=0, vmax=360),
+          U_DEG, w=3, h=6, decimals=0, vmin=0, vmax=360),
     GAUGE("Heading (magnetic)", "navigation.headingMagnetic", CONV_RAD_TO_DEG,
           U_DEG, w=4, h=6, decimals=0, vmin=0, vmax=360),
-    GAUGE("Heel", "navigation.attitude.roll", CONV_RAD_TO_DEG, U_DEG,
-          w=4, h=6, decimals=1, vmin=-45, vmax=45,
-          thresholds=steps((None, GREEN), (20, YELLOW), (30, RED))),
+    # A stat, not a gauge: a gauge fills from one end, so a level boat would
+    # show a red bar.
+    STAT("Heel", "navigation.attitude.roll", CONV_RAD_TO_DEG, U_DEG,
+         w=4, h=6, decimals=1,
+         thresholds=steps((None, RED), (-30, YELLOW), (-20, GREEN),
+                          (20, YELLOW), (30, RED))),
     STAT("Magnetic variation", "navigation.magneticVariation", CONV_RAD_TO_DEG,
          U_DEG, w=4, h=6, decimals=1),
     STAT("Trip log", "navigation.trip.log", CONV_M_TO_NM, U_NM,
-         w=4, h=6, decimals=1),
+         w=3, h=6, decimals=1),
 
     TS("Speed over ground", [("SOG", "navigation.speedOverGround", CONV_MS_TO_KN)],
        U_KNOT, w=12, h=8, decimals=1),
@@ -706,9 +733,9 @@ NAVIGATION = [
     ROW("Track"),
     GEOMAP("Position", w=12, h=10),
     TS("Course over ground", [
-        ("COG true", "navigation.courseOverGroundTrue", CONV_RAD_TO_DEG),
-        ("Heading true", "navigation.headingTrue", CONV_RAD_TO_DEG),
-        ("Heading magnetic", "navigation.headingMagnetic", CONV_RAD_TO_DEG),
+        ("COG true", "navigation.courseOverGroundTrue", CONV_RAD_TO_DEG, ANGLE),
+        ("Heading true", "navigation.headingTrue", CONV_RAD_TO_DEG, ANGLE),
+        ("Heading magnetic", "navigation.headingMagnetic", CONV_RAD_TO_DEG, ANGLE),
     ], U_DEG, w=12, h=10, decimals=0, fill=0),
 
     ROW("Vessel and autopilot state"),
@@ -781,29 +808,29 @@ WEATHER = [
         ("1 h ago", "environment.outside.pressure.oneHourAgo", CONV_PA_TO_HPA),
         ("3 h ago", "environment.outside.pressure.threeHoursAgo", CONV_PA_TO_HPA),
         ("12 h ago", "environment.outside.pressure.twelveHoursAgo", CONV_PA_TO_HPA),
-    ], U_HPA, w=24, h=9, decimals=1, fill=0),
+    ], U_HPA, w=24, h=11, decimals=1, fill=0),
 
     ROW("Wind"),
     TS("Wind speed", [
         ("True wind", "environment.wind.speedTrue", CONV_MS_TO_KN),
         ("Reported speed", "environment.outside.wind.speed", CONV_MS_TO_KN),
         ("Reported gust", "environment.outside.wind.gust", CONV_MS_TO_KN),
-    ], U_KNOT, w=12, h=8, decimals=1, fill=0),
+    ], U_KNOT, w=12, h=10, decimals=1, fill=0),
     TS("Wind direction", [
-        ("True wind", "environment.wind.directionTrue", CONV_RAD_TO_DEG),
-        ("Reported", "environment.outside.wind.direction", CONV_RAD_TO_DEG),
-    ], U_DEG, w=12, h=8, decimals=0, fill=0, points=True),
+        ("True wind", "environment.wind.directionTrue", CONV_RAD_TO_DEG, ANGLE),
+        ("Reported", "environment.outside.wind.direction", CONV_RAD_TO_DEG, ANGLE),
+    ], U_DEG, w=12, h=10, decimals=0, fill=0, points=True),
 
     ROW("Temperature and humidity"),
     TS("Outside temperature", [
         ("Outside", "environment.outside.temperature", CONV_K_TO_F),
         ("Feels like", "environment.outside.feelsLikeTemperature", CONV_K_TO_F),
         ("Dew point", "environment.outside.dewPointTemperature", CONV_K_TO_F),
-    ], U_F, w=12, h=8, decimals=1, fill=0),
+    ], U_F, w=12, h=10, decimals=1, fill=0),
     TS("Humidity and cloud cover", [
         ("Relative humidity", "environment.outside.relativeHumidity", CONV_RATIO_TO_PCT),
         ("Cloud cover", "environment.outside.cloudCover", CONV_RATIO_TO_PCT),
-    ], U_PCT, w=12, h=8, decimals=0, fill=0),
+    ], U_PCT, w=12, h=10, decimals=0, fill=0),
 
     # No forecast-text panels here. The day-named `environment.forecast.*`
     # tree (today.detailedForecast, tonight.shortForecast, and the rest) came
@@ -860,17 +887,17 @@ LIFE_SUPPORT = [
           thresholds=SOC_STEPS),
     STAT("Battery time remaining",
          "electrical.batteries.house.capacity.timeRemaining", None, U_SECONDS,
-         w=6, h=6, decimals=0),
+         w=6, h=6, decimals=1),
 
     TS("Fridge temperature", [
         ("Fridge", "environment.inside.refrigerator.temperature", CONV_K_TO_F),
         ("Outside", "environment.outside.temperature", CONV_K_TO_F),
-    ], U_F, w=12, h=8, decimals=1, fill=0),
+    ], U_F, w=12, h=10, decimals=1, fill=0),
     TS("Humidity", [
         ("Fridge", "environment.inside.refrigerator.humidity", CONV_RATIO_TO_PCT),
         ("Cabin", "environment.inside.relativeHumidity", CONV_RATIO_TO_PCT),
         ("Outside", "environment.outside.relativeHumidity", CONV_RATIO_TO_PCT),
-    ], U_PCT, w=12, h=8, decimals=0, fill=0),
+    ], U_PCT, w=12, h=10, decimals=0, fill=0),
 
     ROW("Bluetooth sensor health"),
     STAT("Fridge sensor battery", "sensors.refrigerator.switchbot.battery",
@@ -903,7 +930,7 @@ LIFE_SUPPORT = [
         ("House battery 1", "sensors.houseBattery1.signalStrength", None),
         ("House battery 2", "sensors.houseBattery2.signalStrength", None),
         ("IP22 charger", "electrical.chargers.VictronACCharger.signalStrength", None),
-    ], U_SHORT, w=24, h=8, decimals=0, fill=0),
+    ], U_SHORT, w=24, h=11, decimals=0, fill=0),
 ]
 
 
@@ -1012,36 +1039,36 @@ SYSTEM = [
          self_only=False, field="load1"),
 
     ROW("Power and thermal throttling"),
-    STAT("Under-voltage now", "rpi_health", None, U_SHORT, w=3, h=4,
+    STAT("Under-voltage now", "rpi_health", None, U_SHORT, w=6, h=4,
          decimals=0, self_only=False, field="under_voltage_now",
          mappings=BOOL_MAP, text_mode="value"),
-    STAT("Throttled now", "rpi_health", None, U_SHORT, w=3, h=4, decimals=0,
+    STAT("Throttled now", "rpi_health", None, U_SHORT, w=6, h=4, decimals=0,
          self_only=False, field="throttled_now", mappings=BOOL_MAP,
          text_mode="value"),
-    STAT("Freq capped now", "rpi_health", None, U_SHORT, w=3, h=4, decimals=0,
+    STAT("Freq capped now", "rpi_health", None, U_SHORT, w=6, h=4, decimals=0,
          self_only=False, field="freq_capped_now", mappings=BOOL_MAP,
          text_mode="value"),
-    STAT("Soft temp limit now", "rpi_health", None, U_SHORT, w=3, h=4,
+    STAT("Soft temp limit now", "rpi_health", None, U_SHORT, w=6, h=4,
          decimals=0, self_only=False, field="soft_temp_limit_now",
          mappings=BOOL_MAP, text_mode="value"),
-    STAT("Under-voltage since boot", "rpi_health", None, U_SHORT, w=3, h=4,
+    STAT("Under-voltage since boot", "rpi_health", None, U_SHORT, w=6, h=4,
          decimals=0, self_only=False, field="under_voltage_since_boot",
          mappings=BOOL_MAP, text_mode="value"),
-    STAT("Throttled since boot", "rpi_health", None, U_SHORT, w=3, h=4,
+    STAT("Throttled since boot", "rpi_health", None, U_SHORT, w=6, h=4,
          decimals=0, self_only=False, field="throttled_since_boot",
          mappings=BOOL_MAP, text_mode="value"),
-    STAT("Freq capped since boot", "rpi_health", None, U_SHORT, w=3, h=4,
+    STAT("Freq capped since boot", "rpi_health", None, U_SHORT, w=6, h=4,
          decimals=0, self_only=False, field="freq_capped_since_boot",
          mappings=BOOL_MAP, text_mode="value"),
-    STAT("Soft temp limit since boot", "rpi_health", None, U_SHORT, w=3, h=4,
+    STAT("Soft temp limit since boot", "rpi_health", None, U_SHORT, w=6, h=4,
          decimals=0, self_only=False, field="soft_temp_limit_since_boot",
          mappings=BOOL_MAP, text_mode="value"),
 
     ROW("Memory and swap"),
     TS("Memory", [
-        ("Used %", "mem", None, _tg("used_percent")),
-        ("Available (bytes)", "mem", None, _tg("available")),
-    ], U_NONE, w=12, h=8, decimals=1, fill=0),
+        ("Used", "mem", None, _tg("used_percent")),
+        ("Available", "mem", None, _tg("available", unit=U_BYTES)),
+    ], U_PCT, w=12, h=8, decimals=1, fill=0),
     TS("Swap used", [("Swap %", "swap", None, _tg("used_percent"))],
        U_PCT, w=12, h=8, decimals=1),
 
@@ -1050,13 +1077,13 @@ SYSTEM = [
         ("Active %", "cpu", None, _tg("usage_active")),
         ("IO wait %", "cpu", None, _tg("usage_iowait")),
         ("System %", "cpu", None, _tg("usage_system")),
-    ], U_PCT, w=12, h=8, decimals=1, fill=0),
+    ], U_PCT, w=12, h=11, decimals=1, fill=0),
     TS("Load average and blocked processes", [
         ("Load 1 m", "system", None, _tg("load1")),
         ("Load 5 m", "system", None, _tg("load5")),
         ("Load 15 m", "system", None, _tg("load15")),
         ("Blocked", "processes", None, _tg("blocked")),
-    ], U_SHORT, w=12, h=8, decimals=2, fill=0),
+    ], U_SHORT, w=12, h=11, decimals=2, fill=0),
     # Cumulative counter since boot, like diskio below; read the slope.
     TS("Context switches", [
         ("Context switches", "kernel", None,
@@ -1074,16 +1101,16 @@ SYSTEM = [
     TS("Disk write volume", [
         ("Write bytes", "diskio", None, _tg("write_bytes", fn="max")),
         ("Read bytes", "diskio", None, _tg("read_bytes", fn="max")),
-    ], U_BYTES, w=8, h=8, decimals=0, fill=0),
+    ], U_BYTES, w=8, h=8, decimals=1, fill=0),
     ROW("Clock and recording"),
     TS("chrony offset", [
         ("Last offset (s)", "chrony", None, _tg("last_offset")),
-    ], U_SECONDS, w=8, h=8, decimals=6, fill=0),
+    ], U_SECONDS, w=8, h=10, decimals=3, fill=0),
     TS("Telegraf write health", [
         ("Metrics dropped", "internal_write", None, _tg("metrics_dropped")),
         ("Write errors", "internal_write", None, _tg("write_errors")),
         ("Buffer size", "internal_write", None, _tg("buffer_size")),
-    ], U_SHORT, w=8, h=8, decimals=0, fill=0),
+    ], U_SHORT, w=8, h=10, decimals=0, fill=0),
     # Pinned to eth0 -- telegraf.conf also collects wlan0 and can0, and an
     # unfiltered max() would silently switch to whichever interface is busiest.
     TS("Network throughput (eth0)", [
@@ -1091,7 +1118,7 @@ SYSTEM = [
          _tg("bytes_recv", fn="max", extra_filters=(("interface", "eth0"),))),
         ("Bytes sent", "net", None,
          _tg("bytes_sent", fn="max", extra_filters=(("interface", "eth0"),))),
-    ], U_BYTES, w=8, h=8, decimals=0, fill=0),
+    ], U_BYTES, w=8, h=10, decimals=0, fill=0),
 
     ROW("Per-service memory"),
     TS("Resident memory by service", [
@@ -1110,7 +1137,7 @@ SYSTEM = [
         ("dex", "procstat", None,
          dict(NOSELF, field="memory_rss",
               extra_filters=(("systemd_unit", "dex.service"),))),
-    ], U_BYTES, w=24, h=9, decimals=0, fill=0),
+    ], U_BYTES, w=24, h=12, decimals=0, fill=0),
 ]
 
 
