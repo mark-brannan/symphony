@@ -1,12 +1,12 @@
 # Start battery: the HALMET half
 
 How the HALMET measures each engine start and sends it to Signal K. A design:
-nothing here is built or measured on the boat. Solace's shunt is
-already in the battery's positive cable; its rating isn't recorded yet. The plugin that judges
+nothing here is built or measured on the boat. The boat already has
+a shunt in the start battery's positive cable and one in its negative; their ratings aren't recorded yet. The plugin that judges
 the numbers is a [separate document](plugin.md).
 
-**The contract can be met.** It takes an INA228 chip on the shunt already in
-the battery's positive cable, one new task in the firmware, and a small
+**The contract can be met.** It takes an INA228 chip on the positive
+shunt, one new task in the firmware, and a small
 patch to SensESP, the library the firmware is built on.
 
 Figures are marked **D** (datasheet or source code, linked), **C** (calculated
@@ -134,7 +134,11 @@ HALMET restart should be rare enough to leave it out (G). Before merging any of 
 "Largest free block" on the status page with and without it: the TLS connection
 needs that memory, and no baseline is on record.
 
-## 5. The shunt
+## 5. The shunts
+
+The positive shunt measures starts and comes first. The negative one serves state of charge and
+is [stage 3 of the install](install.md#stage-3-the-negative-shunt). The rest of this section is
+the positive one, unless it says otherwise.
 
 **Proposal: INA228 on Solace's shunt, in the positive cable, if its rating fits.** The figures
 below assume 500 A / 50 mV until the label is read.
@@ -166,12 +170,9 @@ so the peak won't clip.
 | Drift from that, of 70 Ah | 0.24 Ah a day, 0.3 % (C) | 2.4 Ah a day, 3.4 % (C) |
 | Counts charge by itself | yes | no |
 
-**No isolator is needed on the positive side.** J702 is on the HALMET's unisolated side: in
-[Hat Labs' board file][pcb] its pin 1 is `GND`, the same net as the 12 V input. The chip takes
-that ground and nothing else: no wire runs from it to the battery's negative post, so nothing
-sits in parallel with the cranking cable. Its inputs take [−0.3 to 85 V][ina228v] whatever its
-supply. A shunt in the negative cable would need an isolator, a second supply, and every other
-negative moved to its far side.
+**Ground.** Each chip is grounded through the HALMET's I2C socket (J702) and nowhere else, so
+there is no loop. That pin is the HALMET's main ground, [the same net as its 12 V input][pcb]. The
+chip's inputs take [−0.3 to 85 V][ina228v] from that ground whatever its supply.
 
 **Conductors.** How they leave the enclosure is decided separately.
 
@@ -182,8 +183,7 @@ negative moved to its far side.
 
 Other voltage and current chips outside the enclosure can share the same four
 HALMET conductors, each at its own address. The INA228 has
-[16 addresses][ina228p]; 0x4b is taken by the onboard ADS1115. A chip
-whose ground has to go to a battery post needs its own isolator.
+[16 addresses][ina228p]; 0x4b is taken by the onboard ADS1115.
 
 Keep the run under about 2 m (G). The OLED code switches the bus to 400 kHz, so
 the cable has to work at that speed. The real distance is unknown.
@@ -192,7 +192,7 @@ the cable has to work at that speed. The real distance is unknown.
 [midship board](../../diagrams/electrical/midship-board.md#why-the-shunts-are-in-the-negative-lead):
 these wires are at battery positive. All are crimped ring terminals.
 
-**What the shunt counts.** The starter and the alternator are on its far side. Anything joined
+**What the positive shunt counts.** The starter and the alternator are on its far side. Anything joined
 straight to the battery post is invisible to the count, the IP22 charger included if it is
 there.
 
@@ -278,9 +278,6 @@ the flywheel sender's signal. The first starts aboard do.
   cranking readings include the negative cable's drop."
 - *Planned › Electrical*: add start-battery current, INA228 on the shunt
   in the positive cable, on `electrical.batteries.starter.current`.
-- *Integration points* and *Open*: both read as if external I2C were isolated. It
-  isn't: the onboard ADS1115 is, J702 is not. A chip on J702 whose
-  ground has to go to a battery post needs its own isolator.
 
 ## Your call: 1
 

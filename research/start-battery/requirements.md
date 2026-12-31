@@ -54,7 +54,7 @@ repository, `crankenstein`.
 
 - The start battery is AGM.
 - There is no solar.
-- A shunt is in the battery's positive cable; its rating is open. See
+- One shunt is in the battery's positive cable, another in its negative; both ratings are open. See
   [install.md](install.md).
 
 ## Open
