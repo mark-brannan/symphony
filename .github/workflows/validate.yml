@@ -47,7 +47,7 @@ on:
 # secret-scan.yml, minus the schedule exemption it needs and this doesn't.
 concurrency:
   group: validate-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -216,6 +216,7 @@ jobs:
   # move against main's report at the merge base. A measurement, not a gate, so
   # it stays out of ci-gate's needs.
   coverage:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: dashboards
     permissions:
       contents: read
