@@ -68,6 +68,13 @@ def test_a_second_try_within_two_seconds_stays_fast(feed):
     assert feed(12.6, 2) == 40
 
 
+def test_a_second_try_after_two_seconds_is_caught_at_once(feed):
+    feed(12.6, 5)
+    feed(10.5, 1)
+    feed(12.6, 2.5)
+    assert feed(10.5, 1) == 20
+
+
 def test_a_small_sag_stays_slow(feed):
     feed(12.6, 5)
     assert feed(12.2, 5) == 10
