@@ -1,12 +1,12 @@
 # Start battery: the HALMET half
 
 How the HALMET measures each engine start and sends it to Signal K. A design:
-nothing here is built or measured on the boat. Solace has a shunt; its rating
-isn't recorded yet, and where it goes and how it reaches the HALMET are open. The plugin that judges
-the numbers is a separate document.
+nothing here is built or measured on the boat. Solace's shunt is
+already in the battery's positive cable; its rating isn't recorded yet. The plugin that judges
+the numbers is a [separate document](plugin.md).
 
-**The contract can be met.** It takes a shunt with an INA228 chip in a small
-isolated box at the start battery, one new task in the firmware, and a small
+**The contract can be met.** It takes an INA228 chip on the shunt already in
+the battery's positive cable, one new task in the firmware, and a small
 patch to SensESP, the library the firmware is built on.
 
 Figures are marked **D** (datasheet or source code, linked), **C** (calculated
@@ -28,26 +28,9 @@ Each 100 ms window is one Signal K update: both values, one timestamp.
 
 ## Wiring
 
-```mermaid
-flowchart LR
-  subgraph BAT[Start battery]
-    P[+ post]
-    N[− post]
-  end
-  P -->|starter cable| ENG[Starter and engine block]
-  ENG -->|all negatives| S[Shunt 500 A / 50 mV]
-  S --> N
-  subgraph POD[Isolated box at the battery]
-    INA[INA228]
-    ISO[I2C isolator]
-    REG[3.3 V regulator]
-  end
-  P -.->|fused: bus voltage and supply| POD
-  S -.->|two sense wires, each fused at the shunt| INA
-  N -.->|chip ground| INA
-  INA --- ISO
-  ISO -.->|SDA, SCL, 3.3 V, ground| H[HALMET J702]
-```
+![The shunt, the INA228 and the HALMET](../../diagrams/electrical/start-battery-shunt.svg)
+
+Wire by wire, with the smaller install that comes first: [install.md](install.md).
 
 ## 1. Sampling
 
@@ -153,7 +136,7 @@ needs that memory, and no baseline is on record.
 
 ## 5. The shunt
 
-**Proposal: INA228, isolated, on Solace's shunt if its rating fits.** The figures
+**Proposal: INA228 on Solace's shunt, in the positive cable, if its rating fits.** The figures
 below assume 500 A / 50 mV until the label is read.
 
 | Stamped on the shunt | INA228 reads up to (C) | Fits? |
@@ -183,57 +166,48 @@ so the peak won't clip.
 | Drift from that, of 70 Ah | 0.24 Ah a day, 0.3 % (C) | 2.4 Ah a day, 3.4 % (C) |
 | Counts charge by itself | yes | no |
 
-**Isolation is required, not a refinement.** J702 is on the HALMET's
-unisolated side: in [Hat Labs' board file][pcb] its pin 1 is `GND`, the same net as
-the 12 V input, while every A and D input is on the isolated `GND1`. That makes its
-ground the house supply's. A plain ground
-wire from there to the start battery would sit in parallel with the cranking
-cable and carry part of its current. The isolator breaks that path. No ready-made
-isolated INA228 board turned up, so this is likely a small workshop board.
+**No isolator is needed on the positive side.** J702 is on the HALMET's unisolated side: in
+[Hat Labs' board file][pcb] its pin 1 is `GND`, the same net as the 12 V input. The chip takes
+that ground and nothing else: no wire runs from it to the battery's negative post, so nothing
+sits in parallel with the cranking cable. Its inputs take [−0.3 to 85 V][ina228v] whatever its
+supply. A shunt in the negative cable would need an isolator, a second supply, and every other
+negative moved to its far side.
 
 **Conductors.** How they leave the enclosure is decided separately.
 
-| From the HALMET (J702) to the isolated box | |
+| | |
 |---|---|
-| SDA, SCL | data and clock |
-| 3.3 V | powers the isolator's HALMET side only, a few milliamps (G) |
-| Ground | the HALMET's, ending at the isolator |
-
-| Local, at the battery | |
-|---|---|
-| Battery + | bus voltage and the box's own supply, fused |
-| Battery − | chip ground |
-| Two sense wires | one from each side of the shunt, fused |
+| J702 to the chip's box | SDA, SCL, 3.3 V, ground |
+| Shunt to the chip's box | two sense wires, a twisted pair, each fused at the shunt |
 
 Other voltage and current chips outside the enclosure can share the same four
 HALMET conductors, each at its own address. The INA228 has
-[16 addresses][ina228p]; 0x4b is taken by the onboard ADS1115. Each chip on a
-different battery or ground needs its own isolator.
+[16 addresses][ina228p]; 0x4b is taken by the onboard ADS1115. A chip
+whose ground has to go to a battery post needs its own isolator.
 
 Keep the run under about 2 m (G). The OLED code switches the bus to 400 kHz, so
 the cable has to work at that speed. The real distance is unknown.
 
-**Fuses.** 0.5 A at the shunt end of each sense wire, as on the
-[midship board](../../diagrams/electrical/midship-board.md#why-the-shunts-are-in-the-negative-lead),
-and 0.5 A at the positive post. The chip's ground wire goes to the battery post
-unfused. All are crimped ring terminals.
+**Fuses.** 0.5 A at the shunt end of each sense wire. They matter more than on the
+[midship board](../../diagrams/electrical/midship-board.md#why-the-shunts-are-in-the-negative-lead):
+these wires are at battery positive. All are crimped ring terminals.
 
-**The negative wiring.** The battery's negative post carries the shunt and the
-chip's ground wire, and nothing else. The engine block, the IP22 charger, any
-battery isolator or DC-DC charger, and any bond to the house negative all move to
-the other side of the shunt. Whatever stays on the post is invisible to the count.
+**What the shunt counts.** The starter and the alternator are on its far side. Anything joined
+straight to the battery post is invisible to the count, the IP22 charger included if it is
+there.
 
 **Which voltage to publish: the chip's, not A1's.**
 
 | | INA228 bus voltage | A1 |
 |---|---|---|
-| Measured from | the battery's own two posts | the input's ground wire |
+| Measured from | the shunt's battery side, to the HALMET's ground | battery +, to the input's ground wire |
 | Same window as current | yes, in the chip | only by software alignment |
 | Resolution | [0.195 mV][ina228] | 1.25 mV (C) |
 
 A1 shares its ground, `GND1`, with [D1–D4][pcb], and the
-[enclosure plan][box] ties that ground to the engine block. So A1 leaves the drop
-in the negative cable inside the reading: at 300 A through 1 mΩ (G), 0.3 V (C).
+[enclosure plan][box] ties that ground to the engine block. The chip's ground, the
+HALMET's, joins there too. So both leave the drop in the negative cable inside the reading: at
+300 A through 1 mΩ (G), 0.3 V (C). Resistance is the battery plus that cable.
 Running A1's ground to the battery post as well would put a signal wire in
 parallel with the cranking cable. Don't. A1 serves until the shunt is fitted,
 then stays as a cross-check that isn't published.
@@ -251,7 +225,7 @@ the start. Resistance still comes out right, since voltage and current are both
 taken at this battery, but the current looks low. The status page shows "brownout"
 if the HALMET ever restarts during a crank.
 
-The isolated box runs from the start battery through its own regulator.
+The chip runs from the HALMET's 3.3 V.
 
 ## 7. Revolutions: cranking or running
 
@@ -276,9 +250,9 @@ A known resistor plays the battery's internal resistance. If the published pairs
 give that resistor back, the pairing is right.
 
 ```text
-12 V supply ──[ 0.22 Ω, 25 W ]──┬── "battery +" ──[ switch ]── 55 W bulb ──┐
-                                └── INA228 bus voltage                      │
-12 V supply − ── "battery −" ──────────────[ shunt ]────────────────────────┘
+12 V supply + ──[ 0.22 Ω, 25 W ]── "battery +" ──[ shunt ]──[ switch ]── 55 W bulb ──┐
+                                                                                     │
+12 V supply − ── "battery −", and the HALMET's supply ground ────────────────────────┘
 ```
 
 The bulb draws about 4.5 A, so the voltage falls about 1 V (C). Set the trigger to
@@ -292,7 +266,7 @@ The bulb draws about 4.5 A, so the voltage falls about 1 V (C). Set the trigger 
 | Stop the server, switch on twice, start the server | both bursts arrive, in order, with the true times |
 | Restart the HALMET with NTP blocked, switch on, unblock | held, then sent with the true time |
 | Pulse the flame input for 20 ms, 50 times, during bursts | all 50 seen |
-| Unplug the isolated box | voltage and current both stop; neither reads 0 |
+| Unplug the INA228 | voltage and current both stop; neither reads 0 |
 | Leave it connected overnight | "Largest free block" steady, no reconnects |
 
 The bench can't show the real peak current, electrical noise from the starter, or
@@ -302,18 +276,14 @@ the flywheel sender's signal. The first starts aboard do.
 
 - *In the firmware today*, A1: "ground is shared with the engine block, so
   cranking readings include the negative cable's drop."
-- *Planned › Electrical*: add start-battery current, INA228 and shunt in an
-  isolated box, on `electrical.batteries.starter.current`.
+- *Planned › Electrical*: add start-battery current, INA228 on the shunt
+  in the positive cable, on `electrical.batteries.starter.current`.
 - *Integration points* and *Open*: both read as if external I2C were isolated. It
-  isn't: the onboard ADS1115 is, J702 is not. Anything wired from J702 to another
-  battery needs its own isolator.
+  isn't: the onboard ADS1115 is, J702 is not. A chip on J702 whose
+  ground has to go to a battery post needs its own isolator.
 
-## Your call: 2
+## Your call: 1
 
-1. **Put the shunt on the start battery's negative, with its chip in an isolated
-   box beside it?** Pick: yes, once its label is read.
-   - It gives both resistance and state of charge; a clamp's zero drifts too much to count charge.
-   - Every other negative on that battery post has to move to its far side.
 3. **Offer the send change to SensESP publicly?** Pick: yes, and carry it as a
    local patch until they take it.
    - It is a public post in the project's name.
@@ -321,6 +291,7 @@ the flywheel sender's signal. The first starts aboard do.
 [ads-lib]: https://github.com/adafruit/Adafruit_ADS1X15/blob/master/Adafruit_ADS1X15.cpp
 [ads1115]: https://www.ti.com/lit/ds/symlink/ads1115.pdf
 [ina228]: https://www.ti.com/lit/ds/symlink/ina228.pdf
+[ina228v]: https://www.ti.com/document-viewer/INA228/datasheet
 [ina228p]: https://www.ti.com/product/INA228
 [ina226]: https://www.ti.com/lit/ds/symlink/ina226.pdf
 [queue]: https://github.com/SignalK/SensESP/blob/v3.6.0/src/sensesp/signalk/signalk_delta_queue.cpp
