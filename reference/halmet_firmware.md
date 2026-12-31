@@ -73,10 +73,10 @@ external divider and protection; the GPIO header takes 3.3 V logic only.
 | Test pulse | IO33 | — | — | — | enabled by default; off before install |
 | Piezo alarm | IO32, low-side N-FET | — | — | — | beeps with the flame flash burst; a web-UI setting, on by default |
 
-A1 is read every 50 ms. Signal K gets every reading while the voltage is 0.5 V or
-more below its mean over the second before, and for 2 s after, up to 30 s;
-otherwise one every 500 ms. A2–A4 are read and sent every 500 ms. This stands in until the
-[2 ms sampling](../research/start-battery/contract.md#timing) is built.
+A1 is read every 50 ms. When a reading is 0.5 V or more below the mean of the second
+before, Signal K gets every reading until the voltage has been back within 0.5 V of that
+mean for 2 s, or for 30 s at most; otherwise one every 500 ms. A2–A4 are read and sent
+every 500 ms. This stands in until the [2 ms sampling](../research/start-battery/contract.md#timing) is built.
 
 Gaps that cut across the table:
 
