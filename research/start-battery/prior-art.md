@@ -38,28 +38,27 @@ starts spanning 10 °C.
 
 ## What this suggests for the design
 
-1. **Health could be published before the shunt.** The draft publishes none
-   without current. This score needs only voltage. On the HALMET's A1 input it
+1. **Health could be published before the shunt.** The design proposes
+   this and it is not agreed. This score needs only voltage. On the HALMET's A1 input it
    would also move with wear in the negative cable, so it needs its own name and
    must not share a baseline with the resistance figure.
-2. **Keep each start's true lowest voltage.** Our 100 ms means flatten it:
-   BatteryBuddy measured the inrush at about 16 ms. BatteryMonitor watches 5 ms
-   steps, the theses 5 ms samples. A1 is planned at 250 samples a second (4 ms),
-   so the HALMET could send the minimum, but the contract has no path for it.
+2. **Keep each start's true lowest voltage.** Averages of 100 ms
+   flatten it: BatteryBuddy measured the inrush at about 16 ms. BatteryMonitor
+   watches 5 ms steps, the theses 5 ms samples. The contract now samples every 2 ms.
 3. **Judge only charged, rested starts.** A half-flat battery has higher
    resistance without being worn. BatteryBuddy requires 70% charge and above 0 °C,
-   and takes its headline from starts after 8 h of rest. The draft has no charge
-   gate.
+   and takes its headline from starts after 8 h of rest. The design
+   borrows the 70% limit and asks for 4 h of rest.
 4. **Use the median of several starts.** BatteryBuddy saw resistance spread 6% over
-   four starts in one day, and uses up to 10 starts, at least 3. The draft
-   changes state on two in a row.
-5. **The draft's limits look reasonable.** It warns at 0.80 and 0.67 of baseline;
-   BatteryBuddy uses 0.80 and 0.65, which it calls industry practice.
+   four starts in one day, and uses up to 10 starts, at least 3. The design
+   compares the median of at least 3.
+5. **Limits on wear.** BatteryBuddy warns at 0.80 and 0.65 of baseline, which it
+   calls industry practice. The design has no such limit; it warns on state of function.
 6. **Alternating voltage and current is probably fine for us.** BatteryBuddy
    insists on reading both at once because it measures during the inrush, where
    current moves about 200 A per millisecond. The INA228 reads them about 1 ms
-   apart, but the draft skips the first 300 ms and averages the steadier cranking
-   after it. BatteryBuddy's firmware also computes a figure that way, from 150 to
+   apart, but the design works out resistance from the steadier cranking after the
+   first 300 ms. BatteryBuddy's firmware also computes a figure that way, from 150 to
    400 ms, though its health score doesn't use it. This is reasoning, not a
    measurement.
 

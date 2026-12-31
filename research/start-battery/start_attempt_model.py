@@ -3,7 +3,7 @@
 Every number in P is a guess, not a measurement. Replace the simulation with a
 recorded start as soon as there is one.
 
-Run: uv run --with numpy --with matplotlib start_attempt_model.py [out.png]
+Run: uv run --with numpy --with matplotlib start_attempt_model.py [out.svg]
 """
 import sys
 

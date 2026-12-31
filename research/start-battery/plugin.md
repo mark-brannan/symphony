@@ -20,7 +20,7 @@ A **start attempt** runs from the starter engaging until the voltage recovers. I
 includes the second before, and it counts whether or not the engine fires. One press
 of the starter button is normally one attempt.
 
-![Simulated volts and amps through one start attempt, with the stored and averaged spans shaded](start-attempt.png)
+![Simulated volts and amps through one start attempt, with the stored and averaged spans shaded](start-attempt.svg)
 
 *Simulated from guesses by [start_attempt_model.py](start_attempt_model.py) to show the
 whole span. A measured start is [further down](#how-samples-become-one-number).*
@@ -76,13 +76,14 @@ server gives the plugin.
 ```json
 {"v": 1, "at": "2027-01-04T17:20:30.900Z", "battery": "start", "engine": "main",
  "source": "symphony-halmet", "fired": true, "restedFor": 61200,
- "coolantTemperature": 288.2, "lowestVoltage": 9.6,
+ "coolantTemperature": 288.2, "batteryTemperature": null, "lowestVoltage": 9.6,
  "samples": [[0, 12.75, -2], [20, 12.75, -2]]}
 ```
 
 Each sample is milliseconds after `at`, volts, amps. The spacing is 2 ms around the
 inrush and the release, and 20 ms elsewhere. Current is negative while
-cranking, as the schema requires for a battery, and `null` when not measured.
+cranking, as the schema requires for a battery. Current and temperatures are `null` when
+not measured.
 
 - **Why JSON.** It can be read by eye, added to safely, and a line cut short by a
   power loss spoils only itself. A 5 s attempt is about 11 KB and a 30 s one about 33 KB
@@ -103,7 +104,7 @@ cranking, as the schema requires for a battery, and `null` when not measured.
 | Peak current | samples | A |
 | Cranking time | samples | s |
 | Internal resistance | slope of volts against amps (*proposed*) | ohm |
-| Resistance against early starts | today ÷ median of the first ten good starts | ratio |
+| Resistance against early starts | median of recent counted starts ÷ median of the early ones, as [below](#which-starts-count) | ratio |
 | Resistance against the rating | today ÷ the value implied by CCA or MCA; approximate | ratio |
 | Charge | rested voltage, then amps used | ratio |
 | **State of function** | resting V − resistance × usual peak A | V |
@@ -175,9 +176,10 @@ baselines, never with the attempt before.
 | Starter drags | normal resistance with high current points at the starter | updated |
 
 The published comparison is the median of the last several starts that counted, at
-least three (*guess*), at a similar battery temperature (within 10 K, *guess*). Early starts
-come only from the first 12 months (*guess*), so an aged battery can't become its own
-baseline.
+least three (*guess*), at a similar battery temperature (within 10 K, *guess*), or coolant
+temperature where either start has no battery reading. Early starts are the first ten
+that counted, from the first 12 months only (*guesses*), so an aged battery can't become
+its own baseline.
 
 ## What the evidence says
 
@@ -216,8 +218,9 @@ Two things the server requires of the plugin:
 
 - **It sends each new path's unit and description itself.** The server knows them only
   for schema paths.
-- **It publishes again at startup,** from its file. The server drops a plugin's values
-  when the plugin stops.
+- **It publishes again at startup,** from its file, each value stamped with the time of
+  the start it came from, so its age shows. The server drops a plugin's values when the
+  plugin stops.
 
 Charge goes to the schema's own `capacity.stateOfCharge`. `ohm` and `ratio` are both
 in the [schema's list of units](https://github.com/SignalK/specification/blob/v1.8.6/schemas/definitions.json#L87).
