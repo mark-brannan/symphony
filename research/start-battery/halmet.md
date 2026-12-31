@@ -1,7 +1,8 @@
 # Start battery: the HALMET half
 
 How the HALMET measures each engine start and sends it to Signal K. A design:
-nothing here is built, bought or measured on the boat. The plugin that judges
+nothing here is built or measured on the boat. Solace has a shunt; its rating
+isn't recorded yet, and where it goes and how it reaches the HALMET are open. The plugin that judges
 the numbers is a separate document.
 
 **The contract can be met.** It takes a shunt with an INA228 chip in a small
@@ -152,7 +153,18 @@ needs that memory, and no baseline is on record.
 
 ## 5. The shunt
 
-**Pick: 500 A / 50 mV shunt, INA228, isolated.**
+**Proposal: INA228, isolated, on Solace's shunt if its rating fits.** The figures
+below assume 500 A / 50 mV until the label is read.
+
+| Stamped on the shunt | INA228 reads up to (C) | Fits? |
+|---|---|---|
+| 500 A / 50 mV | 1,638 A | yes |
+| 500 A / 75 mV | 1,092 A | yes |
+| 300 A / 75 mV | 655 A | only if the peak stays under that; unknown |
+| 200 A / 75 mV | 437 A | no: the peak would likely clip (G) |
+
+To check the label: pass a steady 5 A or more, metered, and read the millivolts
+between the two small sense screws. 5 A through 500 A / 50 mV gives 0.5 mV (C).
 
 **Size.** Sellers list the 3QM30 starter at [1.8 kW][starter-18] or
 [1.4 kW][starter-14]; no Yanmar document with a cranking current turned up. Expect
@@ -277,7 +289,8 @@ the flywheel sender's signal. The first starts aboard do.
 
 ## Your call: 3
 
-1. **Fit a shunt on the start battery's negative?** Pick: yes.
+1. **Put the shunt on the start battery's negative, with its chip in an isolated
+   box beside it?** Pick: yes, once its label is read.
    - It gives both resistance and state of charge; a clamp's zero drifts too much to count charge.
    - Every other negative on that battery post has to move to its far side.
 2. **Give the enclosure's last hole to it, with a 3.3 V wire leaving the box?**
