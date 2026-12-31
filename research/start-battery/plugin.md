@@ -25,11 +25,16 @@ One record, with sample values:
  "restVoltage": 12.7, "restedFor": 61200, "minVoltage": 11.2,
  "crankVoltage": 11.5, "crankCurrent": -200, "duration": 1.8,
  "fired": true, "coolantTemperature": 288.2,
- "resistance": 0.006, "samples": [[0, 12.7, 0], [100, 12.7, 0]]}
+ "resistance": 0.006, "samples": [[0, 12.7, -1], [100, 12.7, -1]]}
 ```
 
 `samples` holds the whole burst, so a better formula can be run over old starts.
 Times are in seconds, except sample offsets, which are milliseconds after `at`.
+
+`crankVoltage` and `crankCurrent` are the means of the samples from 300 ms after
+the attempt begins until the engine fires, or until the attempt ends if it never
+does. `minVoltage` is the lowest sample. Each sample is offset, volts, amps; without
+a shunt the amps are `null`.
 
 ## Settings
 
@@ -57,8 +62,11 @@ Attempts are still recorded, with the voltage dip and duration.
 **Baseline:** cold raises resistance, so each start is compared only with starts
 at a similar engine temperature. Its baseline is the median resistance of this
 battery's first ten fired starts within 10 K (*guess*) of its coolant
-temperature. Entering a new battery installation date starts a new baseline and
-keeps the old records.
+temperature, taken only from its first 12 months (*guess*), which covers every
+season. A temperature first met after that is recorded, not judged: an aged
+battery must not become its own baseline. The 12 months run from the installation
+date, or from the first recorded start if none is entered. A new installation date
+starts a new baseline and keeps the old records.
 
 **Too few to compare:** with fewer than five such starts (*guess*), or no coolant
 temperature, the start is recorded but not judged. State of health and its

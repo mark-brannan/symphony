@@ -59,7 +59,7 @@ default and named in its settings:
 ## Example: one window while cranking
 
 ```json
-{"updates": [{"timestamp": "2027-01-04T17:20:31.400Z", "values": [
+{"updates": [{"timestamp": "2027-01-04T17:20:32.400Z", "values": [
   {"path": "electrical.batteries.start.voltage", "value": 11.5},
   {"path": "electrical.batteries.start.current", "value": -200}
 ]}]}
