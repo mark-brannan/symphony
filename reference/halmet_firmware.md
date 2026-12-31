@@ -33,10 +33,10 @@ Verified against Hat Labs' documentation and the HALMET-hardware schematic
 
 | Resource | Electrical | Count | Allocated to |
 |---|---|---|---|
-| Digital D1–D4 | ±32 V tolerant, Schmitt trigger, galvanically isolated (with I2C); any can count pulses (PCNT) | 4 | D1 tach · D2 oil-pressure switch · D3 coolant-temp switch · D4 free |
+| Digital D1–D4 | ±32 V tolerant, Schmitt trigger, galvanically isolated; any can count pulses (PCNT) | 4 | D1 tach · D2 oil-pressure switch · D3 coolant-temp switch · D4 free |
 | Analog A1–A4 | ADS1115 16-bit, 0–32 V via 33.3/3.3 divider; per-channel jumper-enabled 10 mA current source for resistive senders, 300 Ω maximum | 4 | A1 start-battery voltage · A2 alternator output voltage · A3 ignition sense · A4 fuel vacuum or oil-pressure transducer, not both |
 | 1-Wire | header (not fitted by default), pull-up and protection on board, DQ on GPIO4 | 1 bus | DS18B20 chain |
-| I2C | 4-pin 2.54 mm socket (J702), shared with the onboard ADS1115 at 0x4b | 1 bus | SSD1306 display (0x3c), thermocouple amplifier, second ADS1115, current monitor |
+| I2C | 4-pin 2.54 mm socket (J702), on the ESP32's 3.3 V and ground, not isolated; shares the bus with the onboard ADS1115 at 0x4b, which is behind an isolator | 1 bus | SSD1306 display (0x3c), thermocouple amplifier, second ADS1115, current monitor |
 | GPIO header (J201) | 2×10, raw 3.3 V ESP32 pins, no protection; GPIO0, 4, 18 and 19 are taken (boot, 1-Wire, CAN); the ESP32 sheet labels IO5, IO16, IO17, IO32–IO35, SENSOR_VP/VN and JTAG (IO13 = TCK, IO14 = TMS usable as outputs; IO12, IO15 and IO5 are strapping pins) | — | SPI thermocouple boards if used; IO16/17 TM1637 (RPM), IO14 + IO16 TM1637 (hours, pin 19, shares CLK) · IO32 piezo FET · IO33 380 Hz test output · IO35 flame |
 | NMEA 2000 | 4-pin screw terminal, CAN on GPIO18/19 | 1 | PGN 127488, 127489, 130316 |
 | Enclosure | IP65, PG7 glands, SP circular connectors; the box, its mounting plate, and the wires and glands are in workshop's [`halmet-enclosure-mount`](https://github.com/mark-brannan/workshop/tree/main/projects/halmet-enclosure-mount) | 2-pin, 3-pin, 5-pin | 12 V in · DS18B20 chain · I2C tether or thermocouple |
@@ -193,4 +193,4 @@ LPG or CO alarm has an alarm-relay contact, D-input it into Signal K.
 - Whether the primary fuel filter bowl has a water-in-fuel port.
 - Whether the boat has a certified LPG or CO alarm with a relay contact.
 - The J201 pinout, bench-checked before anything is wired to it.
-- The current the isolated DC/DC supply leaves for external I2C devices.
+- The current the ESP32's 3.3 V supply leaves for external I2C devices and sensors.
