@@ -168,6 +168,10 @@ jobs:
   # Also hosts the stdlib-only script suites (boat-down watch, triage classifier, heartbeat data age and power, plugin rig): same runner, no extra job.
   dashboards:
     runs-on: ubuntu-latest
+    env:
+      COVERAGE_ROOT: ${{ github.workspace }}
+      COVERAGE_RCFILE: ${{ github.workspace }}/.github/coveragerc
+      COVERAGE_FILE: ${{ github.workspace }}/.coverage
     steps:
       - uses: actions/checkout@v7
         with:
@@ -175,15 +179,24 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
-      - run: python3 scripts/test_dashboards.py
-      - run: python3 scripts/test_boat_down_watch.py
-      - run: python3 scripts/test_boat_triage.py
-      - run: python3 scripts/test_discord_notify.py
-      - run: python3 scripts/test_plugin_rig.py
-      - run: python3 ansible/roles/monitoring/files/test_boat_data_age.py
-      - run: python3 ansible/roles/monitoring/files/test_boat_power.py
+      - run: pip install -q coverage==7.18.1
+      - run: python3 -m coverage run scripts/test_dashboards.py
+      - run: python3 -m coverage run scripts/test_boat_down_watch.py
+      - run: python3 -m coverage run scripts/test_boat_triage.py
+      - run: python3 -m coverage run scripts/test_discord_notify.py
+      - run: python3 -m coverage run scripts/test_plugin_rig.py
+      - run: python3 -m coverage run ansible/roles/monitoring/files/test_boat_data_age.py
+      - run: python3 -m coverage run ansible/roles/monitoring/files/test_boat_power.py
       # The battery-compartment planner's geometry; node ships on the runner, under a second.
       - run: node research/battery-compartment/fit-four.test.js
+      - run: python3 -m coverage combine -q && python3 -m coverage xml -q -o coverage.xml
+      # On main too: main's report at a PR's merge base is what the total's delta is measured against.
+      - if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 90
 
   # The HALMET alert logic (firmware/halmet/src/alerts.cpp), built for the
   # runner and driven through test/features/alerts.feature. Seconds, not minutes.
@@ -198,6 +211,17 @@ jobs:
           python-version: "3.x"
       - run: pip install -r firmware/halmet/test/bdd/requirements.txt
       - run: python3 -m pytest -p no:cacheprovider firmware/halmet/test/bdd
+
+  # Of the lines a pull request changes, the share the tests hit; the total's
+  # move against main's report at the merge base. A measurement, not a gate, so
+  # it stays out of ci-gate's needs.
+  coverage:
+    needs: dashboards
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    uses: mark-brannan/.github/.github/workflows/coverage.yml@main
 
   # The squash title is the commit subject the log is read by; it carries a
   # type: `fix(area): ...`, not `area: ...`.
