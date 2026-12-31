@@ -148,12 +148,12 @@ const adsGain_t kADS1115Gain = GAIN_ONE;
 
 /////////////////////////////////////////////////////////////////////
 // Test output pin configuration. If ENABLE_TEST_OUTPUT_PIN is defined,
-// GPIO 33 will output a pulse wave at 380 Hz with a 50% duty cycle.
+// GPIO 14 (J201 pin 19) will output a pulse wave at 380 Hz with a 50% duty cycle.
 // If this output and GND are connected to one of the digital inputs, it can
 // be used to test that the frequency counter functionality is working.
-#define ENABLE_TEST_OUTPUT_PIN
+// #define ENABLE_TEST_OUTPUT_PIN
 #ifdef ENABLE_TEST_OUTPUT_PIN
-const int kTestOutputPin = GPIO_NUM_33;
+const int kTestOutputPin = GPIO_NUM_14;
 // With the default pulse rate of 100 pulses per revolution (configured in
 // halmet_digital.cpp), this frequency corresponds to 3.8 r/s or about 228 rpm.
 const int kTestOutputFrequency = 380;
@@ -439,7 +439,7 @@ void setup() {
       segmented_led_display::createTm1637Facade<segmented_led_display::NUM_DIGITS_4>(
           kHoursDioPin, kSegmentClkPin);
   hours_display.writePatterns(kBlank, 4);
-  // IR flame module on GPIO 35 (header). Active-low: the LM393 pulls DO low on
+  // IR flame module on GPIO 39 (header). Active-low: the LM393 pulls DO low on
   // a flame. The setting stays for other modules.
   auto* flame_active_low = new CheckboxConfig(
       true, "Flame input active-low", "/Alarm flame/Active Low");
@@ -454,12 +454,12 @@ void setup() {
   auto* flame_detected = flame_input->connect_to(
       new LambdaTransform<bool, bool>(
           [flame_low](bool pin) { return flame_low ? !pin : pin; }));
-  // Piezo alarm (active buzzer) on GPIO 32 through a low-side N-FET. It beeps
+  // Piezo alarm (active buzzer) on GPIO 33 through a low-side N-FET. It beeps
   // with the flash burst and is quiet through the hold and the countdown.
   auto* piezo_enabled = new CheckboxConfig(true, "Piezo enabled", "/Alarm piezo/Enabled");
   ConfigItem(piezo_enabled)
       ->set_title("Piezo enabled")
-      ->set_description("Sound the piezo on GPIO 32 with the alarm flash.")
+      ->set_description("Sound the piezo on GPIO 33 with the alarm flash.")
       ->set_sort_order(3030);
   static CheckboxConfig* piezo_config = piezo_enabled;
   pinMode(kPiezoPin, OUTPUT);
