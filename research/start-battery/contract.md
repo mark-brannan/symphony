@@ -4,41 +4,59 @@ Every start is a load test of the start battery. The HALMET measures it; a
 Signal K plugin records and judges it. The two are designed separately
 ([halmet.md](halmet.md), [plugin.md](plugin.md)) and share only the paths below.
 
-All of them are in the published
-[Signal K schema](https://github.com/SignalK/specification), version 1.8.6. A
-need that no published path covers stays inside one half.
+Every one is defined in the [Signal K schema][spec], version 1.8.6. The last column
+quotes the schema and links the entry. `start` and `main` are this boat's names;
+see [Names](#names).
 
-| Path | Unit | Written by | Means |
-|---|---|---|---|
-| `electrical.batteries.start.voltage` | V | HALMET | at the battery |
-| `electrical.batteries.start.current` | A | HALMET | positive is charging, so cranking is negative; absent until a shunt is fitted |
-| `electrical.alternators.main.current` | A | HALMET | alternator output, positive; only if it gets its own shunt |
-| `propulsion.main.revolutions` | Hz | HALMET | tells a start that fired from one that did not |
-| `propulsion.main.coolantTemperature` | K | HALMET | how cold the engine was |
-| `electrical.batteries.start.capacity.stateOfCharge` | ratio | plugin | how full |
-| `electrical.batteries.start.capacity.stateOfHealth` | ratio | plugin | 1 is this battery at its baseline: its own early starts at a similar engine temperature |
-| `notifications.electrical.batteries.start.capacity.stateOfHealth` | state | plugin | `normal`, `alert` or `warn` |
+| Path | Unit | Written by | Means here | Schema entry |
+|---|---|---|---|---|
+| `electrical.batteries.start.voltage` | V | HALMET | at the battery | [voltage][s-volt] |
+| `electrical.batteries.start.current` | A | HALMET | cranking is negative; absent until a shunt is fitted | ["+ve = charging"][s-amp] |
+| `electrical.alternators.main.current` | A | HALMET | alternator output; only if it gets its own shunt | ["flowing out (+ve)"][s-amp] |
+| `propulsion.main.revolutions` | Hz | HALMET | tells a start that fired from one that did not | ["x60 for RPM"][s-rev] |
+| `propulsion.main.coolantTemperature` | K | HALMET | how cold the engine was | [coolant temperature][s-cool] |
+| `electrical.batteries.start.capacity.stateOfCharge` | ratio | plugin | how full | ["1 = 100%"][s-soc] |
 
-**State of health** is published with a description that says how it is worked
-out: from resistance, against this battery's own early starts. It is not a
-capacity test, and a battery already worn when recording begins still starts at 1.
+The plugin does not write `stateOfHealth`. The Signal K server describes it as
+["capacity the battery has now compared with when it was new"][server-soh], and we
+measure resistance, not capacity.
+
+[spec]: https://github.com/SignalK/specification/tree/v1.8.6/schemas
+[s-volt]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/electrical.json#L56
+[s-amp]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/electrical.json#L107-L109
+[s-soc]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/electrical.json#L418-L422
+[s-rev]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/propulsion.json#L36-L40
+[s-cool]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/propulsion.json#L66-L70
+[server-soh]: https://github.com/SignalK/signalk-server/blob/054b5fe443444d59dcb6e1bc8c019a5120eccc24/packages/path-metadata/src/electrical.ts#L333-L337
 
 ## Names
 
-- **`start` and `main` are the defaults,** and the HALMET firmware already uses
-  both. Each half can be set to other names, and both must be set alike.
+- **The schema fixes the path and leaves the name to each boat.** A
+  battery is ["keyed by instance id"][s-bat] and an engine is ["named by a unique
+  name within this vessel"][s-eng]: any letters and digits. It reserves no name for
+  a start battery; the specification's own example happens to use `starter`.
+- **So the plugin assumes none.** Its settings list each start battery with the
+  engine it starts, picked from the names the server already has. Several of each
+  are allowed, and one battery may start two engines.
+- **This boat's are `start` and `main`,** which the HALMET firmware already uses.
 - **Treat them as permanent once readings are stored.** History, dashboards and
   displays look a reading up by its path. After a rename, old readings stay under
   the old name.
 
-## Invented paths
+[s-bat]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/electrical.json#L341-L348
+[s-eng]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/propulsion.json#L6-L9
 
-Neither half needs one. The plugin can publish extras for a display, each off by
-default and named in its settings:
+## New paths
 
-| Example | Unit | Means |
+A new path is one we name ourselves, because the schema has none. Each is on by
+default, and its name is a setting: clear it and that path is off. The full list,
+with what is lost by turning each off, is in [plugin.md](plugin.md#what-it-publishes).
+
+One of them the HALMET would write. **Proposed, not agreed:**
+
+| Path | Unit | Why |
 |---|---|---|
-| `propulsion.main.starterMotor.current` | A | the battery's discharge while cranking, as a positive number; includes any other load on that battery |
+| `electrical.batteries.start.cranking.lowestVoltage` | V | the first dip lasts about 16 ms ([prior-art.md](prior-art.md)), so a 100 ms average hides it |
 
 ## Timing
 
@@ -47,8 +65,10 @@ default and named in its settings:
   Voltage and current cover the same window, with one timestamp, in one delta.
 - **An attempt begins** when the voltage is 0.5 V below its mean over the second
   before (*guess*), or, with a shunt, when discharge passes 100 A (*guess*).
-- **It ends** when the voltage has stayed for 2 s above halfway between its lowest
-  and its starting level, or after 30 s (*guesses*).
+- **It ends** when, for 2 s, the voltage has been less than 0.5 V below its starting
+  level and discharge has been under 100 A, or after 30 s (*guesses*). **Proposed:**
+  the earlier rule, "above halfway between lowest and starting level", can be true
+  while the engine is still cranking. [halmet.md](halmet.md) still has it.
 - **Span:** from at least 1 s before it begins until it ends. A failed attempt is
   sent the same way.
 - **One definition.** Both halves use these limits, and a change is made in both.

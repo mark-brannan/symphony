@@ -1,120 +1,213 @@
 # Start battery: the plugin
 
-Design for a small custom Signal K plugin. It meets the HALMET only at the paths
-in [contract.md](contract.md). Limits marked *guess* are starting points, to be
-replaced by the battery maker's figures and this engine's own starts.
-
-## Why a custom plugin
+Design for a small Signal K plugin. Why it exists and what it must do is in
+[requirements.md](requirements.md). It meets the HALMET only at the paths in
+[contract.md](contract.md). Limits marked *guess* are settings, to be replaced by
+recorded starts.
 
 `signalk-derived-data` (read at 1.49.0) turns current values into other current
-values. Its calculations are a fixed list, and it saves only its settings. This
-job needs memory of past starts.
+values and saves only its settings. This job needs memory of past starts.
 
-## What it does with an attempt
-
-1. **Detect** an attempt by the limits in [contract.md](contract.md#timing).
-2. **Collect** the span given there, by sample timestamp, not arrival time.
-3. **Summarise** into one record, and write it.
-4. **Judge** against this battery's own baseline, and publish.
-
-One record, with sample values:
-
-```json
-{"v": 1, "at": "2027-01-04T17:20:30.900Z", "battery": "start",
- "source": "symphony-halmet",
- "restVoltage": 12.7, "restedFor": 61200, "minVoltage": 11.2,
- "crankVoltage": 11.5, "crankCurrent": -200, "duration": 1.8,
- "fired": true, "coolantTemperature": 288.2,
- "resistance": 0.006, "samples": [[0, 12.7, -1], [100, 12.7, -1]]}
+```mermaid
+flowchart LR
+  A[You enter] --> D
+  M[Measured] --> S[(One stored line<br/>per start attempt)]
+  S --> D[Calculated]
+  D --> K[Published and shown]
 ```
 
-`samples` holds the whole burst, so a better formula can be run over old starts.
-Times are in seconds, except sample offsets, which are milliseconds after `at`.
+A **start attempt** runs from the starter engaging until the voltage recovers. It
+includes the second before, and it counts whether or not the engine fires. One press
+of the starter button is normally one attempt.
 
-`crankVoltage` and `crankCurrent` are the means of the samples from 300 ms after
-the attempt begins until the engine fires, or until the attempt ends if it never
-does. `minVoltage` is the lowest sample. Each sample is offset, volts, amps; without
-a shunt the amps are `null`.
+![Simulated volts and amps through one start attempt, with the stored and averaged spans shaded](start-attempt.png)
 
-## Settings
+*Simulated from guesses by [start_attempt_model.py](start_attempt_model.py), not
+measured.*
 
-| Setting | Default |
-|---|---|
-| Battery and engine names | `start`, `main` |
-| Input paths | those in [contract.md](contract.md) |
-| Invented paths | none; each is turned on by giving it a name |
-| Battery installation date | empty |
-| Every limit marked *guess* | the value given here |
+## What you enter
 
-## The measures
-
-| Measure | From | Use |
+| Input | Unit | |
 |---|---|---|
-| Resistance | (rest V − crank V) ÷ (rest A − crank A), skipping the first 300 ms of motor inrush | the health figure |
-| State of health | baseline resistance ÷ resistance now, capped at 1 | screen and alarm |
-| State of charge | resting voltage after 4 h without charge or start (*guess*); charging is voltage above 13.2 V (*guess*) until a shunt gives current, then counted from current between rests | screen |
-| Amps available to 9.6 V | (rest V − 9.6) ÷ resistance | in the record only; no published path |
-| Seconds to fire | attempt duration | in the record; a rise can also mean fuel or compression |
+| Each start battery, and the engine it starts | names, picked from those on the server | required |
+| CCA | A | optional |
+| MCA | A | optional |
+| Date the battery was fitted | date | optional; a new date starts a new baseline |
 
-Without a shunt there is no resistance, so **state of health is not published**.
-Attempts are still recorded, with the voltage dip and duration.
+## What is measured
 
-**Baseline:** cold raises resistance, so each start is compared only with starts
-at a similar engine temperature. Its baseline is the median resistance of this
-battery's first ten fired starts within 10 K (*guess*) of its coolant
-temperature, taken only from its first 12 months (*guess*), which covers every
-season. A temperature first met after that is recorded, not judged: an aged
-battery must not become its own baseline. The 12 months run from the installation
-date, or from the first recorded start if none is entered. A new installation date
-starts a new baseline and keeps the old records.
+| Measured | Unit | How often |
+|---|---|---|
+| Battery voltage and current | V, A | ten averages a second during an attempt |
+| Lowest voltage | V | once per attempt, from the fast samples (*proposed*) |
+| Engine revolutions | Hz | ordinary rate; says whether it fired |
+| Coolant temperature, and battery temperature if fitted | K | ordinary rate |
 
-**Too few to compare:** with fewer than five such starts (*guess*), or no coolant
-temperature, the start is recorded but not judged. State of health and its
-notification stay as they were, so the first cold morning neither raises an
-alarm nor clears one.
+Without a shunt there is no current, so no resistance and no state of function.
 
-| State of health | Same as | Notification | Plan |
-|---|---|---|---|
-| above 0.80 | | `normal` | none |
-| 0.67 to 0.80 | resistance up 25% | `alert` | load test it |
-| below 0.67 | resistance up 50% | `warn` | replace it |
+## What is stored
 
-Two judged starts in a row must agree before the state changes. These limits are
-*guesses*.
+One line of JSON per attempt, added to the end of `starts.jsonl` in the directory the
+server gives the plugin.
 
-## Not losing the data
+```json
+{"v": 1, "at": "2027-01-04T17:20:30.900Z", "battery": "start", "engine": "main",
+ "source": "symphony-halmet", "fired": true, "restedFor": 61200,
+ "coolantTemperature": 288.2, "lowestVoltage": 9.6,
+ "samples": [[0, 12.75, -2], [100, 12.75, -2]]}
+```
 
-- **One append-only file**, `starts.jsonl`, one line per attempt, in the
-  directory the server gives the plugin (`app.getDataDirPath()`). Nothing
-  rewrites it.
-- **On disk before published.** The line is flushed to the card first.
-- **A torn last line**, from power lost mid-write, is skipped on load and
-  reported. Earlier lines are untouched.
-- **No duplicates.** An attempt is identified by its battery and the timestamp of
-  its first sample, so a resent burst is recognised. The source is recorded but is
-  not part of the identity: it is the device's name, and a replacement device may
-  have another.
-- **Everything else is derived.** Baseline, health and charge are recomputed
-  from the file at startup.
-- **An unwritable file is an error**, shown as the plugin's status in the admin
-  page. The plugin does not carry on quietly.
-- **InfluxDB is a second source** (*guess*). The `signalk` bucket is designed to
-  hold voltage and current at full rate for 90 days; the retention on the boat is
-  unchecked and the repo's own settings disagree.
+Each sample is milliseconds after `at`, volts, amps. Current is negative while
+cranking, as the schema requires for a battery, and `null` when not measured.
 
-A start while the server is down is recorded only if the HALMET can hold the
-burst and send it later. [halmet.md](halmet.md) answers that.
+- **Why JSON.** It can be read by eye, added to safely, and a line cut short by a
+  power loss spoils only itself. A 5 s attempt is about 1 KB and a 30 s one about 7 KB
+  (calculated), so a compact format such as CBOR would save too little to matter.
+- **Written before published,** and never rewritten. Everything else is recalculated
+  from it.
+- **Identity** is the battery's name and the time of the first sample. It only
+  matters if the same attempt arrives twice: it is then stored once.
+- **An unwritable file is an error** on the plugin's status, never silent.
+
+## What is calculated
+
+| Result | From | Unit |
+|---|---|---|
+| Resting voltage | the second before the starter engages | V |
+| Cranking voltage and current | the settled part: 0.3 s in, until the voltage starts to recover | V, A |
+| Peak current | samples | A |
+| Cranking time | samples | s |
+| Internal resistance | (resting V − cranking V) ÷ cranking A | ohm |
+| Resistance against early starts | today ÷ median of the first ten good starts | ratio |
+| Resistance against the rating | today ÷ the value implied by CCA or MCA; approximate | ratio |
+| Charge | rested voltage, then amps used | ratio |
+| **State of function** | resting V − resistance × usual peak A | V |
+| Cranking time left | the fall in state of function across a run of attempts | s |
+
+Example: 12.75 V − 0.006 Ω × 520 A = 9.6 V.
+
+### How samples become one number
+
+Tried on the simulated attempt, where the true resistance is 6.0 mΩ:
+
+| Method | Rested | With 0.3 V of surface charge |
+|---|---|---|
+| Mean of the settled part | 6.4 | 7.8 |
+| Trimmed mean, 10% cut from each end | 6.4 | 7.8 |
+| Median | 6.4 | 7.8 |
+| Slope of volts against amps, across the settled part | 6.0 | 6.0 |
+
+- **The kind of average made no difference,** because the compression strokes swing
+  evenly either side. A real start has knocks and spikes, where a trimmed mean should
+  do better.
+- **The resting voltage is the weak input.** Charge left on the battery's surface
+  looks like wear. The slope never uses it, so it might also work on a battery that
+  hasn't rested.
+- **This proves little.** The simulation assumes a battery that behaves as a plain
+  resistor, which flatters the slope. Real recordings decide it.
+- **Bounds.** The 5th and 95th percentiles of the settled part (here 10.9 to 11.7 V,
+  155 to 285 A) are kept as the range shown around the average.
+
+*Proposed:* the trimmed mean to start with, the slope calculated beside it, and both
+compared once there are real starts.
+
+### Which starts count
+
+A figure is recalculated from scratch at every attempt and compared with the fixed
+baselines, never with the attempt before.
+
+| Situation | Resistance against baseline | State of function |
+|---|---|---|
+| Rested 4 h or more (*guess*) and 70% charged | counts | updated |
+| Again after 5 minutes, or an hour | recorded, does not count | updated |
+| Next day, rested and charged | counts | updated |
+| Low on charge | recorded, does not count: it looks like wear | updated |
+| Cranks well, never fires | counts, if rested | updated |
+| Cranked again and again | only the first counts; the rest show the battery being run down | updated, and falling |
+| Recharged, or a bad battery post cleaned | the next counted starts read better, with nothing to reset | updated |
+| Starter drags | normal resistance with high current points at the starter | updated |
+
+The published comparison is the median of the last several starts that counted, at
+least three (*guess*), at a similar battery temperature (within 10 K, *guess*). Early starts
+come only from the first 12 months (*guess*), so an aged battery can't become its own
+baseline.
+
+## What the evidence says
+
+Published findings that support or limit this design. None is from a marine diesel.
+
+| Finding | What it means here |
+|---|---|
+| Correcting for coolant temperature did not help; an estimate of battery and starter temperature cut scatter by 35% ([GM][gm-phm]) | Coolant is a poor stand-in. A battery temperature sensor is worth having; after a long rest the two should be close (*guess*) |
+| Low charge raises resistance: 100% to 60% charge added 10% on a healthy battery and 81% on a worn one ([truck study][truck]) | Only charged starts count |
+| One worn battery showed no rise in resistance at full charge and 30 °C ([truck study][truck]) | Resistance alone can miss wear |
+| Of 800 AGM starter batteries, 48% failed on capacity and 12% on cranking ([Battery University][bu905]) | A battery can crank well and still be worn out. Charge and cranking time matter as much as resistance |
+| One battery never dipped below 9.96 V before the week it failed ([Hyun 2016][hyun]) | A fixed "won't start" voltage can give no warning. The change from its own early starts must be shown beside it |
+| Three cylinders at 250 rpm pass about 6 compressions a second (calculated) | Ten samples a second is too slow to follow them. The mean survives; the slope and the percentiles need the faster samples |
+
+[gm-phm]: https://papers.phmsociety.org/index.php/phmconf/article/download/340/phmc_18_340
+[truck]: https://webthesis.biblio.polito.it/15865/1/tesi.pdf
+[bu905]: https://batteryuniversity.com/article/bu-905b-knowing-when-to-replace-a-starter-battery
+[hyun]: https://vtechworks.lib.vt.edu/bitstream/handle/10919/71796/Hyun_JH_T_2016.pdf
+
+## What it publishes
+
+Every name below is *proposed*, on by default, and a setting. `…` is
+`electrical.batteries.<id>.cranking`.
+
+| Path | Unit | Lost if off |
+|---|---|---|
+| `….stateOfFunction` | V | the main figure and its warning |
+| `….voltage`, `….current` | V, A | the last start's own readings |
+| `….lowestVoltage`, `….peakCurrent` | V, A | how deep the dip went |
+| `….resistance` | ohm | the graph over the years |
+| `….resistanceVsEarly`, `….resistanceVsRated` | ratio | how worn it is |
+| `….timeRemaining` | s | the countdown during repeated tries |
+
+Two things the server requires of the plugin:
+
+- **It sends each new path's unit and description itself.** The server knows them only
+  for schema paths.
+- **It publishes again at startup,** from its file. The server drops a plugin's values
+  when the plugin stops.
+
+Charge goes to the schema's own `capacity.stateOfCharge`. `ohm` and `ratio` are both
+in the [schema's list of units](https://github.com/SignalK/specification/blob/v1.8.6/schemas/definitions.json#L87).
+
+## What the dashboard shows
+
+- **Main:** state of function in volts, against the "won't start" limit, with the
+  time of the start it came from.
+- **Beside it:** last cranking voltage and current, resistance and both comparisons,
+  charge.
+- **During repeated tries:** cranking time left.
+
+## When it warns
+
+On screen, without sound, when state of function nears the limit (*guess*):
+
+- **at rest,** while something drains the battery and it can still start;
+- **before shutdown.** The alternator hides the resting voltage while the engine
+  runs, so this one relies on the charge estimate.
+
+During repeated tries it says when to stop and look for the fault. It never prevents
+a start. Whether any of this should ever sound is left open.
+
+## Before the shunt
+
+A score from voltage alone could work from the first day, as
+[BatteryMonitor](prior-art.md) does. It would be a separate figure with its own
+baseline. *Proposed, not agreed.*
 
 ## Tests, before it goes near the boat
 
-Recorded bursts are replayed with no server and no engine: a good start, a failed
-one, two attempts 3 s apart, no current, late samples, the same burst twice, a
-torn last line, and a windlass-sized dip that is not a start.
+Recorded or simulated bursts are replayed with no server and no engine: a good start,
+a failed one, ten in a row, two attempts 3 s apart, no current, late samples, the same
+burst twice, a line cut short, and a windlass-sized dip that is not a start.
 
-## Open
+## Open in this design
 
-- **What else loads this battery?** A dip without revolutions could be another
-  load, not a failed start.
-- **Backup of `starts.jsonl`** off the boat is not settled.
-- **Revolutions while cranking** are unknown until the sender is identified, so
-  the speed that counts as fired is too.
+- **What else loads this battery?** A dip without revolutions could be another load.
+- **Backup of `starts.jsonl`** off the boat.
+- **What revolutions count as fired** is unknown until the sender is identified.
+- The owner's open questions are in [requirements.md](requirements.md#open).
