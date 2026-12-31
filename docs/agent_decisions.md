@@ -174,3 +174,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t215557z
 - HALMET A1: send every reading during a dip, one per 500 ms otherwise Undo: drop DipGateTransform in main.cpp ([#261](https://github.com/mark-brannan/symphony/pull/261))
+
+### 20261231t215601z
+- HALMET ADS1115 runs at 860 samples a second on all four inputs Undo: remove the setDataRate line ([#261](https://github.com/mark-brannan/symphony/pull/261))
