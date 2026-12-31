@@ -12,10 +12,8 @@ job needs memory of past starts.
 
 ## What it does with an attempt
 
-1. **Detect.** Voltage falls more than 0.7 V within 300 ms (*guess*). With a
-   shunt, a discharge above 50 A (*guess*) also counts.
-2. **Collect** from 1 s before the fall to 2 s after recovery, by sample
-   timestamp, not arrival time.
+1. **Detect** an attempt by the limits in [contract.md](contract.md#timing).
+2. **Collect** the span given there, by sample timestamp, not arrival time.
 3. **Summarise** into one record, and write it.
 4. **Judge** against this battery's own baseline, and publish.
 
@@ -45,10 +43,16 @@ Times are in seconds, except sample offsets, which are milliseconds after `at`.
 Without a shunt there is no resistance, so **state of health is not published**.
 Attempts are still recorded, with the voltage dip and duration.
 
-**Baseline:** the median resistance of the first ten starts that fired. Cold
-raises resistance, so a start is compared with past starts within 10 K
-(*guess*) of its coolant temperature. Entering a new battery installation date
-starts a new baseline and keeps the old records.
+**Baseline:** cold raises resistance, so each start is compared only with starts
+at a similar engine temperature. Its baseline is the median resistance of this
+battery's first ten fired starts within 10 K (*guess*) of its coolant
+temperature. Entering a new battery installation date starts a new baseline and
+keeps the old records.
+
+**Too few to compare:** with fewer than five such starts (*guess*), or no coolant
+temperature, the start is recorded but not judged. State of health and its
+notification stay as they were, so the first cold morning neither raises an
+alarm nor clears one.
 
 | State of health | Same as | Notification | Plan |
 |---|---|---|---|
@@ -56,7 +60,7 @@ starts a new baseline and keeps the old records.
 | 0.67 to 0.80 | resistance up 25% | `alert` | load test it |
 | below 0.67 | resistance up 50% | `warn` | replace it |
 
-Two starts in a row must agree before the state changes. These limits are
+Two judged starts in a row must agree before the state changes. These limits are
 *guesses*.
 
 ## Not losing the data
