@@ -45,9 +45,11 @@ on:
 # A session that pushes four times in two minutes only needs the newest
 # commit validated; superseded runs are cancelled. Same shape as
 # secret-scan.yml, minus the schedule exemption it needs and this doesn't.
+# On main each run gets its own group, so none is cancelled, not even while
+# pending: every merge commit keeps the coverage report PRs are measured against.
 concurrency:
-  group: validate-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: validate-${{ github.workflow }}-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.run_id || 'latest' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
