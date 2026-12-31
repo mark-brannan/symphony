@@ -38,7 +38,7 @@ whole span. A measured start is [further down](#how-samples-become-one-number).*
 
 | Measured | Unit | How often |
 |---|---|---|
-| Battery voltage and current | V, A | ten averages a second during an attempt |
+| Battery voltage and current | V, A | a pair every 2 ms, always |
 | Lowest voltage | V | once per attempt, from the fast samples (*proposed*) |
 | Engine revolutions | Hz | ordinary rate; says whether it fired |
 | Coolant temperature, and battery temperature if fitted | K | ordinary rate |
@@ -49,9 +49,24 @@ Without a shunt there is no current, so no resistance and no state of function.
 when a start is detected the record already has the zero before it and the inrush
 itself. It runs on past the release, where the current is cut off.
 
-The inrush is only a few milliseconds long, so catching its shape takes far faster
-samples than the rest of the attempt. How fast, and whether the HALMET can do it, is
-open; its true peak is the least it must send.
+**How much is kept.** Every 2 ms pair around the inrush and the release, and 20 ms
+averages for the rest. "Around" is from 50 ms before to 250 ms after each (*guess*).
+
+**Why 2 ms.** On recorded car starts the inrush rose in about 2 ms and stayed above half
+its peak for about 44 ms. This is what a chip that reads voltage and current in turn
+would have seen:
+
+| One pair every | Share of the true peak current, typical | Lowest voltage reads too high by, typical |
+|---|---|---|
+| 1 ms | 99% | 0.02 V |
+| 2 ms | 98% | 0.06 V |
+| 4 ms | 96% | 0.15 V |
+| 20 ms | 74% | 0.85 V |
+| 100 ms | 39% | 1.97 V |
+
+The recordings end after half a second, so how fast the release needs is unknown. The
+voltage spike as the starter's solenoid coil switches off is probably too short and too
+far from the battery to appear at all.
 
 ## What is stored
 
@@ -62,15 +77,17 @@ server gives the plugin.
 {"v": 1, "at": "2027-01-04T17:20:30.900Z", "battery": "start", "engine": "main",
  "source": "symphony-halmet", "fired": true, "restedFor": 61200,
  "coolantTemperature": 288.2, "lowestVoltage": 9.6,
- "samples": [[0, 12.75, -2], [100, 12.75, -2]]}
+ "samples": [[0, 12.75, -2], [20, 12.75, -2]]}
 ```
 
-Each sample is milliseconds after `at`, volts, amps. Current is negative while
+Each sample is milliseconds after `at`, volts, amps. The spacing is 2 ms around the
+inrush and the release, and 20 ms elsewhere. Current is negative while
 cranking, as the schema requires for a battery, and `null` when not measured.
 
 - **Why JSON.** It can be read by eye, added to safely, and a line cut short by a
-  power loss spoils only itself. A 5 s attempt is about 1 KB and a 30 s one about 7 KB
-  (calculated), so a compact format such as CBOR would save too little to matter.
+  power loss spoils only itself. A 5 s attempt is about 11 KB and a 30 s one about 33 KB
+  (calculated), so a thousand starts come to some tens of megabytes at most. A compact
+  format such as CBOR would save too little to matter.
 - **Written before published,** and never rewritten. Everything else is recalculated
   from it.
 - **Identity** is the battery's name and the time of the first sample. It only
@@ -127,10 +144,12 @@ How fast must the samples be?
 | 0.26 ms | 4.4% | 8.15 V |
 | 9 ms | 4.5% | 8.89 V |
 | 20 ms | 4.5% | 9.05 V |
-| 100 ms, as in the contract today | 11.8% | 9.93 V |
+| 100 ms | 11.8% | 9.93 V |
 
-*Proposed:* work out resistance from the slope, from samples of 20 ms or shorter, and
-have the HALMET send the true lowest voltage and the amps with it. The slope needs no
+So the 20 ms averages are fast enough for the slope, and the 2 ms pairs are there for
+the inrush.
+
+*Proposed:* work out resistance from the slope, over the 20 ms averages. The slope needs no
 resting voltage, so it may also work on a battery that hasn't rested; that is untested.
 A marine diesel cranks more slowly and may differ.
 

@@ -56,18 +56,21 @@ One of them the HALMET would write. **Proposed, not agreed:**
 
 | Path | Unit | Why |
 |---|---|---|
-| `electrical.batteries.start.cranking.lowestVoltage` | V | the first dip lasts about 16 ms ([prior-art.md](prior-art.md)), so a 100 ms average hides it |
+| `electrical.batteries.start.cranking.lowestVoltage` | V | the lowest point of the dip lasts a few milliseconds. The 2 ms samples now show it, so this path may not be needed |
 | `electrical.batteries.start.cranking.peakCurrent` | A | the amps at that same moment |
 
 ## Timing
 
 - **Idle:** voltage and current at the ordinary slow rate.
-- **During an attempt:** each value is the mean over 100 ms, ten a second.
-  Voltage and current cover the same window, with one timestamp, in one delta.
-  **Proposed:** 20 ms, fifty a second. On recorded car starts, 100 ms was too slow for
-  a steady resistance ([plugin.md](plugin.md#how-samples-become-one-number)).
-- **Rolling window:** sampling never stops, so the span below can start before the
-  attempt is detected and include the inrush.
+- **Rolling window:** voltage and current are sampled as a pair every 2 ms, and
+  sampling never stops. So the span below can start before the attempt is detected
+  and include the inrush.
+- **During an attempt:** every 2 ms pair is sent from 50 ms before to 250 ms after the
+  inrush, and the same around the release (*guess*). In between, each value is the mean
+  over 20 ms. Voltage and current cover the same window, with one timestamp, in one
+  delta. Why these speeds: [plugin.md](plugin.md#what-is-measured).
+- **Not yet shown on the HALMET:** [halmet.md](halmet.md) is still designed for 100 ms.
+  Its screen shares the sensor's data wires and can hold up a reading by about 3 ms.
 - **An attempt begins** when the voltage is 0.5 V below its mean over the second
   before (*guess*), or, with a shunt, when discharge passes 100 A (*guess*).
 - **It ends** when, for 2 s, the voltage has been less than 0.5 V below its starting
