@@ -76,7 +76,8 @@ external divider and protection; the GPIO header takes 3.3 V logic only.
 A1 is read every 50 ms. When a reading is 0.5 V or more below the mean of the second
 before, Signal K gets every reading until the voltage has been back within 0.5 V of that
 mean for 2 s, or for 30 s at most; otherwise one every 500 ms. A2–A4 are read and sent
-every 500 ms. This stands in until the [2 ms sampling](../research/start-battery/contract.md#timing) is built.
+every 500 ms. SensESP sends every 100 ms, so a dip's readings arrive in pairs under one
+timestamp: the usable step is 100 ms. This stands in until the [2 ms sampling](../research/start-battery/contract.md#timing) is built.
 
 Gaps that cut across the table:
 

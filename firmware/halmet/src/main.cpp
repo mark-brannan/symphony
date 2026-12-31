@@ -363,6 +363,7 @@ void setup() {
   for (const auto& p : analog_points) {
     const bool start_battery = p.channel == 0;
     // 50 ms shows an engine start's dip, but not its first few milliseconds.
+    // SensESP sends every 100 ms, so readings share a timestamp in pairs.
     auto voltage = new ADS1115VoltageInput(ads1115, p.channel, p.config_path,
                                            start_battery ? 50 : 500);
     ConfigItem(voltage)

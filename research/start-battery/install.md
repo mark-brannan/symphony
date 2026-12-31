@@ -22,7 +22,8 @@ alternator charges through the same cable, so it needs no wire of its own.
 
 What the [firmware](../../reference/halmet_firmware.md) does with them:
 
-- **A1 is read every 50 ms,** and every reading is sent during a dip.
+- **A1 is read every 50 ms,** and every reading is sent during a dip, two at a time: the
+  usable step is 100 ms.
 - **The oil alarm takes a grounded lamp wire as low pressure,** as the usual switch
   works. A web-UI checkbox reverses it.
 - **Check it with the engine stopped:** the low-oil warning should be on. If it is off,
