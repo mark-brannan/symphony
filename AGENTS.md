@@ -315,6 +315,8 @@ doesn't count: it records what a session did, not what the host now runs.
 - New designs and diagrams follow ABYC E-11; existing wiring is noted where it falls short, in one line.
 - Wire size: 16 AWG minimum; 18 AWG in a multi-conductor sheath, ≤30" outside it.
 - Exempt: electronic circuits under 1 A, and data cabling (N2K, Qwiic, VE.CAN) at its own spec.
+- **HALMET grounds are settled; don't re-argue them.** The A/D ground runs by one wire to the engine block. I2C, flame, 1-Wire and the buzzer trigger all use the HALMET's 3.3 V ground, on any pin, shared freely.
+- Both are the ship's ground, joined at the engine block. Don't join them a second time in a connector, a breakout box or at a battery post: that thin wire would sit in parallel with the engine's negative cable and carry part of the starter current.
 
 ## Working style, generally
 - No unsolicited notes, hedges, or "this may have changed" commentary
