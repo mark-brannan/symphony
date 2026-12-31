@@ -250,6 +250,9 @@ void setup() {
   auto ads1115 = new Adafruit_ADS1115();
 
   ads1115->setGain(kADS1115Gain);
+  // Each reading blocks the event loop until it is converted: about 1.2 ms at
+  // this rate, 8 ms at the library's default of 128.
+  ads1115->setDataRate(RATE_ADS1115_860SPS);
   bool ads_initialized = ads1115->begin(kADS1115Address, i2c);
   debugD("ADS1115 initialized: %d", ads_initialized);
 
@@ -358,15 +361,23 @@ void setup() {
       {3, "/Voltage A4", "A4", "sensors.a4.voltage"},
   };
   for (const auto& p : analog_points) {
-    auto voltage = new ADS1115VoltageInput(ads1115, p.channel, p.config_path);
+    const bool start_battery = p.channel == 0;
+    // 50 ms shows an engine start's dip, but not its first few milliseconds.
+    auto voltage = new ADS1115VoltageInput(ads1115, p.channel, p.config_path,
+                                           start_battery ? 50 : 500);
     ConfigItem(voltage)
         ->set_title((String("Analog Voltage ") + p.title).c_str())
         ->set_description((String("Voltage level of analog input ") + p.title).c_str())
         ->set_sort_order(3000 + p.channel);
 #ifdef ENABLE_SIGNALK
-    voltage->connect_to(new SKOutputFloat(
+    auto* sk_voltage = new SKOutputFloat(
         p.sk_path, p.config_path + String(" SK Path"),
-        new SKMetadata("V", (String("Analog Voltage ") + p.title).c_str())));
+        new SKMetadata("V", (String("Analog Voltage ") + p.title).c_str()));
+    if (start_battery) {
+      voltage->connect_to(new DipGateTransform())->connect_to(sk_voltage);
+    } else {
+      voltage->connect_to(sk_voltage);
+    }
 #endif
     if (p.channel < 2) {
       const int ch = p.channel;
@@ -424,8 +435,18 @@ void setup() {
 
   // EDIT: More alarm inputs can be defined by duplicating the lines below.
   // Make sure to not define a pin for both a tacho and an alarm.
-  auto alarm_d2_input = ConnectAlarmSender(kDigitalInputPin2, "oil-pressure",
-                                           enable_signalk_output);
+  // The usual oil-pressure switch grounds the lamp wire when pressure is low, so
+  // with the engine stopped the alarm is on. Not yet measured on the boat.
+  auto* oil_active_low = new CheckboxConfig(
+      true, "Oil pressure input active-low", "/Alarm oil-pressure/Active Low");
+  ConfigItem(oil_active_low)
+      ->set_title("Oil pressure input active-low")
+      ->set_description("Low oil pressure when D2 reads low. Restart to apply.")
+      ->set_sort_order(3015)
+      ->set_requires_restart(true);
+  auto alarm_d2_input =
+      ConnectAlarmSender(kDigitalInputPin2, "oil-pressure",
+                         enable_signalk_output, oil_active_low->get_value());
   auto alarm_d3_input = ConnectAlarmSender(kDigitalInputPin3, "coolant-temp",
                                            enable_signalk_output);
   // Two segmented TM1637 displays on one clock, driven by the panel's writes:

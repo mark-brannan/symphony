@@ -54,7 +54,7 @@ external divider and protection; the GPIO header takes 3.3 V logic only.
 | Capability | Input | Engine / boat point | Signal K | NMEA 2000 | Gap |
 |---|---|---|---|---|---|
 | Tachometer | D1, PCNT | flywheel sender, type unidentified | `propulsion.main.revolutions` | 127488 speed | sender not yet scoped; pulses-per-rev uncalibrated |
-| Low oil pressure | D2 | stock Yanmar oil-pressure switch, parallel to the lamp | `alarm.oil-pressure` | 127489 status | polarity unmeasured on the boat |
+| Low oil pressure | D2 | stock Yanmar oil-pressure switch, parallel to the lamp | `alarm.oil-pressure` | 127489 status | active-low, a web-UI setting; on whenever the engine is stopped; polarity unmeasured on the boat |
 | Coolant over-temperature | D3 | stock Yanmar water-temp switch, parallel to the lamp | `alarm.coolant-temp` | 127489 status | the upstream example's active-low inversion is still in place |
 | Coolant temperature | 1-Wire index 0 | thermostat housing or head | `propulsion.main.coolantTemperature` | — | |
 | Wet exhaust temperature | 1-Wire index 1 | exhaust hose after injection | `propulsion.main.exhaustTemperature` | — | |
@@ -72,6 +72,11 @@ external divider and protection; the GPIO header takes 3.3 V logic only.
 | N2K watchdog, heap and stack status | — | — | — | — | |
 | Test pulse | IO33 | — | — | — | enabled by default; off before install |
 | Piezo alarm | IO32, low-side N-FET | — | — | — | beeps with the flame flash burst; a web-UI setting, on by default |
+
+A1 is read every 50 ms. Signal K gets every reading while the voltage is 0.5 V or
+more below its mean over the second before, and for 2 s after, up to 30 s;
+otherwise one every 500 ms. A2–A4 are read and sent every 500 ms. This stands in until the
+[2 ms sampling](../research/start-battery/contract.md#timing) is built.
 
 Gaps that cut across the table:
 

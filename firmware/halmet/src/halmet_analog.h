@@ -3,7 +3,9 @@
 
 #include <Adafruit_ADS1X15.h>
 
+#include "dip_gate.h"
 #include "sensesp/sensors/sensor.h"
+#include "sensesp/transforms/transform.h"
 #include "sensesp_base_app.h"
 
 namespace halmet {
@@ -64,6 +66,17 @@ class ADS1115VoltageInput : public sensesp::FloatSensor {
   int channel_;
   unsigned int read_interval_;
   float calibration_factor_;
+};
+
+// Passes on the readings DipGate picks.
+class DipGateTransform : public sensesp::FloatTransform {
+ public:
+  void set(const float& volts) override {
+    if (gate_.Update(volts, millis())) this->emit(volts);
+  }
+
+ private:
+  DipGate gate_;
 };
 
 inline const String ConfigSchema(const ADS1115VoltageInput& obj) {
