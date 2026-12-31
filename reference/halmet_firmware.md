@@ -61,7 +61,7 @@ external divider and protection; the GPIO header takes 3.3 V logic only.
 | Alternator case temperature | 1-Wire index 2 | alternator body | `electrical.alternators.main.temperature` | — | |
 | Raw-water temperature | 1-Wire index 3 | raw-water pump body or intake hose | `propulsion.main.rawWaterTemperature` | — | path is not in the Signal K spec |
 | Engine-room ambient | 1-Wire index 4 | compartment air | `environment.inside.engineRoom.temperature` | — | |
-| Start-battery voltage | A1 | start battery positive | `electrical.batteries.start.voltage` | — | |
+| Start-battery voltage | A1 | start battery positive | `electrical.batteries.starter.voltage` | — | |
 | Alternator output voltage | A2 | alternator output | `propulsion.main.alternatorVoltage` | — | |
 | A3 voltage | A3 | none yet | `sensors.a3.voltage` | — | raw bench point until ignition sense is fitted |
 | A4 voltage | A4 | none yet | `sensors.a4.voltage` | — | raw bench point until the A4 transducer is fitted |
@@ -133,7 +133,7 @@ these modules need; sunlight through an open hatch triggers them.
 
 | Sensor | Input | Engine / boat point | Signal K | Why |
 |---|---|---|---|---|
-| Start-battery voltage | A1 | start battery positive, fused at the battery | `electrical.batteries.start.voltage` | nothing on the boat publishes it today |
+| Start-battery voltage | A1 | start battery positive, fused at the battery | `electrical.batteries.starter.voltage` | nothing on the boat publishes it today |
 | Alternator output voltage | A2 | alternator B+ stud, fused | `propulsion.main.alternatorVoltage`; 127489 alternator potential | charging-or-not, independent of the Victron side |
 | Alternator current | I2C INA228 + shunt, or Hall clamp on an A input | alternator output lead | `electrical.alternators.main.current` | waits on the alternator and regulator choice: a smart regulator reports its own current |
 | Bilge pump run | second ADS1115, thresholded | pump positive lead downstream of the float switch | path TBD; cycle count | pump cycles are the leak trend |
