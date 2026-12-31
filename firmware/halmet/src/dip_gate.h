@@ -8,8 +8,9 @@
 namespace halmet {
 
 // Picks which battery voltage readings to send: all of them during a dip (an
-// engine start), otherwise one every 500 ms. The limits are the guesses in
-// research/start-battery/contract.md.
+// engine start, or any 0.5 V drop that holds: an engine stop sends every
+// reading until kMaxDipMs), otherwise one every 500 ms. The limits are the
+// guesses in research/start-battery/contract.md.
 class DipGate {
  public:
   static constexpr int kMeanReadings = 20;  // 1 s at a reading every 50 ms
@@ -30,7 +31,9 @@ class DipGate {
       if ((recovering_ && now_ms - recovering_since_ >= kRecoveredMs) ||
           now_ms - dip_since_ >= kMaxDipMs) {
         dipping_ = false;
-        count_ = 0;  // the next mean is of readings taken after the dip
+        // The mean restarts at this level: a drop that outlasts kMaxDipMs is
+        // not caught again, and a re-crank a moment from now is.
+        for (float& v : recent_) v = volts;
       }
       return Send(now_ms);
     }
