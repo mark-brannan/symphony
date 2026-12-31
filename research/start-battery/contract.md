@@ -66,6 +66,8 @@ One of them the HALMET would write. **Proposed, not agreed:**
   Voltage and current cover the same window, with one timestamp, in one delta.
   **Proposed:** 20 ms, fifty a second. On recorded car starts, 100 ms was too slow for
   a steady resistance ([plugin.md](plugin.md#how-samples-become-one-number)).
+- **Rolling window:** sampling never stops, so the span below can start before the
+  attempt is detected and include the inrush.
 - **An attempt begins** when the voltage is 0.5 V below its mean over the second
   before (*guess*), or, with a shunt, when discharge passes 100 A (*guess*).
 - **It ends** when, for 2 s, the voltage has been less than 0.5 V below its starting

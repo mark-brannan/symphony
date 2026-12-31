@@ -45,6 +45,14 @@ whole span. A measured start is [further down](#how-samples-become-one-number).*
 
 Without a shunt there is no current, so no resistance and no state of function.
 
+**Rolling window.** Sampling never stops. The last second or more is always held, so
+when a start is detected the record already has the zero before it and the inrush
+itself. It runs on past the release, where the current is cut off.
+
+The inrush is only a few milliseconds long, so catching its shape takes far faster
+samples than the rest of the attempt. How fast, and whether the HALMET can do it, is
+open; its true peak is the least it must send.
+
 ## What is stored
 
 One line of JSON per attempt, added to the end of `starts.jsonl` in the directory the
@@ -172,14 +180,15 @@ Published findings that support or limit this design. None is from a marine dies
 
 ## What it publishes
 
-Every name below is *proposed*, on by default, and a setting. `…` is
+Every name below is on by default and a setting. **The names are deferred,** so treat
+them as placeholders. `…` is
 `electrical.batteries.<id>.cranking`.
 
 | Path | Unit | Lost if off |
 |---|---|---|
 | `….stateOfFunction` | V | the main figure and its warning |
 | `….voltage`, `….current` | V, A | the last start's own readings |
-| `….lowestVoltage`, `….peakCurrent` | V, A | how deep the dip went |
+| `….lowestVoltage`, `….peakCurrent` | V, A | the inrush and how deep the dip went; useful when sizing fuses, cables and switches |
 | `….resistance` | ohm | the graph over the years |
 | `….resistanceVsEarly`, `….resistanceVsRated` | ratio | how worn it is |
 | `….timeRemaining` | s | the countdown during repeated tries |

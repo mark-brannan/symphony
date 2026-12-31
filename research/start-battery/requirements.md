@@ -11,8 +11,8 @@ the worst possible moment. Every start is already a test of the battery. Recordi
 it lets the boat say, before you shut the engine down, whether to expect another
 start.
 
-This wording is a draft for the owner to rewrite. The plugin's name is being chosen
-separately.
+This wording is a draft for the owner to rewrite. The plugin will live in its own
+repository, `crankenstein`.
 
 ## Principles
 
@@ -47,6 +47,8 @@ separately.
 | 10 | Schema paths keep their schema meaning; a figure that means something else gets its own path | 3, 6 |
 | 11 | A new path is on by default when it costs little and helps much; its name is a setting, and what turning it off loses is written down | 6 |
 | 12 | Every figure from a past start shows how old it is, since a long gap between starts makes it less sure | 4 |
+| 13 | Voltage and current are sampled continuously into a rolling window, so each record holds the zero before the start, the inrush and the release | 1, 2 |
+| 14 | Inrush current and the dip it causes are shown for their own sake, whether or not a calculation uses them | 2 |
 
 ## This boat
 
@@ -63,6 +65,7 @@ separately.
 | What voltage is "won't start" for this engine? | recorded starts; a guess until then |
 | Which way of working out resistance is best? See [plugin.md](plugin.md#how-samples-become-one-number) | car recordings favour the slope; a diesel recording, perhaps from a truck, would confirm it |
 | How long may this engine be cranked without firing, given a wet exhaust and the starter's own limit? | the engine manual |
+| Is the inrush used in any calculation, or only recorded and shown? | open |
 | Should the start battery get its own temperature sensor? Coolant is a poor stand-in | owner, with the HALMET design |
 | How is lost capacity caught, when a battery still cranks well? | open; the most common way AGM starter batteries failed in one study |
 | Can resistance improve a capacity estimate, so `stateOfHealth` could be published honestly? | later; needs a measured capacity to check against |
