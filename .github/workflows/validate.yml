@@ -21,8 +21,8 @@ name: Validate
 # be skipped with --no-verify or never installed, and these cannot be
 # bypassed from a laptop. The ruleset on main ("main branch protection",
 # 2026-08-19) requires exactly one context from this workflow:
-# `ci-gate / gate`, which needs: every job above except prose-budget
-# (deliberately report-only). secret-scan.yml carries its own
+# `ci-gate / gate`, which needs: every job above except prose-budget and
+# coverage (both deliberately report-only). secret-scan.yml carries its own
 # `secret-gate / gate` the same way. Both call the shared
 # mark-brannan/.github/.github/workflows/ci-gate.yml, whose non-required
 # `why` job names the actual failing dependency in the merge box --
