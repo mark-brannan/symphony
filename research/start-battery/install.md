@@ -20,12 +20,14 @@ and nothing was measured on the boat. How the HALMET samples and sends is in
 alternator charges through the same cable, so it needs no wire of its own.
 **It doesn't give:** amps, resistance or revolutions.
 
-Firmware to change first:
+What the [firmware](../../reference/halmet_firmware.md) does with them:
 
-- **A1 is read every 0.5 s,** which misses most of a crank.
-- **The oil alarm is probably backwards.** It treats 12 V on the lamp wire as low
-  pressure; the usual switch grounds that wire when pressure is low. A meter on the
-  switch settles it.
+- **A1 is read every 50 ms,** and every reading is sent during a dip, two at a time: the
+  usable step is 100 ms.
+- **The oil alarm takes a grounded lamp wire as low pressure,** as the usual switch
+  works. A web-UI checkbox reverses it.
+- **Check it with the engine stopped:** the low-oil warning should be on. If it is off,
+  the setting is backwards and real low pressure would show as OK.
 
 ## Stage 2: the positive shunt
 

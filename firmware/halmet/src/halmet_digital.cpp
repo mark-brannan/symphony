@@ -5,6 +5,7 @@
 #include "sensesp/sensors/sensor.h"
 #include "sensesp/signalk/signalk_output.h"
 #include "sensesp/transforms/frequency.h"
+#include "sensesp/transforms/lambda_transform.h"
 #include "sensesp/ui/config_item.h"
 
 using namespace sensesp;
@@ -79,13 +80,17 @@ FloatProducer* ConnectTachoSender(int pin, String name,
 }
 
 BoolProducer* ConnectAlarmSender(int pin, String name,
-                                 bool enable_signalk_output) {
+                                 bool enable_signalk_output, bool active_low) {
   char config_path[80];
   char sk_path[80];
   char config_title[80];
   char config_description[80];
 
-  auto* alarm_input = new DigitalInputState(pin, INPUT, 100);
+  auto* alarm_input = (new DigitalInputState(pin, INPUT, 100))
+                          ->connect_to(new LambdaTransform<bool, bool>(
+                              [active_low](bool pin_high) {
+                                return pin_high != active_low;
+                              }));
 
   if (enable_signalk_output) {
     snprintf(config_path, sizeof(config_path), "/Alarm %s/SK Path",
