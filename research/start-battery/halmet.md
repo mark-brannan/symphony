@@ -21,8 +21,8 @@ Each 100 ms window is one Signal K update: both values, one timestamp.
   "timestamp": "2027-04-02T16:20:03.400Z",
   "source": {"label": "symphony-halmet"},
   "values": [
-    {"path": "electrical.batteries.start.voltage", "value": 11.21},
-    {"path": "electrical.batteries.start.current", "value": -312.4}
+    {"path": "electrical.batteries.starter.voltage", "value": 11.21},
+    {"path": "electrical.batteries.starter.current", "value": -312.4}
   ]}]}
 ```
 
@@ -303,7 +303,7 @@ the flywheel sender's signal. The first starts aboard do.
 - *In the firmware today*, A1: "ground is shared with the engine block, so
   cranking readings include the negative cable's drop."
 - *Planned › Electrical*: add start-battery current, INA228 and shunt in an
-  isolated box, on `electrical.batteries.start.current`.
+  isolated box, on `electrical.batteries.starter.current`.
 - *Integration points* and *Open*: both read as if external I2C were isolated. It
   isn't: the onboard ADS1115 is, J702 is not. Anything wired from J702 to another
   battery needs its own isolator.
