@@ -159,3 +159,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261230t161429z
 - specs.md tank capacities: fuel 90 and water 135 gal (flyer and 1982 brochure), not the spec sheet's 100 and 100+ Undo: edit two lines in reference/specs.md ([#249](https://github.com/mark-brannan/symphony/pull/249))
+
+### 20261231t074909z
+- Added a light-ink version of the 38T drawing for dark dashboards Undo: delete images/hc38t-music-transparent-light.svg ([#258](https://github.com/mark-brannan/symphony/pull/258))
