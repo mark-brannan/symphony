@@ -1,0 +1,93 @@
+# Start battery: the plugin
+
+Design for a small custom Signal K plugin. It meets the HALMET only at the paths
+in [contract.md](contract.md). Limits marked *guess* are starting points, to be
+replaced by the battery maker's figures and this engine's own starts.
+
+## Why a custom plugin
+
+`signalk-derived-data` (read at 1.49.0) turns current values into other current
+values. Its calculations are a fixed list, and it saves only its settings. This
+job needs memory of past starts.
+
+## What it does with an attempt
+
+1. **Detect.** Voltage falls more than 0.7 V within 300 ms (*guess*). With a
+   shunt, a discharge above 50 A (*guess*) also counts.
+2. **Collect** from 1 s before the fall to 2 s after recovery, by sample
+   timestamp, not arrival time.
+3. **Summarise** into one record, and write it.
+4. **Judge** against this battery's own baseline, and publish.
+
+One record, with sample values:
+
+```json
+{"v": 1, "at": "2027-01-04T17:20:30.900Z", "source": "halmet",
+ "restVoltage": 12.7, "restedFor": 61200, "minVoltage": 11.2,
+ "crankVoltage": 11.5, "crankCurrent": -200, "duration": 1.8,
+ "fired": true, "coolantTemperature": 288.2,
+ "resistance": 0.006, "samples": [[0, 12.7, 0], [100, 12.7, 0]]}
+```
+
+`samples` holds the whole burst, so a better formula can be run over old starts.
+
+## The measures
+
+| Measure | From | Use |
+|---|---|---|
+| Resistance | (rest V − crank V) ÷ (rest A − crank A), skipping the first 300 ms of motor inrush | the health figure |
+| State of health | baseline resistance ÷ resistance now, capped at 1 | screen and alarm |
+| State of charge | resting voltage after 4 h without charge or start (*guess*); between rests, counted from current | screen |
+| Amps available to 9.6 V | (rest V − 9.6) ÷ resistance | in the record only; no published path |
+| Seconds to fire | attempt duration | in the record; a rise can also mean fuel or compression |
+
+Without a shunt there is no resistance, so **state of health is not published**.
+Attempts are still recorded, with the voltage dip and duration.
+
+**Baseline:** the median resistance of the first ten starts that fired. Cold
+raises resistance, so a start is compared with past starts within 10 K
+(*guess*) of its coolant temperature. Entering a new battery installation date
+starts a new baseline and keeps the old records.
+
+| State of health | Same as | Notification | Plan |
+|---|---|---|---|
+| above 0.80 | | `normal` | none |
+| 0.67 to 0.80 | resistance up 25% | `alert` | load test it |
+| below 0.67 | resistance up 50% | `warn` | replace it |
+
+Two starts in a row must agree before the state changes. These limits are
+*guesses*.
+
+## Not losing the data
+
+- **One append-only file**, `starts.jsonl`, one line per attempt, in the
+  directory the server gives the plugin (`app.getDataDirPath()`). Nothing
+  rewrites it.
+- **On disk before published.** The line is flushed to the card first.
+- **A torn last line**, from power lost mid-write, is skipped on load and
+  reported. Earlier lines are untouched.
+- **No duplicates.** An attempt is identified by its source and the timestamp of
+  its first sample, so a resent burst is recognised.
+- **Everything else is derived.** Baseline, health and charge are recomputed
+  from the file at startup.
+- **An unwritable file is an error**, shown as the plugin's status in the admin
+  page. The plugin does not carry on quietly.
+- **InfluxDB is a second source.** It holds the same voltage and current at full
+  rate for 90 days, enough to rebuild recent attempts.
+
+A start while the server is down is recorded only if the HALMET can hold the
+burst and send it later. [halmet.md](halmet.md) answers that.
+
+## Tests, before it goes near the boat
+
+Recorded bursts are replayed with no server and no engine: a good start, a failed
+one, two attempts 3 s apart, no current, late samples, the same burst twice, a
+torn last line, and a windlass-sized dip that is not a start.
+
+## Open
+
+- **What else loads this battery?** A dip without revolutions could be another
+  load, not a failed start.
+- **Backup of `starts.jsonl`** off the boat is not settled.
+- **Revolutions while cranking** are unknown until the sender is identified, so
+  the speed that counts as fired is too.
