@@ -191,9 +191,27 @@ wire from there to the start battery would sit in parallel with the cranking
 cable and carry part of its current. The isolator breaks that path. No ready-made
 isolated INA228 board turned up, so this is likely a small workshop board.
 
-**I2C run.** J702, through the enclosure's planned spare 5-pin connector, which is
-its last free hole. Keep it under about 2 m (G). The OLED code switches the bus to
-400 kHz, so the cable has to work at that speed. The real distance is unknown.
+**Conductors.** How they leave the enclosure is decided separately.
+
+| From the HALMET (J702) to the isolated box | |
+|---|---|
+| SDA, SCL | data and clock |
+| 3.3 V | powers the isolator's HALMET side only, a few milliamps (G) |
+| Ground | the HALMET's, ending at the isolator |
+
+| Local, at the battery | |
+|---|---|
+| Battery + | bus voltage and the box's own supply, fused |
+| Battery − | chip ground |
+| Two sense wires | one from each side of the shunt, fused |
+
+Other voltage and current chips outside the enclosure can share the same four
+HALMET conductors, each at its own address. The INA228 has
+[16 addresses][ina228p]; 0x4b is taken by the onboard ADS1115. Each chip on a
+different battery or ground needs its own isolator.
+
+Keep the run under about 2 m (G). The OLED code switches the bus to 400 kHz, so
+the cable has to work at that speed. The real distance is unknown.
 
 **Fuses.** 0.5 A at the shunt end of each sense wire, as on the
 [midship board](../../diagrams/electrical/midship-board.md#why-the-shunts-are-in-the-negative-lead),
@@ -290,17 +308,12 @@ the flywheel sender's signal. The first starts aboard do.
   isn't: the onboard ADS1115 is, J702 is not. Anything wired from J702 to another
   battery needs its own isolator.
 
-## Your call: 3
+## Your call: 2
 
 1. **Put the shunt on the start battery's negative, with its chip in an isolated
    box beside it?** Pick: yes, once its label is read.
    - It gives both resistance and state of charge; a clamp's zero drifts too much to count charge.
    - Every other negative on that battery post has to move to its far side.
-2. **Give the enclosure's last hole to it, with a 3.3 V wire leaving the box?**
-   Pick: yes.
-   - Your rule is that only signal wires leave. The isolator needs a few milliamps
-     (G) from the HALMET's side; the rest of the box is powered locally.
-   - The thermocouple planned for that hole would need another way in.
 3. **Offer the send change to SensESP publicly?** Pick: yes, and carry it as a
    local patch until they take it.
    - It is a public post in the project's name.
