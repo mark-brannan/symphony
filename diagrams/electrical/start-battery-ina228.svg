@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' width='1100' height='715' viewBox='0 0 1100 715'><rect x='0' y='0' width='1100' height='715' rx='0' fill='#ffffff' stroke='#ffffff' stroke-width='0'/><text x='30' y='40' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='21' font-weight='bold' text-anchor='start' fill='#1a1a1a'>The INA228 hookup, close up</text><text x='30' y='63' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#5f6368'>Six connections: two from the shunt, four to the HALMET.</text><polyline points='40,150 930,150' fill='none' stroke='#c62828' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
+<text x='40' y='128' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#5f6368'>to the main fuse and battery +</text>
+<text x='930' y='128' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='end' fill='#5f6368'>to the starter and alternator</text>
+<rect x='330' y='115' width='280' height='70' rx='5' fill='#f3dfb0' stroke='#8d6e2f' stroke-width='2.4'/>
+<text x='470' y='155' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Shunt</text>
+<polyline points='370,172 370,350' fill='none' stroke='#e07000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>
+<polyline points='570,172 570,350' fill='none' stroke='#e07000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='370' cy='172' r='5' fill='#ffffff' stroke='#e07000' stroke-width='2'/>
+<circle cx='570' cy='172' r='5' fill='#ffffff' stroke='#e07000' stroke-width='2'/>
+<rect x='345' y='213' width='50' height='24' rx='3' fill='#ffffff' stroke='#e07000' stroke-width='2'/><text x='370' y='229.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle' fill='#e07000'>0.5 A</text>
+<rect x='545' y='213' width='50' height='24' rx='3' fill='#ffffff' stroke='#e07000' stroke-width='2'/><text x='570' y='229.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle' fill='#e07000'>0.5 A</text>
+<text x='470' y='222' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>fuses at the</text>
+<text x='470' y='238' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>shunt's screws</text>
+<text x='470' y='285' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>twisted pair,</text>
+<text x='470' y='301' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>16 AWG</text>
+<rect x='290' y='350' width='360' height='250' rx='5' fill='#e8f5e9' stroke='#2e7d32' stroke-width='2.4'/>
+<text x='470' y='505' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Adafruit INA228 board (5832)</text>
+<text x='370' y='376' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>VIN+</text>
+<text x='570' y='376' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>VIN–</text>
+<rect x='420' y='400' width='100' height='30' rx='5' fill='#ffffff' stroke='#c62828' stroke-width='2' stroke-dasharray='5 4'/>
+<text x='470' y='419.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#c62828'>15 mΩ</text>
+<polyline points='412,394 528,436' fill='none' stroke='#c62828' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<polyline points='412,436 528,394' fill='none' stroke='#c62828' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<text x='470' y='454' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='middle' fill='#c62828'>A: remove</text>
+<polyline points='370,384 370,428 330,428 330,446' fill='none' stroke='#1565c0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/>
+<text x='330' y='463' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>VBUS</text>
+<text x='362' y='415' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='end' fill='#1565c0'>B</text>
+<rect x='830' y='350' width='230' height='250' rx='5' fill='#e8f0fe' stroke='#1565c0' stroke-width='2.4'/>
+<text x='955' y='380' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle' fill='#1565c0'>HALMET I2C socket</text>
+<text x='955' y='398' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='normal' text-anchor='middle' fill='#5f6368'>J702, through its I2C tee</text>
+<polyline points='650,430 830,430' fill='none' stroke='#c62828' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='650' cy='430' r='5' fill='#ffffff' stroke='#c62828' stroke-width='2'/>
+<circle cx='830' cy='430' r='5' fill='#ffffff' stroke='#c62828' stroke-width='2'/>
+<text x='638' y='434.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='end' fill='#1a1a1a'>VIN</text>
+<text x='740' y='423' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>3.3 V</text>
+<text x='846' y='434.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#1a1a1a'>pin 2</text>
+<polyline points='650,472 830,472' fill='none' stroke='#212121' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='650' cy='472' r='5' fill='#ffffff' stroke='#212121' stroke-width='2'/>
+<circle cx='830' cy='472' r='5' fill='#ffffff' stroke='#212121' stroke-width='2'/>
+<text x='638' y='476.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='end' fill='#1a1a1a'>GND</text>
+<text x='740' y='465' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>ground</text>
+<text x='846' y='476.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#1a1a1a'>pin 1</text>
+<polyline points='650,514 830,514' fill='none' stroke='#1565c0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='650' cy='514' r='5' fill='#ffffff' stroke='#1565c0' stroke-width='2'/>
+<circle cx='830' cy='514' r='5' fill='#ffffff' stroke='#1565c0' stroke-width='2'/>
+<text x='638' y='518.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='end' fill='#1a1a1a'>SCL</text>
+<text x='740' y='507' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>clock</text>
+<text x='846' y='518.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#1a1a1a'>pin 3</text>
+<polyline points='650,556 830,556' fill='none' stroke='#2e7d32' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='650' cy='556' r='5' fill='#ffffff' stroke='#2e7d32' stroke-width='2'/>
+<circle cx='830' cy='556' r='5' fill='#ffffff' stroke='#2e7d32' stroke-width='2'/>
+<text x='638' y='560.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='end' fill='#1a1a1a'>SDA</text>
+<text x='740' y='549' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>data</text>
+<text x='846' y='560.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#1a1a1a'>pin 4</text>
+<text x='40' y='645' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='start' fill='#c62828'>A</text>
+<text x='60' y='645' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#1a1a1a'>The board's own 15 mΩ resistor comes off. Left on, it sits across the shunt and pulls cranking current through the thin wires.</text>
+<text x='40' y='667' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='start' fill='#1565c0'>B</text>
+<text x='60' y='667' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#1a1a1a'>VBUS joins VIN+ through a solder jumper on the back, so one wire also reads battery volts. Check with a meter that it is closed.</text>
+<text x='40' y='689' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='start' fill='#1a1a1a'>No wire runs from this board to the battery's negative post or the engine block. Its only ground is the HALMET's.</text></svg>

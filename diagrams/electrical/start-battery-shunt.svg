@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='730' viewBox='0 0 1200 730'><rect x='0' y='0' width='1200' height='730' rx='0' fill='#ffffff' stroke='#ffffff' stroke-width='0'/><text x='30' y='40' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='21' font-weight='bold' text-anchor='start' fill='#1a1a1a'>Stage 2: add the shunt that is already aboard</text><text x='30' y='63' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#5f6368'>Grey is stage 1, unchanged. Two sense wires, 6 and 7, run as a twisted pair, each fused at the shunt.</text><rect x='900' y='105' width='270' height='395' rx='5' fill='#f1f3f4' stroke='#9aa0a6' stroke-width='2'/>
+<text x='1035' y='130' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#5f6368'>Engine block</text>
+<polyline points='190,190 860,190 930,190' fill='none' stroke='#c62828' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>
+<polyline points='840,190 840,265 930,265' fill='none' stroke='#c62828' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>
+<polyline points='190,310 900,310' fill='none' stroke='#212121' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='840' cy='190' r='4.5' fill='#c62828'/>
+<rect x='40' y='150' width='150' height='200' rx='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/><text x='115' y='247' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Start battery</text><text x='115' y='264' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='middle' fill='#5f6368'>AGM</text>
+<text x='178' y='196' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='bold' text-anchor='end' fill='#c62828'>+</text>
+<text x='178' y='316' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='bold' text-anchor='end' fill='#212121'>–</text>
+<circle cx='190' cy='190' r='5' fill='#ffffff' stroke='#c62828' stroke-width='2'/>
+<circle cx='190' cy='310' r='5' fill='#ffffff' stroke='#212121' stroke-width='2'/>
+<rect x='262' y='168' width='90' height='44' rx='5' fill='#ffffff' stroke='#c62828' stroke-width='2'/><text x='307' y='195' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Main fuse</text>
+<rect x='380' y='162' width='130' height='56' rx='5' fill='#f3dfb0' stroke='#8d6e2f' stroke-width='2'/><text x='445' y='187' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Shunt</text><text x='445' y='204' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='middle' fill='#5f6368'>existing</text>
+<rect x='930' y='162' width='210' height='52' rx='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/><text x='1035' y='193' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Starter</text>
+<rect x='930' y='240' width='210' height='52' rx='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/><text x='1035' y='271' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Alternator</text>
+<rect x='930' y='414' width='210' height='52' rx='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/><text x='1035' y='445' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Oil-pressure switch</text>
+<circle cx='900' cy='310' r='5' fill='#ffffff' stroke='#212121' stroke-width='2'/>
+<polyline points='190,620 420,620' fill='none' stroke='#b8bcc2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<polyline points='190,660 420,660' fill='none' stroke='#b8bcc2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<rect x='40' y='595' width='150' height='90' rx='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/><text x='115' y='645' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>House 12 V</text>
+<text x='180' y='625' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' text-anchor='end' fill='#c62828'>+</text>
+<text x='180' y='665' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' text-anchor='end' fill='#212121'>–</text>
+<rect x='245' y='608' width='50' height='24' rx='3' fill='#ffffff' stroke='#b8bcc2' stroke-width='2'/><text x='270' y='624.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle' fill='#b8bcc2'>1 A</text>
+<polyline points='600,540 600,360 900,360' fill='none' stroke='#b8bcc2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='900' cy='360' r='5' fill='#ffffff' stroke='#b8bcc2' stroke-width='2'/>
+<polyline points='226,190 226,570 420,570' fill='none' stroke='#b8bcc2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<rect x='201' y='228' width='50' height='24' rx='3' fill='#ffffff' stroke='#b8bcc2' stroke-width='2'/><text x='226' y='244.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle' fill='#b8bcc2'>1 A</text>
+<circle cx='226' cy='190' r='4.5' fill='#b8bcc2'/>
+<polyline points='690,540 690,440 930,440' fill='none' stroke='#b8bcc2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='800' cy='440' r='4.5' fill='#b8bcc2'/>
+<polyline points='800,440 800,545' fill='none' stroke='#5f6368' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' stroke-dasharray='5 4'/>
+<rect x='765' y='545' width='120' height='46' rx='5' fill='#ffffff' stroke='#5f6368' stroke-width='2'/><text x='825' y='565' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>Panel lamp</text><text x='825' y='582' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='middle' fill='#5f6368'>existing</text>
+<rect x='420' y='540' width='320' height='160' rx='5' fill='#e8f0fe' stroke='#1565c0' stroke-width='2.4'/>
+<text x='615' y='640' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' text-anchor='middle' fill='#1565c0'>HALMET</text>
+<text x='615' y='660' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#5f6368'>WiFi to Signal K</text>
+<text x='432' y='574.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='start' fill='#1a1a1a'>A1</text>
+<text x='432' y='624.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='start' fill='#1a1a1a'>12 V +</text>
+<text x='432' y='664.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='start' fill='#1a1a1a'>12 V –</text>
+<text x='600' y='563' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#1a1a1a'>A/D ground</text>
+<text x='690' y='563' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#1a1a1a'>D2</text>
+<circle cx='420' cy='570' r='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/>
+<circle cx='420' cy='620' r='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/>
+<circle cx='420' cy='660' r='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/>
+<circle cx='600' cy='540' r='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/>
+<circle cx='690' cy='540' r='5' fill='#ffffff' stroke='#1a1a1a' stroke-width='2'/>
+<polyline points='400,218 400,370' fill='none' stroke='#e07000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>
+<polyline points='490,218 490,370' fill='none' stroke='#e07000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>
+<rect x='375' y='240' width='50' height='24' rx='3' fill='#ffffff' stroke='#e07000' stroke-width='2'/><text x='400' y='256.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle' fill='#e07000'>0.5 A</text>
+<rect x='465' y='240' width='50' height='24' rx='3' fill='#ffffff' stroke='#e07000' stroke-width='2'/><text x='490' y='256.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle' fill='#e07000'>0.5 A</text>
+<rect x='350' y='370' width='190' height='90' rx='5' fill='#e8f5e9' stroke='#2e7d32' stroke-width='2.4'/>
+<text x='445' y='405' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle' fill='#1a1a1a'>INA228 board</text>
+<text x='445' y='424' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='middle' fill='#5f6368'>in a small box beside</text>
+<text x='445' y='439' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='middle' fill='#5f6368'>the HALMET's</text>
+<polyline points='470,460 470,540' fill='none' stroke='#1565c0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='470' cy='540' r='5' fill='#ffffff' stroke='#1565c0' stroke-width='2'/>
+<text x='470' y='563' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='middle' fill='#1a1a1a'>I2C</text>
+<text x='482' y='492' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='normal' text-anchor='start' fill='#1565c0'>3.3 V, ground,</text>
+<text x='482' y='507' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='normal' text-anchor='start' fill='#1565c0'>SDA, SCL</text>
+<circle cx='400' cy='340' r='11' fill='#e07000' stroke='#ffffff' stroke-width='2'/><text x='400' y='344.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='middle' fill='#ffffff'>6</text>
+<circle cx='490' cy='340' r='11' fill='#e07000' stroke='#ffffff' stroke-width='2'/><text x='490' y='344.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='middle' fill='#ffffff'>7</text>
+<circle cx='470' cy='520' r='11' fill='#1565c0' stroke='#ffffff' stroke-width='2'/><text x='470' y='524.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='middle' fill='#ffffff'>8</text>
+<text x='770' y='640' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='start' fill='#1a1a1a'>Read the shunt's stamp before the first start.</text>
+<text x='770' y='659' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='start' fill='#5f6368'>Until then 500 A / 50 mV is a guess, and only</text>
+<text x='770' y='677' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='normal' text-anchor='start' fill='#5f6368'>the scale is wrong, not the wiring.</text></svg>

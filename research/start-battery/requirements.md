@@ -54,8 +54,8 @@ repository, `crankenstein`.
 
 - The start battery is AGM.
 - There is no solar.
-- A shunt is on hand; its rating, and how it reaches the HALMET, are open. See
-  [symphony#254](https://github.com/mark-brannan/symphony/pull/254).
+- One shunt is in the battery's positive cable, another in its negative; both ratings are open. See
+  [install.md](install.md).
 
 ## Open
 
