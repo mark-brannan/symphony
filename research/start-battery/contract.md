@@ -15,7 +15,7 @@ need that no published path covers stays inside one half.
 | `propulsion.main.revolutions` | Hz | HALMET | tells a start that fired from one that did not |
 | `propulsion.main.coolantTemperature` | K | HALMET | how cold the engine was |
 | `electrical.batteries.start.capacity.stateOfCharge` | ratio | plugin | how full |
-| `electrical.batteries.start.capacity.stateOfHealth` | ratio | plugin | 1 is this battery when new to the boat |
+| `electrical.batteries.start.capacity.stateOfHealth` | ratio | plugin | 1 is this battery at its baseline, its first ten recorded starts |
 | `notifications.electrical.batteries.start.capacity.stateOfHealth` | state | plugin | `normal`, `alert` or `warn` |
 
 ## Timing

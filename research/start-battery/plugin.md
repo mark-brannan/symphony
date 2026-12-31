@@ -30,6 +30,7 @@ One record, with sample values:
 ```
 
 `samples` holds the whole burst, so a better formula can be run over old starts.
+Times are in seconds, except sample offsets, which are milliseconds after `at`.
 
 ## The measures
 
@@ -37,7 +38,7 @@ One record, with sample values:
 |---|---|---|
 | Resistance | (rest V − crank V) ÷ (rest A − crank A), skipping the first 300 ms of motor inrush | the health figure |
 | State of health | baseline resistance ÷ resistance now, capped at 1 | screen and alarm |
-| State of charge | resting voltage after 4 h without charge or start (*guess*); between rests, counted from current | screen |
+| State of charge | resting voltage after 4 h without charge or start (*guess*); charging is voltage above 13.2 V (*guess*) until a shunt gives current, then counted from current between rests | screen |
 | Amps available to 9.6 V | (rest V − 9.6) ÷ resistance | in the record only; no published path |
 | Seconds to fire | attempt duration | in the record; a rise can also mean fuel or compression |
 
@@ -72,8 +73,9 @@ Two starts in a row must agree before the state changes. These limits are
   from the file at startup.
 - **An unwritable file is an error**, shown as the plugin's status in the admin
   page. The plugin does not carry on quietly.
-- **InfluxDB is a second source.** It holds the same voltage and current at full
-  rate for 90 days, enough to rebuild recent attempts.
+- **InfluxDB is a second source** (*guess*). The `signalk` bucket is designed to
+  hold voltage and current at full rate for 90 days; the retention on the boat is
+  unchecked and the repo's own settings disagree.
 
 A start while the server is down is recorded only if the HALMET can hold the
 burst and send it later. [halmet.md](halmet.md) answers that.
