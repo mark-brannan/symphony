@@ -74,7 +74,7 @@ One line of JSON per attempt, added to the end of `starts.jsonl` in the director
 server gives the plugin.
 
 ```json
-{"v": 1, "at": "2027-01-04T17:20:30.900Z", "battery": "start", "engine": "main",
+{"v": 1, "at": "2027-01-04T17:20:30.900Z", "battery": "starter", "engine": "main",
  "source": "symphony-halmet", "fired": true, "restedFor": 61200,
  "coolantTemperature": 288.2, "batteryTemperature": null, "lowestVoltage": 9.6,
  "samples": [[0, 12.75, -2], [20, 12.75, -2]]}
@@ -258,6 +258,9 @@ burst twice, a line cut short, and a windlass-sized dip that is not a start.
 
 ## Open in this design
 
+- **Two engines on one battery.** Revolutions show which one started. If neither did,
+  nothing yet says which one was cranked. The usual peak current is also different for
+  each engine, so state of function needs its own figure for each.
 - **What else loads this battery?** A dip without revolutions could be another load.
 - **Backup of `starts.jsonl`** off the boat.
 - **What revolutions count as fired** is unknown until the sender is identified.

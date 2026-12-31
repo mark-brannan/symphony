@@ -5,17 +5,17 @@ Signal K plugin records and judges it. The two are designed separately
 ([halmet.md](halmet.md), [plugin.md](plugin.md)) and share only the paths below.
 
 Every one is defined in the [Signal K schema][spec], version 1.8.6. The last column
-quotes the schema and links the entry. `start` and `main` are this boat's names;
+quotes the schema and links the entry. `starter` and `main` are this boat's names;
 see [Names](#names).
 
 | Path | Unit | Written by | Means here | Schema entry |
 |---|---|---|---|---|
-| `electrical.batteries.start.voltage` | V | HALMET | at the battery | [voltage][s-volt] |
-| `electrical.batteries.start.current` | A | HALMET | cranking is negative; absent until a shunt is fitted | ["+ve = charging"][s-amp] |
+| `electrical.batteries.starter.voltage` | V | HALMET | at the battery | [voltage][s-volt] |
+| `electrical.batteries.starter.current` | A | HALMET | cranking is negative; absent until a shunt is fitted | ["+ve = charging"][s-amp] |
 | `electrical.alternators.main.current` | A | HALMET | alternator output; only if it gets its own shunt | ["flowing out (+ve)"][s-amp] |
 | `propulsion.main.revolutions` | Hz | HALMET | tells a start that fired from one that did not | ["x60 for RPM"][s-rev] |
 | `propulsion.main.coolantTemperature` | K | HALMET | how cold the engine was | [coolant temperature][s-cool] |
-| `electrical.batteries.start.capacity.stateOfCharge` | ratio | plugin | how full | ["1 = 100%"][s-soc] |
+| `electrical.batteries.starter.capacity.stateOfCharge` | ratio | plugin | how full | ["1 = 100%"][s-soc] |
 
 The plugin does not write `stateOfHealth`. The Signal K server describes it as
 ["capacity the battery has now compared with when it was new"][server-soh], and we
@@ -34,17 +34,22 @@ measure resistance, not capacity.
 - **The schema fixes the path and leaves the name to each boat.** A
   battery is ["keyed by instance id"][s-bat] and an engine is ["named by a unique
   name within this vessel"][s-eng]: any letters and digits. It reserves no name for
-  a start battery; the specification's own example happens to use `starter`.
-- **So the plugin assumes none.** Its settings list each start battery with the
-  engine it starts, picked from the names the server already has. Several of each
-  are allowed, and one battery may start two engines.
-- **This boat's are `start` and `main`,** which the HALMET firmware already uses.
+  a start battery.
+- **The names are settings, `starter` and `main` by default.** The settings list each
+  start battery with the engine it starts, picked from the names the server already
+  has. Several of each are allowed, whatever they are called: `port` and
+  `starboard`, or `0` and `1`. One battery may start two engines.
+- **Both follow common use.** `starter` is the [specification's own example][s-ex], and
+  a [published plugin][p-bves] has `starter` and `main` as its defaults. This boat uses
+  both.
 - **Treat them as permanent once readings are stored.** History, dashboards and
   displays look a reading up by its path. After a rename, old readings stay under
   the old name.
 
 [s-bat]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/electrical.json#L341-L348
 [s-eng]: https://github.com/SignalK/specification/blob/v1.8.6/schemas/groups/propulsion.json#L6-L9
+[s-ex]: https://github.com/SignalK/specification/blob/v1.8.6/mdbook/src/data_model_multiple_values.md?plain=1#L17-L18
+[p-bves]: https://unpkg.com/signalk-battery-voltage-engine-state@1.0.0/index.js
 
 ## New paths
 
@@ -56,8 +61,8 @@ One of them the HALMET would write. **Proposed, not agreed:**
 
 | Path | Unit | Why |
 |---|---|---|
-| `electrical.batteries.start.cranking.lowestVoltage` | V | the lowest point of the dip lasts a few milliseconds. The 2 ms samples now show it, so this path may not be needed |
-| `electrical.batteries.start.cranking.peakCurrent` | A | the amps at that same moment |
+| `electrical.batteries.starter.cranking.lowestVoltage` | V | the lowest point of the dip lasts a few milliseconds. The 2 ms samples now show it, so this path may not be needed |
+| `electrical.batteries.starter.cranking.peakCurrent` | A | the amps at that same moment |
 
 ## Timing
 
@@ -88,7 +93,7 @@ One of them the HALMET would write. **Proposed, not agreed:**
 
 ```json
 {"updates": [{"timestamp": "2027-01-04T17:20:32.400Z", "values": [
-  {"path": "electrical.batteries.start.voltage", "value": 11.5},
-  {"path": "electrical.batteries.start.current", "value": -200}
+  {"path": "electrical.batteries.starter.voltage", "value": 11.5},
+  {"path": "electrical.batteries.starter.current", "value": -200}
 ]}]}
 ```
