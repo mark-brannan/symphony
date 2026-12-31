@@ -12,11 +12,33 @@ need that no published path covers stays inside one half.
 |---|---|---|---|
 | `electrical.batteries.start.voltage` | V | HALMET | at the battery |
 | `electrical.batteries.start.current` | A | HALMET | positive is charging, so cranking is negative; absent until a shunt is fitted |
+| `electrical.alternators.main.current` | A | HALMET | alternator output, positive; only if it gets its own shunt |
 | `propulsion.main.revolutions` | Hz | HALMET | tells a start that fired from one that did not |
 | `propulsion.main.coolantTemperature` | K | HALMET | how cold the engine was |
 | `electrical.batteries.start.capacity.stateOfCharge` | ratio | plugin | how full |
 | `electrical.batteries.start.capacity.stateOfHealth` | ratio | plugin | 1 is this battery at its baseline: its own early starts at a similar engine temperature |
 | `notifications.electrical.batteries.start.capacity.stateOfHealth` | state | plugin | `normal`, `alert` or `warn` |
+
+**State of health** is published with a description that says how it is worked
+out: from resistance, against this battery's own early starts. It is not a
+capacity test, and a battery already worn when recording begins still starts at 1.
+
+## Names
+
+- **`start` and `main` are the defaults,** and the HALMET firmware already uses
+  both. Each half can be set to other names, and both must be set alike.
+- **Treat them as permanent once readings are stored.** History, dashboards and
+  displays look a reading up by its path. After a rename, old readings stay under
+  the old name.
+
+## Invented paths
+
+Neither half needs one. The plugin can publish extras for a display, each off by
+default and named in its settings:
+
+| Example | Unit | Means |
+|---|---|---|
+| `propulsion.main.starterMotor.current` | A | the battery's discharge while cranking, as a positive number; includes any other load on that battery |
 
 ## Timing
 

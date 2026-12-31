@@ -20,7 +20,8 @@ job needs memory of past starts.
 One record, with sample values:
 
 ```json
-{"v": 1, "at": "2027-01-04T17:20:30.900Z", "source": "halmet",
+{"v": 1, "at": "2027-01-04T17:20:30.900Z", "battery": "start",
+ "source": "symphony-halmet",
  "restVoltage": 12.7, "restedFor": 61200, "minVoltage": 11.2,
  "crankVoltage": 11.5, "crankCurrent": -200, "duration": 1.8,
  "fired": true, "coolantTemperature": 288.2,
@@ -29,6 +30,16 @@ One record, with sample values:
 
 `samples` holds the whole burst, so a better formula can be run over old starts.
 Times are in seconds, except sample offsets, which are milliseconds after `at`.
+
+## Settings
+
+| Setting | Default |
+|---|---|
+| Battery and engine names | `start`, `main` |
+| Input paths | those in [contract.md](contract.md) |
+| Invented paths | none; each is turned on by giving it a name |
+| Battery installation date | empty |
+| Every limit marked *guess* | the value given here |
 
 ## The measures
 
@@ -71,8 +82,10 @@ Two judged starts in a row must agree before the state changes. These limits are
 - **On disk before published.** The line is flushed to the card first.
 - **A torn last line**, from power lost mid-write, is skipped on load and
   reported. Earlier lines are untouched.
-- **No duplicates.** An attempt is identified by its source and the timestamp of
-  its first sample, so a resent burst is recognised.
+- **No duplicates.** An attempt is identified by its battery and the timestamp of
+  its first sample, so a resent burst is recognised. The source is recorded but is
+  not part of the identity: it is the device's name, and a replacement device may
+  have another.
 - **Everything else is derived.** Baseline, health and charge are recomputed
   from the file at startup.
 - **An unwritable file is an error**, shown as the plugin's status in the admin
