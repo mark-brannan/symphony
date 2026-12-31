@@ -171,3 +171,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t115854z
 - HALMET test pulse kept but moved to GPIO 14 and off by default, not deleted Undo: uncomment ENABLE_TEST_OUTPUT_PIN ([#260](https://github.com/mark-brannan/symphony/pull/260))
+
+### 20261231t215557z
+- HALMET A1: send every reading during a dip, one per 500 ms otherwise Undo: drop DipGateTransform in main.cpp ([#261](https://github.com/mark-brannan/symphony/pull/261))
