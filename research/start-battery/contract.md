@@ -57,12 +57,15 @@ One of them the HALMET would write. **Proposed, not agreed:**
 | Path | Unit | Why |
 |---|---|---|
 | `electrical.batteries.start.cranking.lowestVoltage` | V | the first dip lasts about 16 ms ([prior-art.md](prior-art.md)), so a 100 ms average hides it |
+| `electrical.batteries.start.cranking.peakCurrent` | A | the amps at that same moment |
 
 ## Timing
 
 - **Idle:** voltage and current at the ordinary slow rate.
 - **During an attempt:** each value is the mean over 100 ms, ten a second.
   Voltage and current cover the same window, with one timestamp, in one delta.
+  **Proposed:** 20 ms, fifty a second. On recorded car starts, 100 ms was too slow for
+  a steady resistance ([plugin.md](plugin.md#how-samples-become-one-number)).
 - **An attempt begins** when the voltage is 0.5 V below its mean over the second
   before (*guess*), or, with a shunt, when discharge passes 100 A (*guess*).
 - **It ends** when, for 2 s, the voltage has been less than 0.5 V below its starting

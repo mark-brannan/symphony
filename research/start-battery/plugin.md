@@ -22,8 +22,8 @@ of the starter button is normally one attempt.
 
 ![Simulated volts and amps through one start attempt, with the stored and averaged spans shaded](start-attempt.png)
 
-*Simulated from guesses by [start_attempt_model.py](start_attempt_model.py), not
-measured.*
+*Simulated from guesses by [start_attempt_model.py](start_attempt_model.py) to show the
+whole span. A measured start is [further down](#how-samples-become-one-number).*
 
 ## What you enter
 
@@ -77,39 +77,59 @@ cranking, as the schema requires for a battery, and `null` when not measured.
 | Cranking voltage and current | the settled part: 0.3 s in, until the voltage starts to recover | V, A |
 | Peak current | samples | A |
 | Cranking time | samples | s |
-| Internal resistance | (resting V − cranking V) ÷ cranking A | ohm |
+| Internal resistance | slope of volts against amps (*proposed*) | ohm |
 | Resistance against early starts | today ÷ median of the first ten good starts | ratio |
 | Resistance against the rating | today ÷ the value implied by CCA or MCA; approximate | ratio |
 | Charge | rested voltage, then amps used | ratio |
 | **State of function** | resting V − resistance × usual peak A | V |
 | Cranking time left | the fall in state of function across a run of attempts | s |
 
-Example: 12.75 V − 0.006 Ω × 520 A = 9.6 V.
+Checked on the measured start below: 12.4 V − 0.0052 Ω × 820 A = 8.1 V, against a
+measured 8.0 V.
 
 ### How samples become one number
 
-Tried on the simulated attempt, where the true resistance is 6.0 mΩ:
+Tried on 83 recorded starts of one car, a 2015 Toyota Camry with a flooded battery
+([source][bbdata]). The volts are uncalibrated, so compare the methods, not the values.
 
-| Method | Rested | With 0.3 V of surface charge |
+![Measured volts and amps through one car start, with the true lowest point, the 100 ms averages and the averaged span](measured-start.png)
+
+| Way of working out resistance | Typical | Varies from start to start by |
 |---|---|---|
-| Mean of the settled part | 6.4 | 7.8 |
-| Trimmed mean, 10% cut from each end | 6.4 | 7.8 |
-| Median | 6.4 | 7.8 |
-| Slope of volts against amps, across the settled part | 6.0 | 6.0 |
+| Resting to lowest voltage, over the amps at that moment | 5.2 mΩ | 3.3% |
+| Slope of volts against amps, across the settled part | 5.2 mΩ | 4.4% |
+| Resting to cranking voltage: mean | 8.4 mΩ | 5.7% |
+| The same, 10% trimmed mean | 8.5 mΩ | 5.8% |
+| The same, median | 8.6 mΩ | 5.5% |
 
-- **The kind of average made no difference,** because the compression strokes swing
-  evenly either side. A real start has knocks and spikes, where a trimmed mean should
-  do better.
-- **The resting voltage is the weak input.** Charge left on the battery's surface
-  looks like wear. The slope never uses it, so it might also work on a battery that
-  hasn't rested.
-- **This proves little.** The simulation assumes a battery that behaves as a plain
-  resistor, which flatters the slope. Real recordings decide it.
-- **Bounds.** The 5th and 95th percentiles of the settled part (here 10.9 to 11.7 V,
-  155 to 285 A) are kept as the range shown around the average.
+- **Mean, trimmed mean or median: no real difference.** The trimmed mean is still a
+  fair choice for the cranking voltage and current shown on screen.
+- **The two better methods agree with each other** and vary less. The other three read
+  about 60% higher, because a battery also loses some voltage that doesn't depend on
+  the amps. Pick one method and keep it: a baseline from one can't judge another.
+- **The variation includes real change** in charge and temperature between starts, so
+  the true error is smaller.
+- **The lowest point lasts a few milliseconds.** This start touched 8.0 V at 820 A; its
+  first 100 ms average shows 9.8 V.
 
-*Proposed:* the trimmed mean to start with, the slope calculated beside it, and both
-compared once there are real starts.
+How fast must the samples be?
+
+| Each sample averages | Slope varies by | Lowest voltage seen (typical) |
+|---|---|---|
+| 0.26 ms | 4.4% | 8.15 V |
+| 9 ms | 4.5% | 8.89 V |
+| 20 ms | 4.5% | 9.05 V |
+| 100 ms, as in the contract today | 11.8% | 9.93 V |
+
+*Proposed:* work out resistance from the slope, from samples of 20 ms or shorter, and
+have the HALMET send the true lowest voltage and the amps with it. The slope needs no
+resting voltage, so it may also work on a battery that hasn't rested; that is untested.
+A marine diesel cranks more slowly and may differ.
+
+**Bounds.** The 5th and 95th percentiles of the settled part are kept as the range
+shown around the average: here 10.2 to 11.1 V and 141 to 287 A.
+
+[bbdata]: https://github.com/chrismalson1108/BatteryBuddy_MobileApp
 
 ### Which starts count
 

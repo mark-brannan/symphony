@@ -61,7 +61,7 @@ separately.
 |---|---|
 | Is the start battery ever left on a shore charger? If so it may never rest, and the resting-voltage method needs an alternative | owner |
 | What voltage is "won't start" for this engine? | recorded starts; a guess until then |
-| Which way of working out resistance is best? See [plugin.md](plugin.md#how-samples-become-one-number) | real recordings, perhaps from a truck |
+| Which way of working out resistance is best? See [plugin.md](plugin.md#how-samples-become-one-number) | car recordings favour the slope; a diesel recording, perhaps from a truck, would confirm it |
 | How long may this engine be cranked without firing, given a wet exhaust and the starter's own limit? | the engine manual |
 | Should the start battery get its own temperature sensor? Coolant is a poor stand-in | owner, with the HALMET design |
 | How is lost capacity caught, when a battery still cranks well? | open; the most common way AGM starter batteries failed in one study |
