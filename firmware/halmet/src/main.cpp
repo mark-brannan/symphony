@@ -441,14 +441,17 @@ void setup() {
       true, "Oil pressure input active-low", "/Alarm oil-pressure/Active Low");
   ConfigItem(oil_active_low)
       ->set_title("Oil pressure input active-low")
-      ->set_description("Low oil pressure when D2 reads low. Restart to apply.")
+      ->set_description(
+          "Low oil pressure when D2 reads low. With the engine stopped the "
+          "warning should be on; if it is off, change this. Restart to apply.")
       ->set_sort_order(3015)
       ->set_requires_restart(true);
   auto alarm_d2_input =
       ConnectAlarmSender(kDigitalInputPin2, "oil-pressure",
                          enable_signalk_output, oil_active_low->get_value());
+  // Active-low: hot when the input reads low.
   auto alarm_d3_input = ConnectAlarmSender(kDigitalInputPin3, "coolant-temp",
-                                           enable_signalk_output);
+                                           enable_signalk_output, true);
   // Two segmented TM1637 displays on one clock, driven by the panel's writes:
   // RPM (and the alert words), and engine hours.
   static const uint8_t kBlank[4] = {0, 0, 0, 0};
@@ -566,10 +569,7 @@ void setup() {
 
   alarm_d2_input->connect_to(
       new LambdaConsumer<bool>([](bool v) { oil_alarm = v; }));
-  // In this example, alarm_d3_input is active low, so invert the value.
-  auto alarm_d3_inverted = alarm_d3_input->connect_to(
-      new LambdaTransform<bool, bool>([](bool value) { return !value; }));
-  alarm_d3_inverted->connect_to(
+  alarm_d3_input->connect_to(
       new LambdaConsumer<bool>([](bool v) { coolant_alarm = v; }));
 
 #ifdef ENABLE_NMEA2000_OUTPUT
@@ -586,9 +586,7 @@ void setup() {
 
   alarm_d2_input->connect_to(engine_dynamic_sender->low_oil_pressure_);
 
-  // This is just an example -- normally temperature alarms would not be
-  // active-low (inverted).
-  alarm_d3_inverted->connect_to(engine_dynamic_sender->over_temperature_);
+  alarm_d3_input->connect_to(engine_dynamic_sender->over_temperature_);
 #endif  // ENABLE_NMEA2000_OUTPUT
 
   // FIXME: Transmit the alarms over SK as well.

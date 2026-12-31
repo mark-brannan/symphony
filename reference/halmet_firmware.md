@@ -55,7 +55,7 @@ external divider and protection; the GPIO header takes 3.3 V logic only.
 |---|---|---|---|---|---|
 | Tachometer | D1, PCNT | flywheel sender, type unidentified | `propulsion.main.revolutions` | 127488 speed | sender not yet scoped; pulses-per-rev uncalibrated |
 | Low oil pressure | D2 | stock Yanmar oil-pressure switch, parallel to the lamp | `alarm.oil-pressure` | 127489 status | active-low, a web-UI setting; on whenever the engine is stopped; polarity unmeasured on the boat |
-| Coolant over-temperature | D3 | stock Yanmar water-temp switch, parallel to the lamp | `alarm.coolant-temp` | 127489 status | the upstream example's active-low inversion is still in place |
+| Coolant over-temperature | D3 | stock Yanmar water-temp switch, parallel to the lamp | `alarm.coolant-temp` | 127489 status | active-low, fixed in code; polarity unmeasured on the boat |
 | Coolant temperature | 1-Wire index 0 | thermostat housing or head | `propulsion.main.coolantTemperature` | — | |
 | Wet exhaust temperature | 1-Wire index 1 | exhaust hose after injection | `propulsion.main.exhaustTemperature` | — | |
 | Alternator case temperature | 1-Wire index 2 | alternator body | `electrical.alternators.main.temperature` | — | |
