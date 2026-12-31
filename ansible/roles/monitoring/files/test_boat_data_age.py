@@ -144,5 +144,36 @@ class Fetch(unittest.TestCase):
         self.assertEqual(str(cm.exception), "unreachable (Connection refused)")
 
 
+
+class Electrical(unittest.TestCase):
+    TREE = {"batteries": {"house": {"voltage": {"value": 12.71, "timestamp": "2026-12-01T11:59:52Z"},
+                                    "current": {"value": -4.2}, "capacity": {"stateOfCharge": {"value": 0.81}}}}}
+
+    def lines(self, tree):
+        return bda.electrical(NOW, lambda _path: tree).splitlines()
+
+    def test_house_bank_and_shore_volts(self):
+        tree = {**self.TREE, "inverters": {"276": {"acin": {"voltage": {
+            "value": 121.2, "timestamp": "2026-12-01T11:59:52Z"}}}}}
+        self.assertEqual(self.lines(tree), ["house: 12.7 V, -4.2 A, 81%, 8s old", "shore: 121 V, 8s old"])
+
+    def test_a_dead_shore_input_reads_zero_not_absent(self):
+        tree = {"chargers": {"x": {"acin": {"voltage": {"value": 0, "timestamp": "2026-12-01T11:59:52Z"}}}}}
+        self.assertEqual(self.lines(tree), ["house: absent", "shore: 0 V, 8s old"])
+
+    def test_charger_state_stands_in_for_ac_volts(self):
+        tree = {"chargers": {"VictronACCharger": {"state": {"value": "float", "timestamp": "2026-12-01T09:00:00Z"}}}}
+        self.assertEqual(self.lines(tree)[1], "shore: no AC volts, charger float, 3h old")
+
+    def test_nothing_known(self):
+        self.assertEqual(self.lines(None), ["house: absent", "shore: absent"])
+
+    def test_signalk_down_says_so_on_both_lines(self):
+        def down(_path):
+            raise bda.SignalkFailed("unreachable (x)")
+        self.assertEqual(bda.electrical(NOW, down),
+                         "house: signalk unreachable (x)\nshore: signalk unreachable (x)")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -20,9 +20,10 @@ placeholder chosen to make the topology concrete, not a specification.
 |---|---|
 | [System block](nav-light-block.svg) | seven channels, both fuse blocks, one ESP32 |
 | [One channel in detail](nav-light-channel.svg) | gate network, optocoupler, both current paths |
+| [Masthead light](nav-light-masthead.svg) | CH1 through a polarity relay worked by CH2 |
 | [Feedback options](nav-light-feedback.svg) | what the ESP32 can know about a channel |
 
-Regenerate all three from the repo root:
+Regenerate all four from the repo root:
 
 ```bash
 python3 diagrams/electrical/nav-light-diagrams.py
@@ -32,9 +33,9 @@ python3 diagrams/electrical/nav-light-diagrams.py
 
 | | Channel | Fixture | Run, one-way (*stand-in*) |
 |---|---|---|---|
-| CH1 | Masthead, leg 1 | mode-select leg of the masthead unit | 18 m |
-| CH2 | Masthead, leg 2 | mode-select leg of the masthead unit | 18 m |
-| CH3 | Masthead, leg 3 | mode-select leg of the masthead unit | 18 m |
+| CH1 | Masthead power | the masthead unit, through relay K1 | 18 m |
+| CH2 | K1 coil | relay that swaps + and − at the masthead unit | on the board |
+| CH3 | Spare | none | — |
 | CH4 | Sidelights | port + starboard, one channel | 6 m |
 | CH5 | Stern light | white 135° | 7 m |
 | CH6 | Steaming light | forward-facing white 225° | 14 m |
@@ -50,56 +51,56 @@ shown independently, so splitting them would double the parts for no operating
 case. If they are separate fixtures with separate runs, they still branch after
 CH4's branch fuse.
 
-### The masthead is three channels, not one
+### The masthead is one power channel and a polarity relay
 
 **The board does not know what any channel is connected to.** All seven are the
 same circuit; the names in the table are labels on a terminal strip and rows in
-a firmware table, not design decisions.
+a firmware table.
 
-That matters most at the masthead. The fixture up there is a combination unit
-whose mode is selected by *which powered leg is energised* against a shared
-negative — all-round white, coloured, and a flashing mode, in some
-combination. Exactly which is not established, and it may be replaced. So the
-masthead is modelled as **three identical channels feeding one fixture**, and
-nothing in the wiring depends on knowing what each leg does:
+The existing masthead unit stays (owner, 2026-12-30). It does strobe, anchor
+and running on two wires, and the owner recalls reversed polarity for some
+modes. How it picks a mode is
+[not established](#open-questions). This circuit gives either polarity, but it
+cannot put + on both wires, which
+[the evidence so far](../../research/masthead-light/README.md) suggests is the
+third mode:
 
-- Each leg is one high-side switch, the same as every other channel.
-- Any leg that turns out not to exist is simply an unused channel. A leg
-  costs one MOSFET, one optocoupler, four resistors and two fuse positions.
-- A tricolour, a red-over-green pair and a plain anchor light are all *one leg
-  each* — a red-over-green pair is specified by COLREGS Rule 25(c) as a
-  vertical pair always shown together, never one without the other, so it wires
-  like the two sidelights do: both lamps on one leg, branching at the masthead.
+![Masthead light](nav-light-masthead.svg)
 
-**This is why the switching had to be high-side.** A mode-select fixture with a
-common negative cannot be switched on its return leg at all — there is only one
-return, shared by every mode. Switching the positive leg of each mode is the
-only topology that works, which the design already does for unrelated reasons.
+| CH1 | CH2 | At the masthead unit |
+|---|---|---|
+| off | any | no power |
+| on | off | normal polarity |
+| on | on | reversed polarity |
+| timed off and on | either | power interruptions or pulses, from firmware |
 
-**Cable to the masthead:** one conductor per leg plus the common negative, so
-four conductors for a three-mode unit, split at the masthead. One run, not
-three.
+- **K1** is a double-pole changeover relay (DPDT) on the board, after CH1's
+  branch fuse. At rest it gives normal polarity.
+- **K1 moves only while CH1 is off**, so its contacts never break the lamp
+  current. This is a firmware rule.
+- **CH3 is spare.** What + on both wires would take depends on
+  [the test](../../research/masthead-light/README.md#what-it-means-for-the-circuit).
+- **The masthead negative goes only to K1.** Join it to another light's negative
+  and reversing K1 blows F1.
+- **Check that neither terminal is joined straight to the mast** before the light
+  goes on this board. [The fused test](../../research/masthead-light/README.md#the-test-from-the-foot-of-the-mast)
+  shows it: the fuse blows at step 3 if the aft terminal is joined, at step 4 if
+  the forward one is. If one is, and the mast is bonded to negative, one polarity is
+  a short circuit: the aft terminal shorts with K1 at rest, the forward one with
+  K1 reversed. A return through the lamps to the mast is not a short.
 
-### The masthead legs must be mutually exclusive — and the bypass can defeat that
+**By hand, with the ESP32 dead or hung,** pull F1 first and refit it last, so K1
+never moves with the light lit:
 
-Energising two legs of a mode-select fixture at once is at best undefined and
-may back-feed through the fixture's internal wiring. Firmware must treat CH1–CH3
-as a radio group: exactly one on, or none.
+| For | CH2 | CH1 |
+|---|---|---|
+| normal polarity | pull F2, which releases K1 even if CH2 is stuck on | fit the bypass fuse |
+| reversed polarity | leave F2 in, fit the bypass fuse | fit the bypass fuse |
 
-The bypass block can break that rule, and this is the one place where the
-bypass's unconditional nature bites. Two bypass fuses fitted in the masthead
-group energise two legs simultaneously with nothing to stop them. Mitigations,
-in the order they are worth doing:
+Neither energises two modes at once.
 
-1. Group the three masthead positions together in the bypass block, at one end,
-   with a single label: **one at a time**.
-2. Keep only one spare fuse for the masthead group in the boat's spares kit, so
-   the obvious action is the correct one.
-
-No hardware interlock. An interlock would have to be defeatable by the bypass
-fuse to be safe in the case the bypass exists for, and something defeatable is
-not an interlock. Confirming what the fixture actually does when two legs are
-hot is worth doing on the bench before this ever matters at sea.
+**With the ESP32 running,** it must not move K1 while CH1's bypass fuse is in,
+because it cannot turn CH1 off. Pull that fuse first.
 
 ### Spreader lights are the biggest load on the board
 
@@ -153,14 +154,18 @@ and a fresh look at the whole gate network.
 
 ### Why high-side, and why a MOSFET
 
-Switching the +12 V leg rather than the negative leg leaves every fixture's
-negative permanently bonded to the common negative bus. That matters here
-because masthead fixtures often ground through mast hardware and because a
-low-side switch leaves the fixture's negative sitting at +12 V, through the
-lamp, whenever the light is off — an invitation to galvanic mischief and to
-confusing meter readings.
+Switching the +12 V leg rather than the negative leg leaves every fixture except the
+masthead unit with its negative permanently bonded to the common negative bus.
+The masthead unit is the exception because K1 swaps its pair, so its negative
+goes only to K1. A terminal joined straight to the mast would make one of the two
+polarities a short, which is [not yet checked](#open-questions).
 
-A MOSFET over a relay: no coil current for the hours these lights are on, no
+High-side matters because a low-side switch leaves the fixture's negative
+sitting at +12 V, through the lamp, whenever the light is off — an invitation to
+galvanic mischief and to confusing meter readings.
+
+K1 is the one relay, because a high-side MOSFET cannot swap a pair. Everywhere
+else, a MOSFET over a relay: no coil current for the hours these lights are on, no
 contacts to film over in salt air, no click, and nothing mechanical at the top
 of a list whose entire purpose is not failing. The cost is that a MOSFET fails
 in whichever state it fails in, including shorted-on. That is the argument for
@@ -288,7 +293,8 @@ where you want the bypass path to carry more.
 | Firmware crash-loops | Channels flicker with the reset cycle. Pull F-LOGIC, fit bypass fuses. |
 | Optocoupler fails open | That channel off. Bypass fuse. |
 | MOSFET fails open | That channel off. Bypass fuse. |
-| MOSFET fails shorted | That channel permanently **on**. Pull its branch fuse; that light is out until the board is repaired. |
+| MOSFET fails shorted | That channel permanently **on**. Pull its branch fuse; that light is out until the board is repaired. On CH2, pull F1 first; pulling F2 then releases K1, and CH1 still gives normal polarity. |
+| K1's coil or CH2 fails | The masthead unit stays in normal polarity, so CH1 can light the wrong mode. If CH2 is the fault, switch CH1 off, then fit the CH2 bypass. |
 | Branch fuse blows | That channel off on both paths — which is correct; the fault is in the wiring, not the switch. |
 
 Fail-safe here means fail-**off**, and that is a real choice. The alternative —
@@ -349,22 +355,22 @@ Which combinations are legal is a firmware question. No hardware interlock:
 an interlock would have to be defeatable by the bypass fuse to be safe, and
 something defeatable is not an interlock.
 
-The modes that hold regardless of what the masthead legs turn out to be:
+The modes that hold however the masthead unit selects its own:
 
 | Mode | Masthead | CH4 sidelights | CH5 stern | CH6 steaming | CH7 spreaders |
 |---|---|---|---|---|---|
 | Under power | none | on | on | on | off |
 | Under sail, deck lights | none | on | on | off | off |
-| At anchor | the all-round white leg | off | off | off | off |
+| At anchor | its anchor mode | off | off | off | off |
 
-The remaining modes need a leg identified first, and only then does the table
-resolve. What the fixture's coloured mode *is* changes the row in opposite
+The remaining modes need the unit's running mode identified first, and only then
+does the table resolve. What that mode *is* changes the row in opposite
 directions, which is why none of this is in the wiring:
 
-| If the coloured leg is | Masthead | CH4 sidelights | CH5 stern | CH6 steaming |
+| If the running mode is | Masthead | CH4 sidelights | CH5 stern | CH6 steaming |
 |---|---|---|---|---|
-| a **tricolour** | that leg on | **off** | **off** | off |
-| a **red-over-green** pair | that leg on | **on** | **on** | off |
+| a **tricolour** | running | **off** | **off** | off |
+| a **red-over-green** pair | running | **on** | **on** | off |
 
 A tricolour *replaces* the deck-level sidelights and stern light — COLREGS
 Rule 25(b). Red-over-green is shown *in addition to* them — Rule 25(c), which
@@ -376,13 +382,12 @@ places.
 
 Combinations to refuse outright:
 
-- **More than one masthead leg at once.** CH1–CH3 are a radio group. This is
-  the hard one, because the bypass block can defeat it — see above.
-- **Anchor plus any other navigation light (CH1–CH6).** At anchor is at anchor.
+- **Moving K1 while CH1 is on.** Switch CH1 off first, then K1, then CH1 on.
+- **Anchor plus any other navigation light (CH4–CH6).** At anchor is at anchor.
 - **Any masthead sailing signal plus CH6.** The steaming light says
   power-driven; a tricolour or red-over-green says sailing vessel. Never both.
-- **A tricolour leg plus CH4 or CH5** — but only if that leg *is* a tricolour.
-  For a red-over-green leg the same combination is required rather than
+- **Running plus CH4 or CH5** — but only if that mode *is* a tricolour.
+  For a red-over-green pair the same combination is required rather than
   forbidden. Same inversion as the table above.
 
 CH7 has no mode. Spreader lights are not a navigation light and should not be
@@ -423,18 +428,89 @@ Beyond the enclosure, terminals and the board itself:
 | — | *option B:* 100 kΩ + 22 kΩ to an ADC pin |
 
 Shared across the board: the ESP32, a 12 V → 5 V buck converter, F-LOGIC and
-its holder, a bus bar, and a TVS across the board's 12 V input.
+its holder, a bus bar, relay K1 with its flyback diode (D2), and a TVS across
+the board's 12 V input.
 
 ## Open questions
 
-- **What are the masthead unit's legs, and how many?** Three channels are
-  allocated on the assumption of three; a fourth would need a channel and a
-  conductor. This does not gate the board — spare legs cost one channel each —
-  but it does gate the firmware and the mast cable.
-- **What does that fixture do if two legs are hot at once?** Worth establishing
-  on the bench, because the bypass block makes it reachable by hand. If the
-  answer is "damage" rather than "undefined," the labelling above stops being
-  housekeeping.
+- **Which polarity gives which masthead mode, and what gives the third?** The
+  existing light stays, and the switching is designed around it (owner,
+  2026-12-30). It has two terminals, one + and one −
+  ([old hand notes](#old-hand-notes-on-the-mast-and-bow-lights)), and the owner
+  recalls reversed polarity for some modes. Two polarities give two modes, so a
+  third needs something more. The evidence, the best guess and a test from the
+  foot of the mast are in
+  [research/masthead-light](../../research/masthead-light/README.md).
+- **Is "running" a tricolour?** It is on the same maker's
+  [Mars-1](../../research/masthead-light/README.md#what-else-is-published). Not
+  confirmed for this light.
+- **Is either masthead terminal joined straight to the mast?** Powering it
+  depends on this.
+- **Will LED bulbs work in it?** A bulb that takes one polarity stays dark in the
+  other.
+- **K1's part number.** Coil 12 V; contacts rated for the unit's DC load.
 - Whether the ESP32 is dedicated to this board or already carries other
   sensors, which decides whether the GPIO-strapping constraint is a free choice
   or a scheduling problem.
+- **Where do the bow and spreader negatives go from terminal 5?** The old
+  diagram draws no wire onward from it.
+
+## Old hand notes on the mast and bow lights
+
+Transcribed from the owner's old handwritten notes; not checked against the boat.
+
+> Cables no. 2, 3, 4, 5: spreader lts. 1 & 2, bow lt. mast head nav lt.
+>
+> Mast head nav. lt: Combination (Strobe, Anchor, Running)
+
+| Masthead unit | As noted |
+|---|---|
+| Maker | Asimow Engr. Co., Santa Monica 90404, 323-936-2444 |
+| Model | Mars 3 |
+| Strobe | 40–60 flashes/minute |
+| Nav | 18 W |
+| Bow | 10 W; may mean the separate bow light |
+| Anchor | GE90 |
+
+### The terminal strip
+
+Six terminals, numbered from the top. The notes do not say where the strip is.
+*Wire #* is the circled number the notes key as "wire #".
+
+| Terminal | Wire # | Lands on it |
+|---|---|---|
+| 1 | 6, "bow lt." | bow light, white |
+| 2 | 7, "mast top lt." | masthead, white and red together |
+| 3 | 8 | port and starboard spreader lights, both whites |
+| 4 | 12 | wire 12 on both sides, no light |
+| 5 | none drawn | blacks of the bow light and both spreader lights |
+| 6 | 1, "(−)" | wire 1 on both sides, no light |
+
+Wires 6, 7 and 8 match the Bow, Anchor and Spreader breakers in
+[circuit-inventory.md](circuit-inventory.md#nav-desk-terminal-strips). Wires 1
+and 12 do not obviously match theirs.
+
+### The light cables
+
+All four are grey.
+
+| Light | Ties | Conductors |
+|---|---|---|
+| spreader, port | 1 | white, black |
+| spreader, starboard | 2 | white, black |
+| bow | 3 | white, black |
+| masthead | none noted | white, red, green, black |
+
+The masthead cable's four conductors are doubled up into two:
+
+| Masthead terminal | At the masthead | At the lower end |
+|---|---|---|
+| + (aft) | drawn as white and white | white and red, to terminal 2 |
+| − (fwd) | green and black | green and black, each through an inline connector, then joined "to nav console"; not on the strip |
+
+### The old switching, removed
+
+From the owner's memory, 2026-12-30. A selector at the nav console worked an
+electromagnetic relay, possibly latching, with several contacts. Small
+incandescent indicator lamps sat inline with the lights. Most of this wiring has
+been removed. Incandescent indicators are not wanted on the new circuits.

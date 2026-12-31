@@ -101,6 +101,13 @@ case "$v_stash" in ''|*[!0-9]*) v_stash="unknown" ;; esac
 v_data=$(timeout 10 /usr/local/sbin/boat-data-age 2>/dev/null) || v_data=""
 [ -n "$v_data" ] || v_data="unknown"
 
+# Power, diagnostics only: which of the box's feed, the house bank and shore
+# power was failing before a silence, and how the previous run ended.
+v_power=$(timeout 10 /usr/local/sbin/boat-power report 2>/dev/null) || v_power=""
+[ -n "$v_power" ] || v_power="power: unknown"
+v_electrical=$(timeout 10 /usr/local/sbin/boat-data-age electrical 2>/dev/null) || v_electrical=""
+[ -n "$v_electrical" ] || v_electrical="house: unknown"
+
 # Thresholds. Silence tells you the box is gone; these tell you it is in
 # trouble while still alive, which is the gap nothing else off-boat covers.
 # 400 MB matches what this project already calls real memory pressure, and is
@@ -193,9 +200,9 @@ else
     PING_URL="$URL"
 fi
 
-BODY=$(printf 'status: %s\nuptime: %s\nload: %s\nmem available: %s\ndisk: %s\ntemp: %s\nthrottled: %s\nclock: %s\nfailed units: %s\nsymphony: %s\ndotfiles: %s\ndata age: %s\n' \
+BODY=$(printf 'status: %s\nuptime: %s\nload: %s\nmem available: %s\ndisk: %s\ntemp: %s\nthrottled: %s\nclock: %s\nfailed units: %s\nsymphony: %s\ndotfiles: %s\ndata age: %s\n%s\n%s\n' \
     "$v_status" "$v_uptime" "$v_load" "$v_mem" "$v_disk" "$v_temp" "$v_throttled" "$v_clock" "$v_failed" \
-    "$v_symphony" "$v_dotfiles" "$v_data")
+    "$v_symphony" "$v_dotfiles" "$v_data" "$v_power" "$v_electrical")
 
 # A boat loses its uplink routinely. A missed ping is the expected case, not a
 # fault, so this exits 0 either way rather than leaving a failed unit behind
@@ -215,6 +222,7 @@ PUSHOVER_FAILS_THRESHOLD=3
 if printf '%s' "$BODY" | curl -fsS --max-time 20 --retry 2 --retry-delay 5 \
     --data-binary @- "$PING_URL" >/dev/null 2>&1; then
     rm -f "$PING_FAILS" "$ESCALATED" 2>/dev/null || true
+    touch /run/boat-heartbeat.last-ok 2>/dev/null || true
     if [ -n "$reasons" ]; then
         logger -t boat-heartbeat "ping sent to /fail -- $reasons"
     else

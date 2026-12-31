@@ -67,7 +67,7 @@ the role's `tasks/main.yml`, next to the task they explain.
 | `clock` | chrony's drop-in |
 | `n2k_time` | N2K GPS time into chrony |
 | `claude_resident` | The resident Claude Code session's launcher and user unit |
-| `monitoring` | Telegraf wiring and the per-card `/etc/boat-heartbeat.json` |
+| `monitoring` | Telegraf wiring, the heartbeat and its power record, and the per-card `/etc/boat-heartbeat.json` |
 | `signalk_container` | The HALOS compose override and unit drop-in for SignalK |
 | `front_door_cert` | A Let's Encrypt certificate for the front door; opt-in |
 | `rtc` | Nothing; checks the HALPI2's built-in real-time clock and its coin cell |
