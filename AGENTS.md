@@ -15,6 +15,16 @@ comment beside it, and `ansible/README.md` is updated when a role is added or
 its ownership changes. Session narrative in the state repo's `state/symphony/`
 doesn't count: it records what a session did, not what the host now runs.
 
+A secret is captured by where it lives, never by its value. Where the command
+or file content carries a password, a token or a key, the record keeps the
+rest literal and names the secret's key in `secrets/symphony.sops.yaml` where
+the value was: a command reads it with
+`sops --decrypt --extract '["<key>"]' secrets/symphony.sops.yaml`, an Ansible
+task uses `symphony_secrets.<key>` under `no_log`, and file content shows
+`<key>` in angle brackets. A secret with no key in the store gets one first
+(`runbooks/secrets.md` § Adding a secret). `halos`, the published factory
+password, is not a secret and stays literal.
+
 ## Files
 - `maintenance/log.md` — chronological ship's-log record of work done.
 - `maintenance/priorities.md` — current backlog and triage.
