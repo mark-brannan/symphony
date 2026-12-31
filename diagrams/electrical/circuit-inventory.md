@@ -89,7 +89,8 @@ right, is not yet traced.
 
 Transcribed from the owner's old handwritten notes; not checked against the
 boat. The board carries the black cable, "wind speed & direction". Ten
-terminals, counted from aft, looking down:
+terminals, counted from aft, looking down. It is the B&G wind junction;
+[what each wire did](../../research/old-instruments/README.md#wind-the-old-hand-note-is-explained):
 
 | Terminal | Wire colour | Notes |
 |---|---|---|
