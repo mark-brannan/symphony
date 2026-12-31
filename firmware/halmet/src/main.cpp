@@ -352,7 +352,7 @@ void setup() {
     const char* sk_path;
   };
   const AnalogPoint analog_points[] = {
-      {0, "/Voltage A1", "A1", "electrical.batteries.start.voltage"},
+      {0, "/Voltage A1", "A1", "electrical.batteries.starter.voltage"},
       {1, "/Voltage A2", "A2", "propulsion.main.alternatorVoltage"},
       {2, "/Voltage A3", "A3", "sensors.a3.voltage"},
       {3, "/Voltage A4", "A4", "sensors.a4.voltage"},

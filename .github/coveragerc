@@ -1,0 +1,14 @@
+# coverage.py settings for CI's report; shell code is not measured.
+[run]
+source = ${COVERAGE_ROOT-.}
+omit =
+    */test_*.py
+    */tests/*
+    */test/*
+    */intermediate_files/*
+parallel = true
+patch = subprocess
+disable_warnings = no-data-collected, module-not-imported
+
+[report]
+include_namespace_packages = true
