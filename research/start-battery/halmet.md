@@ -147,7 +147,7 @@ An attempt is lost, in whole or part, when:
   the contract has no acknowledgement.
 
 Flash would survive a power cut, but starts at sea with the server down and then a
-HALMET restart are rare enough to leave it out. Before merging any of this, compare
+HALMET restart should be rare enough to leave it out (G). Before merging any of this, compare
 "Largest free block" on the status page with and without it: the TLS connection
 needs that memory, and no baseline is on record.
 
@@ -184,7 +184,9 @@ so the peak won't clip.
 | Counts charge by itself | yes | no |
 
 **Isolation is required, not a refinement.** J702 is on the HALMET's
-[unisolated side][halmet-hw], whose ground is the house supply's. A plain ground
+unisolated side: in [Hat Labs' board file][pcb] its pin 1 is `GND`, the same net as
+the 12 V input, while every A and D input is on the isolated `GND1`. That makes its
+ground the house supply's. A plain ground
 wire from there to the start battery would sit in parallel with the cranking
 cable and carry part of its current. The isolator breaks that path. No ready-made
 isolated INA228 board turned up, so this is likely a small workshop board.
@@ -211,7 +213,7 @@ the other side of the shunt. Whatever stays on the post is invisible to the coun
 | Same window as current | yes, in the chip | only by software alignment |
 | Resolution | [0.195 mV][ina228] | 1.25 mV (C) |
 
-A1 shares its ground with D1–D4, and the
+A1 shares its ground, `GND1`, with [D1–D4][pcb], and the
 [enclosure plan][box] ties that ground to the engine block. So A1 leaves the drop
 in the negative cable inside the reading: at 300 A through 1 mΩ (G), 0.3 V (C).
 Running A1's ground to the battery post as well would put a signal wire in
@@ -284,8 +286,9 @@ the flywheel sender's signal. The first starts aboard do.
   cranking readings include the negative cable's drop."
 - *Planned › Electrical*: add start-battery current, INA228 and shunt in an
   isolated box, on `electrical.batteries.start.current`.
-- *Integration points*, I2C: J702 is on the unisolated side; anything wired to
-  another battery needs an isolator.
+- *Integration points* and *Open*: both read as if external I2C were isolated. It
+  isn't: the onboard ADS1115 is, J702 is not. Anything wired from J702 to another
+  battery needs its own isolator.
 
 ## Your call: 3
 
@@ -310,6 +313,7 @@ the flywheel sender's signal. The first starts aboard do.
 [queue]: https://github.com/SignalK/SensESP/blob/v3.6.0/src/sensesp/signalk/signalk_delta_queue.cpp
 [ws]: https://github.com/SignalK/SensESP/blob/v3.6.0/src/sensesp/signalk/signalk_ws_client.cpp
 [halmet-hw]: https://docs.hatlabs.fi/halmet/hardware/
+[pcb]: https://github.com/hatlabs/HALMET-hardware/blob/e8bffda7a83aede84c1d496083c84866a5130c25/HALMET.kicad_pcb
 [box]: https://github.com/mark-brannan/workshop/tree/main/projects/halmet-enclosure-mount#external-wires-and-glands
 [starter-18]: https://www.marineparts.fi/en/p/starter-motor-for-yanmar-3hm-3qm30-4jh-diesel-engines-710011
 [starter-14]: https://www.parts4engines.com/yanmar-2qm-3qm-starter-motor/
